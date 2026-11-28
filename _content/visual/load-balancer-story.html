@@ -1,0 +1,129 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Load balancer "story" loop Reel (no voice, ~23 s): each of 4 strategies alone for 4.2 s (clients -> LB -> 3 servers,
+     S2 is slow), then all 4 together on the same traffic. 144 BPM, 56 beats; music by phonk_music.py from window.SFX
+     ('section' events mark the cuts). Frame 0 = last frame. Render: "Loop Reels" in README.md. -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000}
+:root{--bg:#070a10;--panel:#0d121b;--edge:#1c2433;--dim:#6b7486;--ink:#e8ecf3;--acc:#4cc9ff}
+#v{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Geist,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;transform:translate(-5px,170px) scale(.898)}
+.handle{position:absolute;left:0;right:0;top:112px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:30px;letter-spacing:.06em;color:#3fb6c9}
+.head{position:absolute;left:0;right:0;top:168px;display:flex;justify-content:center;align-items:center;gap:20px;font-weight:900;font-size:62px;letter-spacing:-.01em}
+.pill{background:var(--acc);color:#04121a;padding:4px 22px 8px;border-radius:16px}
+.sub{position:absolute;left:0;right:0;top:252px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:24px;color:#aab2c2}
+.chips{position:absolute;left:50px;right:50px;top:300px;display:flex;gap:10px}
+.chips div{flex:1;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:21px;padding:10px 4px;border-radius:12px;border:2px solid #243043;color:#5b6578}
+.panel{position:absolute;left:50px;right:50px;background:var(--panel);border:2px solid var(--edge);border-radius:28px}
+.big{position:absolute;left:90px;right:90px;font-weight:900;font-size:62px}
+.expl{position:absolute;left:90px;right:90px;font-size:32px;line-height:1.3;color:#cfd5e0;font-weight:500}
+.expl b{font-family:"Geist Mono",monospace;font-weight:700}
+.badgeBig{position:absolute;left:0;right:0;text-align:center}
+.badgeBig span{display:inline-block;font-family:"Geist Mono",monospace;font-weight:700;font-size:32px;padding:12px 24px;border-radius:16px}
+.name{position:absolute;left:84px;font-weight:800;font-size:30px}
+.badge{position:absolute;left:84px;max-width:340px;font-family:"Geist Mono",monospace;font-weight:700;font-size:21px;line-height:1.3;padding:6px 12px;border-radius:10px}
+svg#g{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#rows{position:absolute;left:0;top:0;width:1080px;z-index:2}
+</style></head><body>
+<div id="v"><div id="stage">
+ <div class="handle">cracktech.app</div>
+ <div class="head">Load Balancing <span class="pill">4 Strategies</span></div>
+ <div class="sub">same traffic · 🐢 S2 is 3× slower</div>
+ <div class="chips" id="chips"></div>
+ <div class="panel" style="top:362px;height:940px"></div>
+ <div id="solo"><div class="big" id="sname" style="top:388px"></div><div class="expl" id="sexpl" style="top:470px"></div>
+  <div class="badgeBig" id="sbadge" style="top:1196px"><span></span></div></div>
+ <div id="rows"></div>
+ <svg id="g"><defs><filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="gg"></g></svg>
+</div></div>
+<script>
+const BPM = 144, BEAT = 60 / BPM, TOTAL = 56, LEN = TOTAL * BEAT;       // 23.33 s
+const SEC = 10 * BEAT;                                                  // each solo section: 10 beats = 4.17 s
+const FIN0 = 4 * SEC, FIN1 = LEN;                                       // finale: 16 beats = 6.67 s
+const CLIENT = { A: '#4cc9ff', B: '#ff5fa2', C: '#ffb627', D: '#2fe28a' };
+const W = [0, 2, 0, 2, 1, 2];                                           // weighted RR order for weights S1:2, S2:1, S3:3
+const STRAT = [
+  { name: 'Round Robin', short: 'Round Robin', col: '#4cc9ff', expl: 'Takes turns: <b>S1 → S2 → S3 → S1 …</b><br>It never checks how busy a server is.', badge: '⚠ slow S2 piles up', fin: '⚠ slow S2 piles up', pick: (j) => j % 3 },
+  { name: 'Least Connections', short: 'Least Conn', col: '#c48bff', expl: 'Each request goes to the server with the <b>fewest active</b> requests.', badge: '✓ steers around slow S2', fin: '✓ steers around S2', pick: (j, act) => [0, 1, 2].sort((a, b) => act[a] - act[b] || a - b)[0] },
+  { name: 'IP Hash', short: 'IP Hash', col: '#ffb627', expl: '<b>hash(client IP)</b> picks the server,<br>so a client always lands on the same one.', badge: '📌 sticky, but B + D both land on S2', fin: '📌 B + D both hit S2', pick: (j, act, c) => ({ A: 0, B: 1, C: 2, D: 1 })[c] },
+  { name: 'Weighted Round Robin', short: 'Weighted', col: '#2fe28a', expl: 'Turns in proportion to capacity:<br><b>S1 ×2 · S2 ×1 · S3 ×3</b>', badge: '⚖ load matches capacity', fin: '⚖ even load', pick: (j) => W[j % 6] },
+];
+// traffic: solo sections use 9 requests, the finale 16 requests (faster)
+const mkReq = (n, t0, gap) => [...Array(n).keys()].map(i => ({ t: +(t0 + gap * i).toFixed(3), c: 'ABCD'[(i * 3 + Math.floor(i / 4)) % 4] }));
+const SOLO = { req: mkReq(9, 0.35, 0.33), dur: [0.7, 2.0, 0.7] }, FIN = { req: mkReq(16, 0.35, 0.25), dur: [0.55, 1.6, 0.55] };
+const sim = (T, st) => { const srv = [], end = []; T.req.forEach((q, j) => { const act = [0, 1, 2].map(s => T.req.slice(0, j).filter((p, k) => srv[k] === s && end[k] > q.t).length);
+  const s = st.pick(j, act, q.c); srv.push(s); end.push(q.t + T.dur[s]); }); return { srv, end }; };
+STRAT.forEach(st => { st.solo = sim(SOLO, st); st.finale = sim(FIN, st); });
+// sound events: section cuts, requests, and an alarm when a server hits 3 active
+window.SFX = [0, 1, 2, 3, 4].map(k => ({ t: +(k * SEC).toFixed(3), kind: 'section', lvl: k }));
+STRAT.forEach((st, k) => SOLO.req.forEach((q, j) => { window.SFX.push({ t: +(k * SEC + q.t).toFixed(3), kind: 'pop', lvl: 'ABCD'.indexOf(q.c) });
+  const s = st.solo.srv[j], n = SOLO.req.filter((p, i) => st.solo.srv[i] === s && p.t <= q.t && st.solo.end[i] > q.t).length;
+  if (n >= 3) window.SFX.push({ t: +(k * SEC + q.t + 0.3).toFixed(3), kind: 'seen', lvl: 0 }); }));
+FIN.req.forEach(q => window.SFX.push({ t: +(FIN0 + q.t).toFixed(3), kind: 'pop', lvl: 'ABCD'.indexOf(q.c) }));
+const ease = p => 1 - Math.pow(1 - p, 3), clamp = p => Math.max(0, Math.min(1, p)), mix = (a, b, p) => a + (b - a) * p;
+const $ = id => document.getElementById(id);
+$('chips').innerHTML = STRAT.map((s, i) => `<div id="c${i}">${s.short}</div>`).join('') + '<div id="c4">All 4</div>';
+const TOP = i => 380 + i * 228, H = 212;
+$('rows').innerHTML = STRAT.map((r, i) => `<div class="name" id="fn${i}" style="top:${TOP(i) + 16}px;color:${r.col};opacity:0">${r.name}</div>
+  <div class="badge" id="fb${i}" style="top:${TOP(i) + 132}px;color:${r.col};background:${r.col}1f;opacity:0">${r.fin}</div>`).join('');
+
+// draw one balancer: clients (optional) -> LB -> 3 servers, for traffic T at local time s
+function drawLB(st, run, T, s, g, o) {
+  let a = '', b = '';
+  const { lbx, lby, sx0, sx1, sh, sy, r, big } = g;
+  for (let k = 0; k < 3; k++) a += `<line x1="${lbx}" y1="${lby}" x2="${sx0}" y2="${sy(k) + sh / 2}" stroke="#1f2836" stroke-width="${big ? 7 : 5}"/>`;
+  if (g.clients) Object.keys(CLIENT).forEach((c, i) => { const [cx, cy] = g.clients(i);
+    a += `<line x1="${cx}" y1="${cy}" x2="${lbx}" y2="${lby}" stroke="#1a212d" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round"/>`;
+    b += `<circle cx="${cx}" cy="${cy}" r="30" fill="#0a0e15" stroke="${CLIENT[c]}" stroke-width="5" opacity="${o}"/><text x="${cx}" y="${cy + 10}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="28" fill="${CLIENT[c]}" opacity="${o}">${c}</text>`; });
+  else a += `<line x1="${lbx - 120}" y1="${lby}" x2="${lbx - 40}" y2="${lby}" stroke="#1f2836" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>`;
+  const d = big ? 62 : 38;
+  a += `<rect x="${lbx - d}" y="${lby - d}" width="${2 * d}" height="${2 * d}" rx="${big ? 26 : 16}" transform="rotate(45 ${lbx} ${lby})" fill="#0a0e15" stroke="${st.col}" stroke-width="${big ? 6 : 5}" opacity="${o}"/>`;
+  a += `<text x="${lbx}" y="${lby + (big ? 14 : 10)}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="${big ? 40 : 26}" fill="${st.col}" opacity="${o}">LB</text>`;
+  for (let k = 0; k < 3; k++) {
+    const act = T.req.map((q, j) => j).filter(j => run.srv[j] === k && T.req[j].t + 0.3 <= s && run.end[j] > s);
+    const served = T.req.filter((q, j) => run.srv[j] === k && T.req[j].t + 0.3 <= s).length;
+    const n = act.length, hot = n >= 3 ? '#ff4d6d' : n === 2 ? '#ffb627' : '#2a3446', y0 = sy(k);
+    a += `<rect x="${sx0}" y="${y0}" width="${sx1 - sx0}" height="${sh}" rx="${big ? 20 : 14}" fill="#0a0e15" stroke="${hot}" stroke-width="${n >= 3 ? 6 : 3}" opacity="${o}" ${n >= 3 ? 'filter="url(#glow)"' : ''}/>`;
+    a += `<text x="${sx0 + (big ? 24 : 14)}" y="${y0 + (big ? 52 : 36)}" font-family="Geist Mono" font-weight="700" font-size="${big ? 36 : 24}" fill="#cfd5e0" opacity="${o}">S${k + 1}</text>`;
+    if (k === 1) a += `<text x="${sx1 - (big ? 54 : 38)}" y="${y0 + (big ? 50 : 37)}" font-size="${big ? 34 : 24}" opacity="${o}">🐢</text>`;
+    if (big) a += `<text x="${sx1 - 20}" y="${y0 + sh - 16}" text-anchor="end" font-family="Geist Mono" font-weight="700" font-size="22" fill="#6b7486" opacity="${o}">served ${served}</text>`;
+    act.forEach((j, p) => { const pin = ease(clamp((s - T.req[j].t - 0.3) / 0.15)), out = clamp((s - (run.end[j] - 0.18)) / 0.18);
+      b += `<circle cx="${sx0 + (big ? 110 : 76) + p * (big ? 40 : 26)}" cy="${y0 + (big ? 42 : sh / 2)}" r="${(big ? 15 : 10) * (0.6 + 0.4 * pin)}" fill="${CLIENT[T.req[j].c]}" opacity="${(1 - out) * o}"/>`; });
+  }
+  T.req.forEach((q, j) => { const col = CLIENT[q.c], p0 = (s - (q.t - 0.25)) / 0.25; if (p0 < 0) return;
+    const [fx, fy] = g.clients ? g.clients('ABCD'.indexOf(q.c)) : [lbx - 120, lby];
+    if (p0 < 1) { b += `<circle cx="${mix(fx, lbx, ease(p0))}" cy="${mix(fy, lby, ease(p0))}" r="${big ? 14 : 11}" fill="${col}" opacity="${o}"/>`; return; }
+    const p1 = (s - q.t) / 0.3; if (p1 >= 1) return;
+    const k = run.srv[j], tx = sx0 + 8, ty = sy(k) + sh / 2, e = ease(clamp(p1));
+    a += `<line x1="${lbx}" y1="${lby}" x2="${tx}" y2="${ty}" stroke="${col}" stroke-width="${big ? 6 : 5}" opacity="${(1 - clamp(p1)) * o}"/>`;
+    b += `<circle cx="${mix(lbx, tx, e)}" cy="${mix(lby, ty, e)}" r="${big ? 14 : 11}" fill="${col}" opacity="${o}" filter="url(#glow)"/>`; });
+  return a + b;
+}
+const SOLO_G = { lbx: 420, lby: 840, sx0: 600, sx1: 1000, sh: 128, sy: k => 660 + k * 160, big: true, clients: i => [150, 660 + i * 120] };
+window.setup = () => {};
+window.setT = t => {
+  t = t % LEN;
+  let svg = '';
+  const fin = t >= FIN0, k = fin ? 4 : Math.floor(t / SEC);
+  for (let i = 0; i < 5; i++) { const e = $('c' + i), on = i === k, col = i < 4 ? STRAT[i].col : '#e8ecf3';
+    e.style.background = on ? col : 'transparent'; e.style.color = on ? '#070a10' : (i < k ? col : '#5b6578'); e.style.borderColor = on || i < k ? col : '#243043'; }
+  if (!fin) {
+    const st = STRAT[k], s = t - k * SEC;
+    const o = clamp(s / 0.25) * clamp((SEC - s) / 0.2);
+    $('solo').style.opacity = 1; $('sname').textContent = st.name; $('sname').style.color = st.col; $('sname').style.opacity = o;
+    $('sexpl').innerHTML = st.expl; $('sexpl').style.opacity = o;
+    const bb = $('sbadge').firstChild; bb.textContent = st.badge; bb.style.color = st.col; bb.style.background = st.col + '24';
+    const bo = clamp((s - 2.5) / 0.25) * clamp((SEC - s) / 0.2); $('sbadge').style.opacity = bo; $('sbadge').style.transform = `scale(${0.9 + 0.1 * ease(clamp((s - 2.5) / 0.25))})`;
+    svg = drawLB(st, st.solo, SOLO, s, SOLO_G, o);
+    for (let i = 0; i < 4; i++) { $('fn' + i).style.opacity = 0; $('fb' + i).style.opacity = 0; }
+  } else {
+    const s = t - FIN0, o = clamp(s / 0.25) * clamp((FIN1 - t) / 0.45);
+    $('solo').style.opacity = 0;
+    STRAT.forEach((st, i) => { const T0 = TOP(i);
+      svg += `<rect x="62" y="${T0}" width="956" height="${H}" rx="22" fill="#0b1019" stroke="#1c2433" stroke-width="2" opacity="${o}"/>`;
+      svg += drawLB(st, st.finale, FIN, s, { lbx: 545, lby: T0 + 106, sx0: 740, sx1: 990, sh: 54, sy: q => T0 + 22 + q * 60, big: false }, o);
+      $('fn' + i).style.opacity = o; $('fb' + i).style.opacity = clamp((s - 3.3) / 0.3) * o; });
+  }
+  $('gg').innerHTML = svg;
+};
+</script></body></html>
