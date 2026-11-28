@@ -4,6 +4,7 @@
 #   section -> impact hit (and a riser into the last section)
 #   pop     -> quiet tick
 #   seen    -> low alarm hit
+#   bounce  -> tennis-ball thock (lvl 1 = landing, 0 = mid-air bounce, quieter)
 # Usage: python3 phonk_music.py <dir> <bpm> <beats>  -> <dir>/music.wav (beats a multiple of 4; loops seamlessly)
 import json, sys
 import numpy as np, soundfile as sf
@@ -60,6 +61,10 @@ for e in ev:
     b = e["t"] / BEAT
     if e["kind"] == "section" and e["t"] > 0.01: put("fx", impact() * 0.8, b)
     elif e["kind"] == "pop": put("fx", np.sin(2 * np.pi * 1800 * T(0.03)) * np.exp(-T(0.03) * 120) * 0.12, b)
+    elif e["kind"] == "bounce":                   # tennis-ball thock: short low-passed knock + a falling body tone
+        t = T(0.09); body = np.sin(2 * np.pi * np.cumsum(420 - 120 * t / 0.09) / SR) * np.exp(-t * 45)
+        knock = rng.uniform(-1, 1, len(t)) * np.exp(-t * 160); w = body + 0.5 * knock
+        put("fx", w * (0.5 if e.get("lvl", 1) else 0.3), b)
     elif e["kind"] == "seen": put("fx", np.sin(2 * np.pi * np.cumsum(220 * np.exp(-T(0.25) * 4)) / SR) * np.exp(-T(0.25) * 9) * 0.35, b)
 if len(secs) > 1:                              # riser into the last section (the finale)
     r = riser(BEAT * 4); put("fx", r, secs[-1] / BEAT - 4)

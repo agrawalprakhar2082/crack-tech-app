@@ -50,7 +50,7 @@ const STRAT = [
 ];
 // traffic: solo sections use 9 requests, the finale 16 requests (faster)
 const mkReq = (n, t0, gap) => [...Array(n).keys()].map(i => ({ t: +(t0 + gap * i).toFixed(3), c: 'ABCD'[(i * 3 + Math.floor(i / 4)) % 4] }));
-const SOLO = { req: mkReq(9, 0.35, 0.33), dur: [0.7, 2.0, 0.7] }, FIN = { req: mkReq(16, 0.35, 0.25), dur: [0.55, 1.6, 0.55] };
+const SOLO = { req: mkReq(9, 0.35, 0.33), dur: [0.75, 2.0, 0.75], tr: 0.48 }, FIN = { req: mkReq(16, 0.35, 0.25), dur: [0.6, 1.6, 0.6], tr: 0.36 };   // tr = LB -> server flight (a bouncing tennis ball)
 const sim = (T, st) => { const srv = [], end = []; T.req.forEach((q, j) => { const act = [0, 1, 2].map(s => T.req.slice(0, j).filter((p, k) => srv[k] === s && end[k] > q.t).length);
   const s = st.pick(j, act, q.c); srv.push(s); end.push(q.t + T.dur[s]); }); return { srv, end }; };
 STRAT.forEach(st => { st.solo = sim(SOLO, st); st.finale = sim(FIN, st); });
@@ -58,8 +58,9 @@ STRAT.forEach(st => { st.solo = sim(SOLO, st); st.finale = sim(FIN, st); });
 window.SFX = [0, 1, 2, 3, 4].map(k => ({ t: +(k * SEC).toFixed(3), kind: 'section', lvl: k }));
 STRAT.forEach((st, k) => SOLO.req.forEach((q, j) => { window.SFX.push({ t: +(k * SEC + q.t).toFixed(3), kind: 'pop', lvl: 'ABCD'.indexOf(q.c) });
   const s = st.solo.srv[j], n = SOLO.req.filter((p, i) => st.solo.srv[i] === s && p.t <= q.t && st.solo.end[i] > q.t).length;
-  if (n >= 3) window.SFX.push({ t: +(k * SEC + q.t + 0.3).toFixed(3), kind: 'seen', lvl: 0 }); }));
-FIN.req.forEach(q => window.SFX.push({ t: +(FIN0 + q.t).toFixed(3), kind: 'pop', lvl: 'ABCD'.indexOf(q.c) }));
+  if (n >= 3) window.SFX.push({ t: +(k * SEC + q.t + SOLO.tr).toFixed(3), kind: 'seen', lvl: 0 });
+  window.SFX.push({ t: +(k * SEC + q.t + SOLO.tr * 0.55).toFixed(3), kind: 'bounce', lvl: 0 }, { t: +(k * SEC + q.t + SOLO.tr).toFixed(3), kind: 'bounce', lvl: 1 }); }));
+FIN.req.forEach(q => window.SFX.push({ t: +(FIN0 + q.t).toFixed(3), kind: 'pop', lvl: 'ABCD'.indexOf(q.c) }, { t: +(FIN0 + q.t + FIN.tr).toFixed(3), kind: 'bounce', lvl: 1 }));
 const ease = p => 1 - Math.pow(1 - p, 3), clamp = p => Math.max(0, Math.min(1, p)), mix = (a, b, p) => a + (b - a) * p;
 const $ = id => document.getElementById(id);
 $('chips').innerHTML = STRAT.map((s, i) => `<div id="c${i}">${s.short}</div>`).join('') + '<div id="c4">All 4</div>';
@@ -67,6 +68,12 @@ const TOP = i => 380 + i * 228, H = 212;
 $('rows').innerHTML = STRAT.map((r, i) => `<div class="name" id="fn${i}" style="top:${TOP(i) + 16}px;color:${r.col};opacity:0">${r.name}</div>
   <div class="badge" id="fb${i}" style="top:${TOP(i) + 132}px;color:${r.col};background:${r.col}1f;opacity:0">${r.fin}</div>`).join('');
 
+function ball(x, y, r, col, spin, sx, sy, o) {   // a tennis ball: client colour with white seams, spinning, squashed on impact
+  return `<g transform="translate(${x} ${y}) scale(${sx} ${sy}) rotate(${spin})" opacity="${o}"><circle r="${r}" fill="${col}"/>` +
+    `<path d="M${-r * .95} ${-r * .35} Q0 ${r * .45} ${r * .95} ${-r * .35}" fill="none" stroke="#fff" stroke-width="${r * .16}" stroke-linecap="round" opacity=".9"/>` +
+    `<path d="M${-r * .95} ${r * .35} Q0 ${-r * .45} ${r * .95} ${r * .35}" fill="none" stroke="#fff" stroke-width="${r * .16}" stroke-linecap="round" opacity=".9"/></g>`;
+}
+function shadow(x, y, r, lift, o) { return `<ellipse cx="${x}" cy="${y + r * 0.2}" rx="${r * (1.1 - 0.45 * lift)}" ry="${r * 0.32}" fill="#000" opacity="${0.55 * (1 - 0.6 * lift) * o}"/>`; }
 // draw one balancer: clients (optional) -> LB -> 3 servers, for traffic T at local time s
 function drawLB(st, run, T, s, g, o) {
   let a = '', b = '';
@@ -80,23 +87,28 @@ function drawLB(st, run, T, s, g, o) {
   a += `<rect x="${lbx - d}" y="${lby - d}" width="${2 * d}" height="${2 * d}" rx="${big ? 26 : 16}" transform="rotate(45 ${lbx} ${lby})" fill="#0a0e15" stroke="${st.col}" stroke-width="${big ? 6 : 5}" opacity="${o}"/>`;
   a += `<text x="${lbx}" y="${lby + (big ? 14 : 10)}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="${big ? 40 : 26}" fill="${st.col}" opacity="${o}">LB</text>`;
   for (let k = 0; k < 3; k++) {
-    const act = T.req.map((q, j) => j).filter(j => run.srv[j] === k && T.req[j].t + 0.3 <= s && run.end[j] > s);
-    const served = T.req.filter((q, j) => run.srv[j] === k && T.req[j].t + 0.3 <= s).length;
+    const act = T.req.map((q, j) => j).filter(j => run.srv[j] === k && T.req[j].t + T.tr <= s && run.end[j] > s);
+    const served = T.req.filter((q, j) => run.srv[j] === k && T.req[j].t + T.tr <= s).length;
     const n = act.length, hot = n >= 3 ? '#ff4d6d' : n === 2 ? '#ffb627' : '#2a3446', y0 = sy(k);
     a += `<rect x="${sx0}" y="${y0}" width="${sx1 - sx0}" height="${sh}" rx="${big ? 20 : 14}" fill="#0a0e15" stroke="${hot}" stroke-width="${n >= 3 ? 6 : 3}" opacity="${o}" ${n >= 3 ? 'filter="url(#glow)"' : ''}/>`;
     a += `<text x="${sx0 + (big ? 24 : 14)}" y="${y0 + (big ? 52 : 36)}" font-family="Geist Mono" font-weight="700" font-size="${big ? 36 : 24}" fill="#cfd5e0" opacity="${o}">S${k + 1}</text>`;
     if (k === 1) a += `<text x="${sx1 - (big ? 54 : 38)}" y="${y0 + (big ? 50 : 37)}" font-size="${big ? 34 : 24}" opacity="${o}">🐢</text>`;
     if (big) a += `<text x="${sx1 - 20}" y="${y0 + sh - 16}" text-anchor="end" font-family="Geist Mono" font-weight="700" font-size="22" fill="#6b7486" opacity="${o}">served ${served}</text>`;
-    act.forEach((j, p) => { const pin = ease(clamp((s - T.req[j].t - 0.3) / 0.15)), out = clamp((s - (run.end[j] - 0.18)) / 0.18);
+    act.forEach((j, p) => { const pin = ease(clamp((s - T.req[j].t - T.tr) / 0.15)), out = clamp((s - (run.end[j] - 0.18)) / 0.18);
       b += `<circle cx="${sx0 + (big ? 110 : 76) + p * (big ? 40 : 26)}" cy="${y0 + (big ? 42 : sh / 2)}" r="${(big ? 15 : 10) * (0.6 + 0.4 * pin)}" fill="${CLIENT[T.req[j].c]}" opacity="${(1 - out) * o}"/>`; });
   }
   T.req.forEach((q, j) => { const col = CLIENT[q.c], p0 = (s - (q.t - 0.25)) / 0.25; if (p0 < 0) return;
     const [fx, fy] = g.clients ? g.clients('ABCD'.indexOf(q.c)) : [lbx - 120, lby];
-    if (p0 < 1) { b += `<circle cx="${mix(fx, lbx, ease(p0))}" cy="${mix(fy, lby, ease(p0))}" r="${big ? 14 : 11}" fill="${col}" opacity="${o}"/>`; return; }
-    const p1 = (s - q.t) / 0.3; if (p1 >= 1) return;
+    const R = big ? 20 : 13;
+    if (p0 < 1) { const h = (big ? 46 : 22) * Math.sin(Math.PI * p0), gx = mix(fx, lbx, p0), gy = mix(fy, lby, p0);
+      b += shadow(gx, gy, R, h / (big ? 46 : 22), o) + ball(gx, gy - h, R, col, p0 * 360, 1, 1, o); return; }
+    const p1 = (s - q.t) / T.tr; if (p1 >= 1) return;
     const k = run.srv[j], tx = sx0 + 8, ty = sy(k) + sh / 2, e = ease(clamp(p1));
     a += `<line x1="${lbx}" y1="${lby}" x2="${tx}" y2="${ty}" stroke="${col}" stroke-width="${big ? 6 : 5}" opacity="${(1 - clamp(p1)) * o}"/>`;
-    b += `<circle cx="${mix(lbx, tx, e)}" cy="${mix(lby, ty, e)}" r="${big ? 14 : 11}" fill="${col}" opacity="${o}" filter="url(#glow)"/>`; });
+    // tennis-ball flight: a high hop, one bounce at 55% with a squash, a low hop into the server
+    const pp = clamp(p1), H1 = big ? 95 : 40, h = pp < 0.55 ? H1 * Math.sin(Math.PI * pp / 0.55) : H1 * 0.38 * Math.sin(Math.PI * (pp - 0.55) / 0.45);
+    const c = Math.max(0, 1 - Math.abs(pp - 0.55) / 0.07), gx = mix(lbx, tx, pp), gy = mix(lby, ty, pp);
+    b += shadow(gx, gy, R, h / H1, o) + ball(gx, gy - h, R, col, pp * 540, 1 + 0.35 * c, 1 - 0.32 * c, o); });
   return a + b;
 }
 const SOLO_G = { lbx: 420, lby: 840, sx0: 600, sx1: 1000, sh: 128, sy: k => 660 + k * 160, big: true, clients: i => [150, 660 + i * 120] };
