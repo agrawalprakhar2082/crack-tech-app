@@ -1,6 +1,6 @@
 # Original 8-bit (chiptune) loop for the BFS Reel, on the page's beat grid (default 144 BPM, 24 beats = 10 s); loops seamlessly.
 # Square-wave bass and arpeggio over Am-F-C-G, noise drums, and game-style bleeps on BFS events
-# from sfx.json (pop = visit a node, pitch rises with the level or depth; enq = added to the queue; back = return (DFS);
+# from sfx.json (boom = 8-bit blast for each BFS wave; pop = visit a node, pitch rises with the level or depth; enq = added to the queue; back = return (DFS);
 # seen = already visited; clear = all done). Everything is synthesized here: no samples, no
 # existing melodies. Usage: python3 bfs_music.py <dir> [bpm beats]  -> <dir>/music.wav (beats a multiple of 4)
 import json, sys
@@ -38,6 +38,12 @@ for e in json.load(open(f"{d}/sfx.json")):
     if e["kind"] == "pop": put(sq(note(PENTA[lv] + 12), .16, .5, .14, 10), b); put(sq(note(PENTA[lv] + 24), .1, .25, .06, 16), b + .25)
     elif e["kind"] == "enq": put(sq(note(PENTA[lv] + 7), .07, .125, .08, 30), b)
     elif e["kind"] == "back": put(sq(note(PENTA[lv]), .09, .25, .06, 22, sweep=note(PENTA[lv]) * .8), b)
+    elif e["kind"] == "boom":                     # original 8-bit "bomb blast": crunchy held noise + a falling square boom
+        n = int(.55 * SR); t = np.arange(n) / SR
+        hold = np.repeat(np.random.default_rng(int(b * 10)).uniform(-1, 1, n // 6 + 1), 6)[:n]      # sample-and-hold -> crunchy 8-bit noise
+        ph = np.cumsum(np.linspace(180, 38, n) / SR); boomw = np.where(ph % 1 < .5, 1.0, -1.0)
+        w = (hold * np.exp(-t * 7) * .7 + boomw * np.exp(-t * 9) * .55); w[: int(.004 * SR)] *= np.linspace(0, 1, int(.004 * SR))
+        put(w * .32, b)
     elif e["kind"] == "seen": put(sq(330, .14, .5, .1, 14, sweep=160), b)
     elif e["kind"] == "clear":
         for j, m in enumerate([69, 72, 76, 81, 84]): put(sq(note(m + 12), .14, .5, .12, 9), b + j * .25)

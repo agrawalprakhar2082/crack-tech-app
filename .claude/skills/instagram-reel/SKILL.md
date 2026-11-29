@@ -24,7 +24,9 @@ Start from `_content/visual/dfs.html` (recursive, uses a stack) or `bfs.html` (i
   - 10 s on a beat grid (144 BPM, 24 beats).
   - The action fills about 8.5 s, then a short finished state and a quick fade back to the start, so the last frame equals the first and it loops.
   - No idle tail: the owner cut BFS from 15 s because "nothing much happens at the end".
-- **Follow card at the end (owner, Nov 2026):** after the result or Big-O card, pop in a blue **Follow** pill with "for more LeetCode, visualized 👀" (or "…system design, visualized"), inside the safe area. It stays until the fade (see `walls-gates.html`, `.follow`).
+- **Follow end screen (owner, Nov 2026):** after the explanation, a full-screen card: the Crack Tech mark, a big blue **Follow** button, `cracktech.app`, "for more such videos 👀" and a "next: …" teaser. It covers the frame for about 4 s while the visual resets behind it, then fades back to the start of the loop (see `walls-gates.html`, `#endscreen`).
+- **Deliver only the version with music** unless the owner asks for a no-music one (owner, Nov 2026).
+- **Game-style sound effects:** never use real game sounds (Bomberman, Mario). `bfs_music.py` has an original 8-bit `boom` blast (one per BFS wave in Walls & Gates) plus pops and bonks; pair big moments with a small screen shake.
 - **First frame:** it already shows the title and the whole puzzle (the graph, array or grid) in its starting state. No intro card.
 - **Layout (dark panels, top to bottom), all inside `#stage` (translate(-5px,170px) scale(.898)):**
   - `cracktech.app` centred at the very top (owner's request, Nov 2026);
