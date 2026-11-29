@@ -24,6 +24,7 @@ Start from `_content/visual/dfs.html` (recursive, uses a stack) or `bfs.html` (i
   - 10 s on a beat grid (144 BPM, 24 beats).
   - The action fills about 8.5 s, then a short finished state and a quick fade back to the start, so the last frame equals the first and it loops.
   - No idle tail: the owner cut BFS from 15 s because "nothing much happens at the end".
+- **Follow card at the end (owner, Nov 2026):** after the result or Big-O card, pop in a blue **Follow** pill with "for more LeetCode, visualized 👀" (or "…system design, visualized"), inside the safe area. It stays until the fade (see `walls-gates.html`, `.follow`).
 - **First frame:** it already shows the title and the whole puzzle (the graph, array or grid) in its starting state. No intro card.
 - **Layout (dark panels, top to bottom), all inside `#stage` (translate(-5px,170px) scale(.898)):**
   - `cracktech.app` centred at the very top (owner's request, Nov 2026);

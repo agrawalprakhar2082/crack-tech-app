@@ -17,6 +17,9 @@ html,body{margin:0;background:#000}
 .info{position:absolute;left:84px;right:84px;top:1136px;display:flex;justify-content:space-between;align-items:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:26px;color:#aab2c2}
 .info b{color:#fff;font-size:30px}
 .card{position:absolute;left:50px;right:50px;font-family:"Geist Mono",monospace;font-weight:700;font-size:28px;padding:16px 26px;border-radius:18px;opacity:0}
+.follow{position:absolute;left:0;right:0;top:1436px;display:flex;justify-content:center;align-items:center;gap:22px;opacity:0}
+.follow .btn{font-weight:900;font-size:40px;color:#fff;background:#0095f6;padding:14px 40px;border-radius:999px;box-shadow:0 0 30px rgba(0,149,246,.55)}
+.follow span{font-weight:800;font-size:30px;color:#e8ecf3}
 .card small{display:block;font-family:Geist,sans-serif;font-weight:500;font-size:22px;color:#aab2c2;margin-top:4px}
 svg#g{position:absolute;left:0;top:0;width:1080px;height:1920px}
 </style></head><body>
@@ -29,13 +32,14 @@ svg#g{position:absolute;left:0;top:0;width:1080px;height:1920px}
  <div class="info"><span id="wave">start: all 3 gates in the queue</span><span id="qn"></span></div>
  <div class="card" id="c1" style="top:1210px;color:#ff4d6d;background:#ff4d6d1a;border:2px solid #ff4d6d55">❌ BFS from every room → O((m·n)²)<small>28 rooms = 28 separate searches</small></div>
  <div class="card" id="c2" style="top:1322px;color:#2fe28a;background:#2fe28a1a;border:2px solid #2fe28a55">✅ BFS from all gates at once → O(m·n)<small>every cell visited exactly once</small></div>
+ <div class="follow" id="fol"><div class="btn">Follow</div><span>for more LeetCode, visualized 👀</span></div>
  <svg id="g"><defs><filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="gg"></g></svg>
 </div></div>
 <script>
 const BPM = 144, BEAT = 60 / BPM, TOTAL = 36;                       // 15 s
 const GRID = ["G..W...", ".W...W.", ".W.W.WG", "...W...", "WW...W.", "G..W..."];
 const R = GRID.length, C = GRID[0].length, CS = 124, X0 = (1080 - C * CS) / 2, Y0 = 336;
-const LEVEL = 2.4, START = 1, CARD1 = 14.5, CARD2 = 16.5, RESET = 31.5, FADE = 1.5;
+const LEVEL = 2.4, START = 1, CARD1 = 14.5, CARD2 = 16.5, FOLLOW = 20, RESET = 31.5, FADE = 1.5;
 const DCOL = d => ['#2fe28a', '#4cc9ff', '#5b8cff', '#c48bff', '#ff5fa2', '#ffb627'][Math.min(d, 5)];
 // multi-source BFS: every gate starts in the queue at distance 0
 const dist = GRID.map(r => [...r].map(() => null)), order = [], q = [];
@@ -50,7 +54,7 @@ order.forEach(([r, c], i) => { const d = dist[r][c]; seenAt[d] = (seenAt[d] || 0
 const lvlStart = d => START + d * LEVEL;
 window.SFX = [...Array(MAXD + 1).keys()].map(d => ({ t: +(lvlStart(d) * BEAT).toFixed(3), kind: 'pop', lvl: d }));
 order.forEach(([r, c]) => { if (dist[r][c] > 0) window.SFX.push({ t: +(T[r + ',' + c] * BEAT).toFixed(3), kind: 'enq', lvl: dist[r][c] }); });
-window.SFX.push({ t: +(CARD2 * BEAT).toFixed(3), kind: 'clear', lvl: 0 });
+window.SFX.push({ t: +(CARD2 * BEAT).toFixed(3), kind: 'clear', lvl: 0 }, { t: +(FOLLOW * BEAT).toFixed(3), kind: 'pop', lvl: 5 });
 const ease = p => 1 - Math.pow(1 - p, 3), clamp = p => Math.max(0, Math.min(1, p));
 const $ = id => document.getElementById(id);
 const cx = c => X0 + c * CS + CS / 2, cy = r => Y0 + r * CS + CS / 2;
@@ -82,6 +86,7 @@ window.setT = t => {
   if (bs < START) { $('wave').innerHTML = 'start: <b>all 3 gates</b> in the queue'; $('qn').textContent = ''; }
   else if (bs < lvlStart(MAXD) + LEVEL) { $('wave').innerHTML = `wave <b>${curD}</b>: rooms ${curD} step${curD === 1 ? '' : 's'} away`; $('qn').innerHTML = `queue <b>${vis > .5 ? inQ : 0}</b>`; }
   else { $('wave').innerHTML = `done: <b>${order.length - 3}</b> rooms, one pass`; $('qn').innerHTML = ''; }
+  const fp = clamp((bs - FOLLOW) / 0.4); $('fol').style.opacity = fp * vis; $('fol').style.transform = `scale(${0.85 + 0.15 * ease(fp) + 0.05 * Math.sin(Math.PI * clamp((bs - FOLLOW) / 0.6))})`;
   $('c1').style.opacity = clamp((bs - CARD1) / 0.4) * vis; $('c1').style.transform = `translateY(${20 * (1 - ease(clamp((bs - CARD1) / 0.4)))}px)`;
   $('c2').style.opacity = clamp((bs - CARD2) / 0.4) * vis; $('c2').style.transform = `translateY(${20 * (1 - ease(clamp((bs - CARD2) / 0.4)))}px) scale(${1 + 0.04 * Math.sin(Math.PI * clamp((bs - CARD2) / 0.5))})`;
 };
