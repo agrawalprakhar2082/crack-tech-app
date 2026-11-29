@@ -21,7 +21,7 @@ def noise(dur, vol, dec, hp=False):
 def put(w, beat):
     i = int(round(beat * BEAT * SR)); out[i:i + len(w)] += w[:len(out) - i]
 CHORDS = [(57, [57, 60, 64]), (53, [53, 57, 60]), (48, [48, 52, 55]), (55, [55, 59, 62])]   # Am F C G
-PROG = [0, 1, 2, 3] * (BEATS // 16) + ([1, 3] if BEATS % 16 == 8 else [])          # 6 bars: Am F C G F G
+PROG = [0, 1, 2, 3] * (BEATS // 16) + ([1, 3] if BEATS % 16 == 8 else [i % 4 for i in range((BEATS % 16) // 4)])   # any whole number of bars
 for bar in range(BEATS // 4):
     root, tones = CHORDS[PROG[bar]]
     for k, off in enumerate([0, 1, 1.5, 2, 3, 3.5]):                      # bass groove

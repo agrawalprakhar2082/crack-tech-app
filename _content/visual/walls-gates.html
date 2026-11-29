@@ -1,0 +1,88 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Walls & Gates loop Reel (no voice, 15 s): multi-source BFS fills every room with its distance to the nearest gate,
+     waves starting from all gates at once, then the Big-O comparison card. 144 BPM, 36 beats; music: bfs_music.py.
+     Frame 0 = last frame. Render: "Loop Reels" in README.md. -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000}
+:root{--bg:#070a10;--panel:#0d121b;--edge:#1c2433;--dim:#6b7486;--ink:#e8ecf3;--acc:#ffb627}
+#v{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Geist,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;transform:translate(-5px,170px) scale(.898)}
+.handle{position:absolute;left:0;right:0;top:112px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:30px;letter-spacing:.06em;color:#3fb6c9}
+.head{position:absolute;left:0;right:0;top:166px;display:flex;justify-content:center;align-items:center;gap:18px;font-weight:900;font-size:58px;letter-spacing:-.01em}
+.pill{background:var(--acc);color:#1a1002;padding:4px 18px 8px;border-radius:16px;font-size:46px}
+.hook{position:absolute;left:0;right:0;top:252px;text-align:center;font-weight:800;font-size:33px;color:#e8ecf3}
+.hook b{color:var(--acc)}
+.panel{position:absolute;left:50px;right:50px;background:var(--panel);border:2px solid var(--edge);border-radius:28px}
+.info{position:absolute;left:84px;right:84px;top:1136px;display:flex;justify-content:space-between;align-items:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:26px;color:#aab2c2}
+.info b{color:#fff;font-size:30px}
+.card{position:absolute;left:50px;right:50px;font-family:"Geist Mono",monospace;font-weight:700;font-size:28px;padding:16px 26px;border-radius:18px;opacity:0}
+.card small{display:block;font-family:Geist,sans-serif;font-weight:500;font-size:22px;color:#aab2c2;margin-top:4px}
+svg#g{position:absolute;left:0;top:0;width:1080px;height:1920px}
+</style></head><body>
+<div id="v"><div id="stage">
+ <div class="handle">cracktech.app</div>
+ <div class="head">Walls &amp; Gates <span class="pill">Multi-source BFS</span></div>
+ <div class="hook">Every room → nearest gate 🚪 in <b>ONE</b> BFS</div>
+ <div class="panel" style="top:312px;height:792px"></div>
+ <div class="panel" style="top:1118px;height:74px"></div>
+ <div class="info"><span id="wave">start: all 3 gates in the queue</span><span id="qn"></span></div>
+ <div class="card" id="c1" style="top:1210px;color:#ff4d6d;background:#ff4d6d1a;border:2px solid #ff4d6d55">❌ BFS from every room → O((m·n)²)<small>28 rooms = 28 separate searches</small></div>
+ <div class="card" id="c2" style="top:1322px;color:#2fe28a;background:#2fe28a1a;border:2px solid #2fe28a55">✅ BFS from all gates at once → O(m·n)<small>every cell visited exactly once</small></div>
+ <svg id="g"><defs><filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="gg"></g></svg>
+</div></div>
+<script>
+const BPM = 144, BEAT = 60 / BPM, TOTAL = 36;                       // 15 s
+const GRID = ["G..W...", ".W...W.", ".W.W.WG", "...W...", "WW...W.", "G..W..."];
+const R = GRID.length, C = GRID[0].length, CS = 124, X0 = (1080 - C * CS) / 2, Y0 = 336;
+const LEVEL = 2.4, START = 1, CARD1 = 14.5, CARD2 = 16.5, RESET = 31.5, FADE = 1.5;
+const DCOL = d => ['#2fe28a', '#4cc9ff', '#5b8cff', '#c48bff', '#ff5fa2', '#ffb627'][Math.min(d, 5)];
+// multi-source BFS: every gate starts in the queue at distance 0
+const dist = GRID.map(r => [...r].map(() => null)), order = [], q = [];
+GRID.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === 'G') { dist[r][c] = 0; q.push([r, c]); } }));
+while (q.length) { const [r, c] = q.shift(); order.push([r, c]);
+  for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nr = r + dr, nc = c + dc;
+    if (nr >= 0 && nr < R && nc >= 0 && nc < C && GRID[nr][nc] === '.' && dist[nr][nc] === null) { dist[nr][nc] = dist[r][c] + 1; q.push([nr, nc]); } } }
+const MAXD = Math.max(...order.map(([r, c]) => dist[r][c]));
+// when each cell lights up: its level, staggered a little in BFS order within the level
+const T = {}; const seenAt = {};
+order.forEach(([r, c], i) => { const d = dist[r][c]; seenAt[d] = (seenAt[d] || 0) + 1; T[r + ',' + c] = START + d * LEVEL + (seenAt[d] - 1) * 0.12; });
+const lvlStart = d => START + d * LEVEL;
+window.SFX = [...Array(MAXD + 1).keys()].map(d => ({ t: +(lvlStart(d) * BEAT).toFixed(3), kind: 'pop', lvl: d }));
+order.forEach(([r, c]) => { if (dist[r][c] > 0) window.SFX.push({ t: +(T[r + ',' + c] * BEAT).toFixed(3), kind: 'enq', lvl: dist[r][c] }); });
+window.SFX.push({ t: +(CARD2 * BEAT).toFixed(3), kind: 'clear', lvl: 0 });
+const ease = p => 1 - Math.pow(1 - p, 3), clamp = p => Math.max(0, Math.min(1, p));
+const $ = id => document.getElementById(id);
+const cx = c => X0 + c * CS + CS / 2, cy = r => Y0 + r * CS + CS / 2;
+window.setup = () => {};
+window.setT = t => {
+  const b = (t / BEAT) % TOTAL, vis = 1 - ease(b >= RESET ? clamp((b - RESET) / FADE) : 0), bs = b >= RESET ? RESET - 0.01 : b;
+  let s = '', top = '';
+  const curD = Math.max(-1, ...[...Array(MAXD + 1).keys()].filter(d => bs >= lvlStart(d)));
+  GRID.forEach((row, r) => [...row].forEach((ch, c) => {
+    const x = X0 + c * CS + 6, y = Y0 + r * CS + 6, w = CS - 12, X = cx(c), Y = cy(r);
+    if (ch === 'W') { s += `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="14" fill="#161b26" stroke="#232b3a" stroke-width="2"/>`;
+      for (let k = 1; k < 4; k++) s += `<line x1="${x + 8}" y1="${y + k * w / 4}" x2="${x + w - 8}" y2="${y + k * w / 4}" stroke="#232b3a" stroke-width="3"/>`;
+      s += `<line x1="${X}" y1="${y + 8}" x2="${X}" y2="${y + w / 4}" stroke="#232b3a" stroke-width="3"/><line x1="${X - w / 4}" y1="${y + w / 4}" x2="${X - w / 4}" y2="${y + w / 2}" stroke="#232b3a" stroke-width="3"/><line x1="${X + w / 4}" y1="${y + w / 2}" x2="${X + w / 4}" y2="${y + 3 * w / 4}" stroke="#232b3a" stroke-width="3"/>`;
+      return; }
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="16" fill="#0a0e15" stroke="#253042" stroke-width="3"/>`;
+    const tt = T[r + ',' + c], d = dist[r][c], col = DCOL(d);
+    if (ch === 'G') { const pulse = bs < START ? 0.5 + 0.5 * Math.sin(bs * 6) : 1;
+      s += `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="16" fill="${col}" fill-opacity="${0.25 + 0.2 * pulse}" stroke="${col}" stroke-width="5" filter="url(#glow)"/>`;
+      s += `<text x="${X}" y="${Y + 20}" text-anchor="middle" font-size="54">🚪</text>`; }
+    else if (bs >= tt) { const p = ease(clamp((bs - tt) / 0.35)), pop = 1 + 0.18 * Math.sin(Math.PI * clamp((bs - tt) / 0.35));
+      const front = d === curD && bs < lvlStart(d) + LEVEL;
+      s += `<g transform="translate(${X} ${Y}) scale(${pop}) translate(${-X} ${-Y})"><rect x="${x}" y="${y}" width="${w}" height="${w}" rx="16" fill="${col}" fill-opacity="${(front ? 0.9 : 0.55) * p * vis}" stroke="${col}" stroke-width="${front ? 5 : 3}" opacity="${vis}" ${front ? 'filter="url(#glow)"' : ''}/>`;
+      s += `<text x="${X}" y="${Y + 19}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="54" fill="${front ? '#060a10' : '#fff'}" opacity="${p * vis}">${d}</text></g>`;
+      const rp = clamp((bs - tt) / 0.9); if (rp < 1) top += `<rect x="${x - 14 * rp}" y="${y - 14 * rp}" width="${w + 28 * rp}" height="${w + 28 * rp}" rx="${16 + 10 * rp}" fill="none" stroke="${col}" stroke-width="${4 * (1 - rp)}" opacity="${(1 - rp) * vis}"/>`; }
+  }));
+  // the wave arriving: a soft glow travelling from each newly reached cell's parent direction is implied by the ripples
+  $('gg').innerHTML = s + top;
+  const inQ = order.filter(([r, c]) => { const tt = T[r + ',' + c]; return bs >= (dist[r][c] === 0 ? START - 0.01 : tt) && bs < lvlStart(dist[r][c] + 1) + 0.1; }).length;
+  if (bs < START) { $('wave').innerHTML = 'start: <b>all 3 gates</b> in the queue'; $('qn').textContent = ''; }
+  else if (bs < lvlStart(MAXD) + LEVEL) { $('wave').innerHTML = `wave <b>${curD}</b>: rooms ${curD} step${curD === 1 ? '' : 's'} away`; $('qn').innerHTML = `queue <b>${vis > .5 ? inQ : 0}</b>`; }
+  else { $('wave').innerHTML = `done: <b>${order.length - 3}</b> rooms, one pass`; $('qn').innerHTML = ''; }
+  $('c1').style.opacity = clamp((bs - CARD1) / 0.4) * vis; $('c1').style.transform = `translateY(${20 * (1 - ease(clamp((bs - CARD1) / 0.4)))}px)`;
+  $('c2').style.opacity = clamp((bs - CARD2) / 0.4) * vis; $('c2').style.transform = `translateY(${20 * (1 - ease(clamp((bs - CARD2) / 0.4)))}px) scale(${1 + 0.04 * Math.sin(Math.PI * clamp((bs - CARD2) / 0.5))})`;
+};
+</script></body></html>

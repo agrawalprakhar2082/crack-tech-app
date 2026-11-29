@@ -90,6 +90,16 @@ For loop Reels, use this shape (it worked for BFS and DFS):
   - 5 specific hashtags.
 - Code in a caption must run as written. Never put a URL in the caption: say "link in bio".
 
+## 4b. Growth playbook (aim: 10× the views of the last post)
+DFS and BFS vs DFS reached about 2,000 views each (Nov 2026). To push past that:
+1. **The first frame is a promise:** the puzzle on screen plus one bold claim in big text ("Every room → nearest gate in ONE BFS"). No title card.
+2. **One visual "aha" per Reel:** a wave, a race, side by side, before and after.
+3. **10–15 s with motion all the way through, and a seamless loop.** Rewatches count as watch time.
+4. **An ending card worth saving:** the comparison or Big-O ("❌ O((m·n)²) vs ✅ O(m·n)"). Saves and shares now weigh more than likes.
+5. **A share prompt in the caption** ("Send this to someone grinding LeetCode") and a comment question with a one-word answer.
+6. **Recognisable problem names** people search for (Walls and Gates, Rotting Oranges, Number of Islands).
+7. **Series consistency:** the same look and cover style, one post every 24–48 h. Alternate audio styles between consecutive posts (8-bit / phonk / a trending track).
+
 ## 5. Audio advice for the owner
 - **For reach:** use the no-music version with a **trending** track from Instagram's library. Look for the ↗ arrow, and prefer tracks used by roughly 1,000–50,000 Reels that are still rising. Choose an instrumental with a beat in the first second, and trim it so a drop lands on the first highlight. Good searches: "8 bit", "video game", "arcade", "phonk", "lofi beat", "electronic instrumental".
 - **For a series sound:** use our original 8-bit track. It's safe from copyright problems and appears as "Original audio – cracktech.app".
