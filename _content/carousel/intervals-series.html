@@ -49,7 +49,7 @@ svg text{font-family:"Geist Mono",monospace;font-weight:700}
   <div class="row"><i>DAY 2</i>Interval Intersection<span class="tag alg">algorithm</span></div>
   <div class="row"><i>DAY 3</i>Line Sweep<span class="tag alg">algorithm</span></div>
   <div class="row"><i>DAY 4</i>Meeting Rooms II<span class="tag med">medium</span></div>
-  <div class="row"><i>DAY 5</i>Non-overlapping Intervals<span class="tag med">medium</span></div>
+  <div class="row"><i>DAY 5</i>Partition Labels<span class="tag med">medium</span></div>
   <div class="row"><i>DAY 6</i>Arrows to Burst Balloons<span class="tag med">medium</span></div>
   <div class="row"><i>DAY 7</i>Employee Free Time<span class="tag hard">hard</span></div>
  </div>
@@ -95,10 +95,10 @@ svg text{font-family:"Geist Mono",monospace;font-weight:700}
 <div class="s"><div class="in">
  <div class="hd"><span class="h">cracktech.app</span><span class="pg">6/9</span></div>
  <div class="tags"><span class="day">DAY 5/7</span><span class="tag med">medium</span></div>
- <h2>Non-overlapping Intervals</h2><div class="q">Fewest intervals to remove so the rest never overlap.</div>
- <div class="panel"><svg id="v5" width="876" height="380"></svg></div>
- <div class="trick">Sort by <b>end</b>. Keep whatever finishes first; drop anything that clashes with it.</div>
- <div class="ft"><span class="ans">answer: remove <b>1</b></span><span class="big">O(n log n)</span></div>
+ <h2>Partition Labels</h2><div class="q">Cut a string into as many parts as possible, each letter in only one part.</div>
+ <div class="panel"><svg id="v5" width="876" height="420"></svg></div>
+ <div class="trick">Each letter is an interval: <b>first → last</b> appearance. Merge the overlaps; each merged block is a part.</div>
+ <div class="ft"><span class="ans">"abcbaddeffe" → <b>5, 2, 4</b></span><span class="big">O(n)</span></div>
 </div></div>
 
 <div class="s"><div class="in">
@@ -166,12 +166,16 @@ tl('v4', 0, 10, [
   { label: 'room 2', lc: COL[1], bars: [[2, 6, COL[1], '2–6']] },
   { label: 'room 3', lc: COL[2], bars: [[4, 8, COL[2], '4–8']] }], { rowH: 100,
   after: (X, top, rh) => `<rect x="${X(4)}" y="${top}" width="${X(5) - X(4)}" height="${3 * rh}" fill="#fff" fill-opacity=".06" stroke="#fff" stroke-dasharray="6 8" stroke-width="2"/><text x="${(X(4) + X(5)) / 2}" y="${top + 3 * rh + 54}" text-anchor="middle" font-size="22" fill="#fff">3 at once</text>` });
-tl('v5', 0, 8, [
-  { label: 'keep', lc: OK, bars: [[2, 3, OK, '2–3']] },
-  { label: '✕ drop', lc: BAD, bars: [[1, 4, BAD, '1–4', true]] },
-  { label: 'keep', lc: OK, bars: [[3, 5, OK, '3–5']] },
-  { label: 'keep', lc: OK, bars: [[6, 7, OK, '6–7']] }], { rowH: 78,
-  after: (X, top, rh) => `<text x="${X(8)}" y="${top + 4 * rh + 32}" text-anchor="end" font-size="20" fill="#8b93a5">sorted by end ↓</text>` });
+(() => { // partition labels: letters, their first..last spans, merged parts
+  const svg = document.getElementById('v5'), str = 'abcbaddeffe', n = str.length, L = 60, cw = (876 - L - 10) / n, X = i => L + i * cw;
+  const letters = [...new Set(str)], C = { a: COL[0], b: COL[1], c: COL[2], d: COL[3], e: COL[4], f: COL[5] };
+  const parts = [[0, 4], [5, 6], [7, 10]]; let s = '';
+  parts.forEach(([a, b], k) => s += `<rect x="${X(a) + 2}" y="6" width="${X(b + 1) - X(a) - 4}" height="404" rx="18" fill="#2fe28a" fill-opacity=".06" stroke="#2fe28a" stroke-width="3" stroke-dasharray="8 8"/><text x="${(X(a) + X(b + 1)) / 2}" y="404" text-anchor="middle" font-size="24" fill="#2fe28a">${b - a + 1}</text>`);
+  [...str].forEach((ch, i) => s += `<rect x="${X(i) + 5}" y="20" width="${cw - 10}" height="58" rx="12" fill="${C[ch]}" fill-opacity=".9"/><text x="${X(i) + cw / 2}" y="60" text-anchor="middle" font-size="32" fill="#060a10">${ch}</text>`);
+  letters.forEach((ch, r) => { const a = str.indexOf(ch), b = str.lastIndexOf(ch), y = 100 + r * 46;
+    s += `<text x="${L - 14}" y="${y + 24}" text-anchor="end" font-size="22" fill="${C[ch]}">${ch}</text><rect x="${X(a) + 10}" y="${y + 6}" width="${X(b + 1) - X(a) - 20}" height="24" rx="12" fill="${C[ch]}" fill-opacity=".3" stroke="${C[ch]}" stroke-width="3"/>`; });
+  svg.innerHTML = s;
+})();
 tl('v6', 0, 13, [
   { label: 'Asha', bars: [[1, 3, COL[0], '', true], [6, 7, COL[0], '', true]] },
   { label: 'Ben', bars: [[2, 4, COL[1], '', true]] },
