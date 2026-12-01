@@ -17,7 +17,7 @@ One row per posted video. Fill in the numbers about 48 hours after posting (from
 | Load balancing: story cut (loop) | IG | | dark panels, blue | each strategy 4.2 s, then all 4 | 23 s | | | | | | phonk_music.py (808, cowbell, impacts on cuts); owner asked for longer + viral music |
 | Walls & Gates, multi-source BFS (loop) | IG | | dark panels, amber | Every room → nearest gate in ONE BFS | 15 s | | | | | | 8-bit music; ending card O((m·n)²) vs O(m·n); goal 20k views |
 | Interval Patterns Day 1/7: Merge Intervals (loop) | IG | | dark panels, amber | Merge Intervals · Overlaps → one block, in one pass | 15 s | | | | | | series badge, end screen "Tomorrow: Interval Intersection"; phonk |
-| Interval Patterns Day 2/7: Interval Intersection (loop) | IG | | dark panels, amber | Two unsorted lists → sort, then every overlap in one pass | 15 s | | | | | | unsorted input → sort → two pointers; 8-bit music (DFS sound); end screen "Tomorrow: Line Sweep" |
+| Interval Patterns Day 2/7: Interval Intersection (loop) | IG | | dark panels, amber | Two unsorted lists → sort, then every overlap in one pass | 20 s, voice-over | | | | | | unsorted input → sort → two pointers; 8-bit music (DFS sound); end screen "Tomorrow: Line Sweep" |
 
 ## Learnings so far
 - Nov 2026 (10 followers): Unique Paths was picked up within minutes; Climbing Stairs (same template, posted next, English too) wasn't. Likely causes: the same look as the previous Reel, a heavily covered topic, a weaker first second ("4 STAIRS." on its own before the question), and posts close together. Being acted on: the question goes in the first frame, each Reel gets a different look, one post every 24–48 h, judge at 48 h with skip rate. See "Lessons from posting" in `.claude/skills/youtube-short/SKILL.md`.
