@@ -1,0 +1,139 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Interval Patterns · Day 2/7: Interval Intersection (loop Reel, no voice, 15 s). Two UNSORTED lists A and B: sort
+     both by start, then pointers i and j: shade [max(starts), min(ends)], drop the overlap into the A ∩ B lane, advance whichever ends first.
+     Then result + Big-O, then the full-screen Follow end screen ("Tomorrow: Line Sweep"). 144 BPM, 36 beats;
+     music: bfs_music.py 144 36 (the 8-bit sound of the DFS Reel). -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000}
+:root{--bg:#070a10;--panel:#0d121b;--edge:#1c2433;--dim:#6b7486;--ink:#e8ecf3;--acc:#ffb627;--ok:#2fe28a}
+#v{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Geist,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;transform:translate(-5px,170px) scale(.898)}
+.handle{position:absolute;left:0;right:0;top:104px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:30px;letter-spacing:.06em;color:#3fb6c9}
+.series{position:absolute;left:0;right:0;top:152px;display:flex;justify-content:center;gap:12px;font-family:"Geist Mono",monospace;font-weight:700;font-size:24px}
+.series span{padding:6px 16px;border-radius:10px}
+.series .a{background:#e8ecf3;color:#070a10}.series .b{background:#ffb62722;color:#ffb627;border:2px solid #ffb62766}
+.head{position:absolute;left:0;right:0;top:204px;text-align:center;font-weight:900;font-size:70px;letter-spacing:-.02em}
+.hook{position:absolute;left:0;right:0;top:292px;text-align:center;font-weight:800;font-size:32px;color:#cfd5e0}
+.hook b{color:var(--acc)}
+.panel{position:absolute;left:50px;right:50px;background:var(--panel);border:2px solid var(--edge);border-radius:28px}
+.lbl{position:absolute;font-family:"Geist Mono",monospace;font-weight:700;font-size:22px;letter-spacing:.16em;color:var(--dim)}
+.code{position:absolute;left:78px;top:1058px;font-family:"Geist Mono",monospace;font-size:27px;line-height:40px}
+.code div{white-space:pre;padding:0 12px;border-radius:10px;border:2px solid transparent}
+.code div.on{background:rgba(255,182,39,.12);border-color:var(--acc)}
+.code div.bad{background:rgba(255,77,109,.12);border-color:#ff4d6d}
+.code div.ok{background:rgba(47,226,138,.12);border-color:var(--ok)}
+.code .kw{color:#c48bff}.code .fn{color:#4cc9ff}.code .cm{color:var(--dim)}
+.bigo{position:absolute;right:84px;top:1062px;text-align:right}
+.bigo b{display:block;font-weight:900;font-size:52px;color:var(--ok)}
+.bigo span{font-size:24px;color:#aab2c2}
+.status{position:absolute;left:84px;right:84px;top:1392px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:30px;color:#e8ecf3}
+.status b{color:var(--acc)}
+svg#g{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#endscreen{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#10233a 0%,#070a10 60%);opacity:0;z-index:5}
+.es{position:absolute;left:0;right:0;top:520px;display:flex;flex-direction:column;align-items:center;gap:32px}
+.esmark{width:150px;height:150px;border-radius:36px;background:#4f5d2a;display:grid;place-items:center;box-shadow:0 0 60px rgba(179,192,122,.35)}
+.esbtn{font-weight:900;font-size:76px;color:#fff;background:#0095f6;padding:20px 80px;border-radius:999px;box-shadow:0 0 50px rgba(0,149,246,.6)}
+.eshandle{font-family:"Geist Mono",monospace;font-weight:700;font-size:64px;color:#3fb6c9}
+.esnext{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 40px;border-radius:22px;border:2px solid #ffb62766;background:#ffb62714}
+.esnext small{font-family:"Geist Mono",monospace;font-weight:700;font-size:26px;letter-spacing:.14em;color:#ffb627}
+.esnext span{font-weight:900;font-size:46px;color:#fff}
+</style></head><body>
+<div id="v"><div id="stage">
+ <div class="handle">cracktech.app</div>
+ <div class="series"><span class="a">INTERVAL PATTERNS</span><span class="b">DAY 2/7</span></div>
+ <div class="head">Interval Intersection</div>
+ <div class="hook">Two unsorted lists → <b>sort</b>, then every overlap in <b>one pass</b></div>
+ <div class="panel" style="top:342px;height:560px"></div>
+ <div class="panel" style="top:916px;height:112px"></div>
+ <div class="lbl" style="left:80px;top:934px;color:#2fe28a">A ∩ B</div>
+ <div class="panel" style="top:1042px;height:330px"></div>
+ <div class="code" id="code">
+<div>A.<span class="fn">sort</span>(); B.<span class="fn">sort</span>(); i = j = <span class="fn">0</span></div>
+<div><span class="kw">while</span> i &lt; <span class="fn">len</span>(A) <span class="kw">and</span> j &lt; <span class="fn">len</span>(B):</div>
+<div>  lo = <span class="fn">max</span>(A[i][0], B[j][0])</div>
+<div>  hi = <span class="fn">min</span>(A[i][1], B[j][1])</div>
+<div>  <span class="kw">if</span> lo &lt;= hi: out.<span class="fn">append</span>([lo, hi])</div>
+<div>  <span class="kw">if</span> A[i][1] &lt; B[j][1]: i += <span class="fn">1</span></div>
+<div>  <span class="kw">else</span>: j += <span class="fn">1</span></div>
+ </div>
+ <div class="bigo" id="bigo" style="opacity:0;top:1150px"><b style="font-size:38px;line-height:1.1">O(m log m<br>+ n log n)</b><span>sort, then one pass</span></div>
+ <div class="status" id="status"></div>
+ <svg id="g"><defs><filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="gg"></g></svg>
+</div>
+ <div id="endscreen"><div class="es">
+  <div class="esmark"><svg width="96" height="96" viewBox="0 0 32 32"><path d="M12 9l-6 7 6 7M20 9l6 7-6 7" stroke="#f6f3ec" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="esbtn">Follow</div>
+  <div class="eshandle">cracktech.app</div>
+  <div class="esnext"><small>TOMORROW · DAY 3/7</small><span>Line Sweep</span></div>
+ </div></div>
+</div>
+<script>
+const BPM = 144, BEAT = 60 / BPM, TOTAL = 36;                                    // 15 s
+const A_IN = [[11, 14], [0, 3], [16, 20], [5, 9]], B_IN = [[15, 17], [2, 6], [19, 21], [8, 12]];   // as given: unsorted
+const A = [...A_IN].sort((p, q) => p[0] - q[0]), B = [...B_IN].sort((p, q) => p[0] - q[0]);
+const slotA = A.map(v => A_IN.indexOf(v)), slotB = B.map(v => B_IN.indexOf(v));   // where each sorted interval sat in the input list
+const CA = '#4cc9ff', CB = '#c48bff', OK = '#2fe28a', BAD = '#ff4d6d';
+const SORT0 = 1, SORT1 = 3.2, SCAN0 = 3.8, STEP = 1.8, END_IN = 22.5, RESET = 24, END_OUT = 33.5;
+// two pointers: one step per comparison
+const steps = []; { let i = 0, j = 0, k = 0;
+  while (i < A.length && j < B.length) { const lo = Math.max(A[i][0], B[j][0]), hi = Math.min(A[i][1], B[j][1]), adv = A[i][1] < B[j][1] ? 'i' : 'j';
+    steps.push({ k, t: SCAN0 + k * STEP, i, j, lo, hi, hit: lo <= hi, adv }); if (adv === 'i') i++; else j++; k++; } }
+const DONE = SCAN0 + steps.length * STEP, HITS = steps.filter(s => s.hit);
+window.SFX = [{ t: +(SORT0 * BEAT).toFixed(3), kind: 'clear', lvl: 0 }];
+steps.forEach(s => { window.SFX.push({ t: +(s.t * BEAT).toFixed(3), kind: 'pop', lvl: s.k % 6 }, { t: +((s.t + STEP * 0.5) * BEAT).toFixed(3), kind: s.hit ? 'enq' : 'seen', lvl: 4 }); });
+window.SFX.push({ t: +(DONE * BEAT).toFixed(3), kind: 'clear', lvl: 0 });
+const ease = p => 1 - Math.pow(1 - p, 3), clamp = p => Math.max(0, Math.min(1, p)), mix = (a, b, p) => a + (b - a) * p;
+const $ = id => document.getElementById(id);
+const L = 150, R = 1000, X = v => L + v * (R - L) / 21, YA = 450, YB = 610, BH = 64, MY = 972;
+const ptr = (list, idx) => idx < list.length ? (X(list[idx][0]) + X(list[idx][1])) / 2 : X(21) + 30;
+window.setup = () => {};
+window.setT = t => {
+  const b0 = (t / BEAT) % TOTAL, b = b0 >= RESET ? 0 : b0;
+  let s = '', top = '';
+  const axo = clamp((b - SORT0) / 1.2);
+  for (let v = 0; v <= 21; v++) s += `<line opacity="${axo}" x1="${X(v)}" y1="380" x2="${X(v)}" y2="800" stroke="#151c28" stroke-width="2"/><text x="${X(v)}" y="836" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="19" fill="#4a5366" opacity="${axo}">${v}</text>`;
+  s += `<text x="70" y="${YA + 42}" font-family="Geist Mono" font-weight="700" font-size="34" fill="${CA}">A</text><text x="70" y="${YB + 42}" font-family="Geist Mono" font-weight="700" font-size="34" fill="${CB}">B</text>`;
+  const cur = steps.find(st => b >= st.t && b < st.t + STEP);
+  // pointer positions (slide to the next interval during the last part of a step)
+  let pi = 0, pj = 0; {     pi = 0; pj = 0; let fi = 0, fj = 0; steps.forEach(st => { if (b >= st.t + STEP * 0.7) { const p = ease(clamp((b - st.t - STEP * 0.7) / 0.45)); if (st.adv === 'i') { fi = st.i + p; } else { fj = st.j + p; } } });
+    pi = fi; pj = fj; }
+  const pos = (list, f) => { const a = Math.floor(f), p = f - a; return mix(ptr(list, a), ptr(list, a + 1), p); };
+  // overlap band of the current pair
+  if (cur) { const ph = (b - cur.t) * 2 / STEP, gp = ease(clamp((ph - 0.5) / 0.4));
+    if (ph >= 0.5) { if (cur.hit) { const mid = (cur.lo + cur.hi) / 2, x1 = X(mix(mid, cur.lo, gp)), x2 = X(mix(mid, cur.hi, gp));
+        s += `<rect x="${x1}" y="${YA - 16}" width="${Math.max(4, x2 - x1)}" height="${YB + BH + 16 - (YA - 16)}" rx="10" fill="${OK}" fill-opacity=".14" stroke="${OK}" stroke-width="3" stroke-dasharray="8 8"/>`; }
+      else if (ph < 1.6) { const xm = (X(A[cur.i][1]) + X(B[cur.j][0])) / 2; top += `<text x="${xm}" y="${(YA + YB + BH) / 2 + 12}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="34" fill="${BAD}" opacity="${clamp((ph - 0.5) / 0.2)}">✕ gap</text>`; } } }
+  const sp = ease(clamp((b - SORT0) / (SORT1 - SORT0)));
+  const bar = (list, idx, y, col, which) => { const [a, e] = list[idx], passed = which === 'i' ? pi >= idx + 1 : pj >= idx + 1, act = cur && (which === 'i' ? cur.i : cur.j) === idx;
+    const slot = (which === 'i' ? slotA : slotB)[idx], cx0 = 200 + slot * 205, w0 = 170;          // unsorted: list order, as chips
+    const x = mix(cx0, X(a), sp), w = mix(w0, X(e) - X(a), sp), yy = y - (1 - sp) * 0 + Math.sin(Math.PI * sp) * (which === 'i' ? -40 : 40) * (slot % 2 ? 1 : -0.6);
+    s += `<rect x="${x}" y="${yy}" width="${w}" height="${BH}" rx="16" fill="${col}" fill-opacity="${passed ? .14 : .85}" stroke="${col}" stroke-width="${act ? 5 : 3}" ${act ? 'filter="url(#glow)"' : ''}/>`;
+    s += `<text x="${x + w / 2}" y="${yy + 42}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="26" fill="${passed ? col : '#060a10'}">${a}–${e}</text>`; };
+  A.forEach((v, k) => bar(A, k, YA, CA, 'i')); B.forEach((v, k) => bar(B, k, YB, CB, 'j'));
+  // pointers i (above A) and j (below B)
+  if (b >= SCAN0 - 0.5) { const xi = pos(A, pi), xj = pos(B, pj), o = clamp((b - SCAN0 + 0.5) / 0.4);
+    top += `<g opacity="${o}"><path d="M${xi - 16} ${YA - 44} L${xi + 16} ${YA - 44} L${xi} ${YA - 18} Z" fill="${CA}"/><text x="${xi}" y="${YA - 54}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="28" fill="${CA}">i</text>`;
+    top += `<path d="M${xj - 16} ${YB + BH + 44} L${xj + 16} ${YB + BH + 44} L${xj} ${YB + BH + 18} Z" fill="${CB}"/><text x="${xj}" y="${YB + BH + 76}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="28" fill="${CB}">j</text></g>`; }
+  // results dropping into the A ∩ B lane
+  HITS.forEach(st => { if (b < st.t + STEP * 0.5) return; const p = ease(clamp((b - st.t - STEP * 0.5) / 0.45)), y = mix((YA + YB + BH) / 2 - 25, MY - 25, p);
+    const w = Math.max(14, X(st.hi) - X(st.lo)), x = X(st.lo) - (w > X(st.hi) - X(st.lo) ? 5 : 0);
+    s += `<rect x="${x}" y="${y}" width="${w}" height="50" rx="14" fill="${OK}" fill-opacity=".9" stroke="${OK}" stroke-width="3" filter="url(#glow)"/>`;
+    if (p > .9) s += `<text x="${X(st.lo) + w / 2}" y="${MY + 54}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="20" fill="${OK}">${st.lo}–${st.hi}</text>`; });
+  $('gg').innerHTML = s + top;
+  const lines = [...$('code').children]; lines.forEach(d => d.className = '');
+  let st = '';
+  if (b < SORT0) st = 'A and B arrive <b>unsorted</b>';
+  else if (b < SCAN0) { lines[0].className = 'on'; st = 'step 1: <b>sort both by start</b>'; }
+  else if (cur) { const ph = (b - cur.t) * 2 / STEP, a = A[cur.i], bb = B[cur.j];
+    if (ph < 0.5) { lines[1].className = 'on'; st = `compare <b>${a[0]}–${a[1]}</b> with <b>${bb[0]}–${bb[1]}</b>`; }
+    else if (ph < 1.0) { lines[2].className = lines[3].className = 'on'; st = `lo = ${cur.lo}, hi = ${cur.hi}`; }
+    else if (ph < 1.4) { lines[4].className = cur.hit ? 'ok' : 'bad'; st = cur.hit ? `${cur.lo} ≤ ${cur.hi} → overlap <b>${cur.lo}–${cur.hi}</b>` : `${cur.lo} > ${cur.hi} → <b>no overlap</b>`; }
+    else { lines[cur.adv === 'i' ? 5 : 6].className = 'on'; st = cur.adv === 'i' ? `A ends first → <b>i++</b>` : `B ends first → <b>j++</b>`; } }
+  else if (b < END_IN + 1) st = `${HITS.length} overlaps · sort + <b>one pass</b>`;
+  $('status').innerHTML = st;
+  $('bigo').style.opacity = clamp((b - DONE) / 0.4);
+  $('endscreen').style.opacity = clamp((b0 - END_IN) / 0.6) * (1 - clamp((b0 - END_OUT) / 1.2));
+  document.querySelector('.esbtn').style.transform = `scale(${0.8 + 0.2 * ease(clamp((b0 - END_IN - 0.3) / 0.5))})`;
+};
+</script></body></html>
