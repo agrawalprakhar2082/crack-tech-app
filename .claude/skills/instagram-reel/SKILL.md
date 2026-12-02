@@ -67,6 +67,16 @@ Start from `_content/visual/dfs.html` (recursive, uses a stack) or `bfs.html` (i
   - `safecheck.sh`.
 - Tell the owner to set it with "Edit cover → Add from camera roll", with "Show on profile grid" on.
 
+## 3b. Bold series covers (owner, Dec 2026)
+For series Reels, design a separate cover instead of using a video frame (template: `_content/covers/day2-cover.html`):
+- **no code;**
+- a huge 2–3 word hook in caps with one word on a bright highlight ("FIND EVERY OVERLAP");
+- a short sub-line ("two lists · one pass ⚡");
+- **one glowing picture** of the idea;
+- the problem name, plus a "Watch it in 20 sec →" pill;
+- the series badge and `cracktech.app` at the top;
+- everything inside the 3:4 grid crop.
+
 ## 4. Caption (give it ready to paste)
 For loop Reels, use this shape (it worked for BFS and DFS):
 ```
