@@ -44,6 +44,19 @@ for e in json.load(open(f"{d}/sfx.json")):
         ph = np.cumsum(np.linspace(180, 38, n) / SR); boomw = np.where(ph % 1 < .5, 1.0, -1.0)
         w = (hold * np.exp(-t * 7) * .7 + boomw * np.exp(-t * 9) * .55); w[: int(.004 * SR)] *= np.linspace(0, 1, int(.004 * SR))
         put(w * .32, b)
+    elif e["kind"] == "brick":                    # original brick break: crunchy crack + crumbling debris ticks
+        n = int(.6 * SR); t = np.arange(n) / SR; g = np.random.default_rng(int(b * 100))
+        crack = np.repeat(g.uniform(-1, 1, n // 3 + 1), 3)[:n] * np.exp(-t * 28)
+        body = np.sin(2 * np.pi * np.cumsum(np.linspace(320, 90, n)) / SR) * np.exp(-t * 18) * .6
+        debris = np.zeros(n)
+        for k in range(9):
+            i0 = int((.05 + .5 * g.random() * (k / 9 + .2)) * SR); dl = int(.018 * SR)
+            if i0 + dl < n: debris[i0:i0 + dl] += g.uniform(-1, 1, dl) * np.exp(-np.arange(dl) / SR * 220) * (.7 - k * .05)
+        put((crack + body + debris * .8) * .32, b)
+    elif e["kind"] == "drop":                     # heavy thud when an overlap piece lands
+        n = int(.3 * SR); t = np.arange(n) / SR
+        w = np.sin(2 * np.pi * np.cumsum(np.linspace(140, 45, n)) / SR) * np.exp(-t * 14) + np.random.default_rng(int(b * 10)).uniform(-1, 1, n) * np.exp(-t * 60) * .3
+        put(w * .38, b)
     elif e["kind"] == "seen": put(sq(330, .14, .5, .1, 14, sweep=160), b)
     elif e["kind"] == "clear":
         for j, m in enumerate([69, 72, 76, 81, 84]): put(sq(note(m + 12), .14, .5, .12, 9), b + j * .25)

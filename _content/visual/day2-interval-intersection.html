@@ -1,8 +1,8 @@
 <!doctype html><html><head><meta charset="utf-8">
-<!-- Interval Patterns · Day 2/7: Interval Intersection (loop Reel with voice-over, 20 s). Two UNSORTED lists A and B: sort
+<!-- Interval Patterns · Day 2/7: Interval Intersection (loop Reel, music only, 15 s). Two UNSORTED lists A and B: sort
      both by start, then pointers i and j: shade [max(starts), min(ends)], drop the overlap into the A ∩ B lane, advance whichever ends first.
-     Then result + Big-O, then the full-screen Follow end screen ("Tomorrow: Line Sweep"). 144 BPM, 48 beats;
-     music: bfs_music.py 144 48; voice: voiceover.py (the 8-bit sound of the DFS Reel). -->
+     Then result + Big-O, then the full-screen Follow end screen ("Tomorrow: Line Sweep"). 144 BPM, 36 beats;
+     overlap pieces drop into A ∩ B, finished bars shatter into bricks. Music: bfs_music.py 144 36 (8-bit bed + brick/drop sounds). -->
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;background:#000}
@@ -71,20 +71,27 @@ svg#g{position:absolute;left:0;top:0;width:1080px;height:1920px}
  </div></div>
 </div>
 <script>
-const BPM = 144, BEAT = 60 / BPM, TOTAL = 48;                                    // 20 s (room for the voice-over)
+const BPM = 144, BEAT = 60 / BPM, TOTAL = 36;                                    // 15 s
 const A_IN = [[11, 14], [0, 3], [16, 20], [5, 9]], B_IN = [[15, 17], [2, 6], [19, 21], [8, 12]];   // as given: unsorted
 const A = [...A_IN].sort((p, q) => p[0] - q[0]), B = [...B_IN].sort((p, q) => p[0] - q[0]);
 const slotA = A.map(v => A_IN.indexOf(v)), slotB = B.map(v => B_IN.indexOf(v));   // where each sorted interval sat in the input list
 const CA = '#4cc9ff', CB = '#c48bff', OK = '#2fe28a', BAD = '#ff4d6d';
-const SORT0 = 6, SORT1 = 8.5, SCAN0 = 9, STEP = 2.2, END_IN = 28, RESET = 29.5, END_OUT = 46.5;
+const SORT0 = 1.5, SORT1 = 3.7, SCAN0 = 4.2, STEP = 2.0, END_IN = 23, RESET = 24.5, END_OUT = 34;
 // two pointers: one step per comparison
 const steps = []; { let i = 0, j = 0, k = 0;
   while (i < A.length && j < B.length) { const lo = Math.max(A[i][0], B[j][0]), hi = Math.min(A[i][1], B[j][1]), adv = A[i][1] < B[j][1] ? 'i' : 'j';
     steps.push({ k, t: SCAN0 + k * STEP, i, j, lo, hi, hit: lo <= hi, adv }); if (adv === 'i') i++; else j++; k++; } }
 const DONE = SCAN0 + steps.length * STEP, HITS = steps.filter(s => s.hit);
 window.SFX = [{ t: +(SORT0 * BEAT).toFixed(3), kind: 'clear', lvl: 0 }];
-steps.forEach(s => { window.SFX.push({ t: +(s.t * BEAT).toFixed(3), kind: 'pop', lvl: s.k % 6 }, { t: +((s.t + STEP * 0.5) * BEAT).toFixed(3), kind: s.hit ? 'enq' : 'seen', lvl: 4 }); });
-window.SFX.push({ t: +(DONE * BEAT).toFixed(3), kind: 'clear', lvl: 0 });
+// when each bar shatters: when its pointer moves on, or at the end for any leftover
+const burstA = A.map((v, k) => { const st = steps.find(x => x.adv === 'i' && x.i === k); return st ? st.t + STEP * 0.7 : DONE; });
+const burstB = B.map((v, k) => { const st = steps.find(x => x.adv === 'j' && x.j === k); return st ? st.t + STEP * 0.7 : DONE; });
+const DROP = 0.55;                                                               // beats for an overlap piece to fall
+steps.forEach(s => { window.SFX.push({ t: +(s.t * BEAT).toFixed(3), kind: 'pop', lvl: s.k % 6 });
+  if (s.hit) window.SFX.push({ t: +((s.t + STEP * 0.5 + DROP) * BEAT).toFixed(3), kind: 'drop', lvl: 0 }); else window.SFX.push({ t: +((s.t + STEP * 0.5) * BEAT).toFixed(3), kind: 'seen', lvl: 4 }); });
+[...burstA, ...burstB].forEach(t => window.SFX.push({ t: +(t * BEAT).toFixed(3), kind: 'brick', lvl: 0 }));
+window.SFX.push({ t: +((DONE + 0.6) * BEAT).toFixed(3), kind: 'clear', lvl: 0 });
+const rnd = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };   // fixed pseudo-random
 const ease = p => 1 - Math.pow(1 - p, 3), clamp = p => Math.max(0, Math.min(1, p)), mix = (a, b, p) => a + (b - a) * p;
 const $ = id => document.getElementById(id);
 const L = 150, R = 1000, X = v => L + v * (R - L) / 21, YA = 450, YB = 610, BH = 64, MY = 972;
@@ -107,7 +114,18 @@ window.setT = t => {
         s += `<rect x="${x1}" y="${YA - 16}" width="${Math.max(4, x2 - x1)}" height="${YB + BH + 16 - (YA - 16)}" rx="10" fill="${OK}" fill-opacity=".14" stroke="${OK}" stroke-width="3" stroke-dasharray="8 8"/>`; }
       else if (ph < 1.6) { const xm = (X(A[cur.i][1]) + X(B[cur.j][0])) / 2; top += `<text x="${xm}" y="${(YA + YB + BH) / 2 + 12}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="34" fill="${BAD}" opacity="${clamp((ph - 0.5) / 0.2)}">✕ gap</text>`; } } }
   const sp = ease(clamp((b - SORT0) / (SORT1 - SORT0)));
-  const bar = (list, idx, y, col, which) => { const [a, e] = list[idx], passed = which === 'i' ? pi >= idx + 1 : pj >= idx + 1, act = cur && (which === 'i' ? cur.i : cur.j) === idx;
+  let shake = 0;
+  const bar = (list, idx, y, col, which) => { const [a, e] = list[idx], passed = false, act = cur && (which === 'i' ? cur.i : cur.j) === idx;
+    const tb = (which === 'i' ? burstA : burstB)[idx];
+    if (b >= tb) { const tau = b - tb; if (tau > 1.6) return; shake = Math.max(shake, 1 - tau / 0.4);
+      // shatter into bricks: 5 x 2 pieces fly out and fall with gravity
+      const x0 = X(a), w = X(e) - X(a), cols = Math.max(3, Math.round(w / 40)), bw = w / cols, bh = BH / 2, seed = (which === 'i' ? 10 : 50) + idx * 7;
+      for (let r = 0; r < 2; r++) for (let c = 0; c < cols; c++) { const n = seed + r * 13 + c, vx = (rnd(n) - .5) * 1100 + (c - cols / 2 + .5) * 140, vy = -420 - rnd(n + 1) * 520 + r * 160, rot = (rnd(n + 2) - .5) * 1400;
+        const px = x0 + c * bw + vx * tau, py = y + r * bh + vy * tau + 0.5 * 2200 * tau * tau, o = clamp(1 - tau / 1.4);
+        top += `<rect x="${px}" y="${py}" width="${bw - 4}" height="${bh - 4}" rx="5" fill="${col}" fill-opacity=".9" stroke="#05070c" stroke-width="2" opacity="${o}" transform="rotate(${rot * tau} ${px + bw / 2} ${py + bh / 2})"/>`; }
+      for (let k = 0; k < 10; k++) { const n = seed + 90 + k, ang = rnd(n) * Math.PI * 2, d = 40 + 160 * ease(clamp(tau / 0.5)); if (tau < 0.6) top += `<circle cx="${x0 + w / 2 + Math.cos(ang) * d}" cy="${y + BH / 2 + Math.sin(ang) * d * .6}" r="${4 * (1 - tau / 0.6)}" fill="#fff" opacity="${1 - tau / 0.6}"/>`; }
+      if (tau < 0.25) top += `<rect x="${x0 - 10}" y="${y - 10}" width="${w + 20}" height="${BH + 20}" rx="20" fill="#fff" opacity="${0.5 * (1 - tau / 0.25)}"/>`;
+      return; }
     const slot = (which === 'i' ? slotA : slotB)[idx], cx0 = 200 + slot * 205, w0 = 170;          // unsorted: list order, as chips
     const x = mix(cx0, X(a), sp), w = mix(w0, X(e) - X(a), sp), yy = y - (1 - sp) * 0 + Math.sin(Math.PI * sp) * (which === 'i' ? -40 : 40) * (slot % 2 ? 1 : -0.6);
     s += `<rect x="${x}" y="${yy}" width="${w}" height="${BH}" rx="16" fill="${col}" fill-opacity="${passed ? .14 : .85}" stroke="${col}" stroke-width="${act ? 5 : 3}" ${act ? 'filter="url(#glow)"' : ''}/>`;
@@ -118,10 +136,14 @@ window.setT = t => {
     top += `<g opacity="${o}"><path d="M${xi - 16} ${YA - 44} L${xi + 16} ${YA - 44} L${xi} ${YA - 18} Z" fill="${CA}"/><text x="${xi}" y="${YA - 54}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="28" fill="${CA}">i</text>`;
     top += `<path d="M${xj - 16} ${YB + BH + 44} L${xj + 16} ${YB + BH + 44} L${xj} ${YB + BH + 18} Z" fill="${CB}"/><text x="${xj}" y="${YB + BH + 76}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="28" fill="${CB}">j</text></g>`; }
   // results dropping into the A ∩ B lane
-  HITS.forEach(st => { if (b < st.t + STEP * 0.5) return; const p = ease(clamp((b - st.t - STEP * 0.5) / 0.45)), y = mix((YA + YB + BH) / 2 - 25, MY - 25, p);
+  HITS.forEach(st => { const t0 = st.t + STEP * 0.5; if (b < t0) return; const q = clamp((b - t0) / DROP), p = q * q;      // falls with gravity
+    const land = b - t0 - DROP, bounce = land > 0 && land < 0.3 ? Math.sin(Math.PI * land / 0.3) * 14 * (1 - land / 0.3) : 0, sq = land > 0 && land < 0.15 ? 1 - land / 0.15 : 0;
+    const y = mix((YA + YB + BH) / 2 - 25, MY - 25, p) - bounce;
+    if (land > 0 && land < 0.25) shake = Math.max(shake, 0.5 * (1 - land / 0.25));
     const w = Math.max(14, X(st.hi) - X(st.lo)), x = X(st.lo) - (w > X(st.hi) - X(st.lo) ? 5 : 0);
-    s += `<rect x="${x}" y="${y}" width="${w}" height="50" rx="14" fill="${OK}" fill-opacity=".9" stroke="${OK}" stroke-width="3" filter="url(#glow)"/>`;
+    s += `<rect x="${x - 6 * sq}" y="${y + 6 * sq}" width="${w + 12 * sq}" height="${50 - 12 * sq}" rx="14" fill="${OK}" fill-opacity=".9" stroke="${OK}" stroke-width="3" filter="url(#glow)"/>`;
     if (p > .9) s += `<text x="${X(st.lo) + w / 2}" y="${MY + 54}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="20" fill="${OK}">${st.lo}–${st.hi}</text>`; });
+  $('gg').setAttribute('transform', `translate(${(shake * 9 * Math.sin(b * 95)).toFixed(2)} ${(shake * 7 * Math.cos(b * 83)).toFixed(2)})`);
   $('gg').innerHTML = s + top;
   const lines = [...$('code').children]; lines.forEach(d => d.className = '');
   let st = '';
