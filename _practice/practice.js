@@ -190,7 +190,11 @@
     { name: "Coding practice sets", note: "Fifteen sets of two questions, easier to harder. Run your code against sample and hidden tests in Python or JavaScript." },
     { name: "AI coding rounds", note: "Six rounds where you work with an AI assistant: catch its bug, extend code, debug, test first, refactor, add resilience. The assistant is a small model and can be wrong." },
     { name: "System design", note: "Six senior-level design rounds: notes for each step, plus a whiteboard to draw your design." },
-    { name: "Behavioral", note: "Three rounds of stories with structure: situation, what you did, and the result." }
+    { name: "Behavioral", note: "Three rounds of stories with structure: situation, what you did, and the result. Plus a culture-fit test.",
+      extra: `<a class="session-card" href="/practice/culture-fit/">
+        <div class="session-meta"><span>Culture-fit test</span><span>40 min</span></div>
+        <h3>Culture-fit practice test</h3><p>Work-style statements, most/least-like-me picks and workplace scenarios, like the values screens some companies run. Scored instantly, with every answer explained.</p>
+        <div class="session-foot"><span class="badge muted">70 questions</span><span class="go">Start <span class="arr">→</span></span></div></a>` }
   ];
   function renderList() {
     $("#tracks").innerHTML = TRACKS.map(t => {
@@ -205,7 +209,7 @@
             <div class="session-meta"><span>${esc(s.tag || s.track)}</span><span>${MINUTES} min</span></div>
             <h3>${esc(s.title)}</h3><p>${esc(s.blurb)}</p>
             <div class="session-foot">${badge}<span class="go">${done ? "Continue" : "Start"} <span class="arr">→</span></span></div></a>`;
-        }).join("")}</div></section>`;
+        }).join("")}${t.extra || ""}</div></section>`;
     }).join("");
   }
 
