@@ -23,7 +23,7 @@
   const order = {};
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-  let idx = 0, deadline = 0, timer = null, answers = {}, choice = {};
+  let idx = 0, deadline = 0, started = 0, running = false, timer = null, answers = {}, choice = {};
   const reset = () => {
     idx = 0; answers = {}; choice = {};
     [...F.items, ...J.items].forEach(it => order[it.id] = shuffle(it.options.map((_, i) => i)));
@@ -31,9 +31,9 @@
 
   const SEC = {likert: L, forced: F, sjt: J};
   const secMeta = {
-    likert: {count: L.items.length + ' statements', mins: '~10 min'},
-    forced: {count: F.items.length + ' blocks', mins: '~8 min'},
-    sjt: {count: J.items.length + ' scenarios', mins: '~17 min'}
+    likert: {count: L.items.length + ' statements', mins: '~20 min'},
+    forced: {count: F.items.length + ' blocks', mins: '~15 min'},
+    sjt: {count: J.items.length + ' scenarios', mins: '~35 min'}
   };
 
   // ---- rendering ----
@@ -62,14 +62,14 @@
         <li><b>3. Workplace scenarios</b><span>${secMeta.sjt.count} · most and least likely action · ${secMeta.sjt.mins}</span></li>
       </ul>
       <div class="cf-tips">
-        <p><b>${CF.minutes} minutes in total.</b> The timer starts when you press Start and doesn’t pause. When it runs out, you get results for whatever you’ve answered.</p>
+        <p><b>About ${CF.minutes} minutes.</b> The timer is a guide, not a cut-off. It starts when you press Start and doesn’t pause. If it runs out, keep going: you can finish every question, and your results show how long you took.</p>
         <p><b>You can go back within a section, not to an earlier one,</b> like the real thing.</p>
         <p><b>Answer honestly and consistently.</b> The test checks how consistent you are and flags answers that look “too good to be true”.</p>
         <p>Your answers stay in this browser and aren’t sent anywhere. They aren’t saved either, so don’t reload the page mid-test.</p>
       </div>
       <button class="btn btn-primary cf-go" id="cf-start" type="button">Start the ${CF.minutes}-minute test <span class="arr">→</span></button>
     </div>`;
-    $('#cf-start').onclick = () => { reset(); deadline = Date.now() + CF.minutes * 60000; startTimer(); idx = 1; render(); top(); };
+    $('#cf-start').onclick = () => { reset(); started = Date.now(); deadline = started + CF.minutes * 60000; running = true; startTimer(); idx = 1; render(); top(); };
   }
 
   function renderSecIntro(s) {
@@ -135,24 +135,24 @@
     sync(); wireNav(ok); tick();
   }
 
-  function next() { idx++; if (idx >= screens.length) return finish(false); render(); top(); }
+  function next() { idx++; if (idx >= screens.length) return finish(); render(); top(); }
   // keep the current question in view: jump to the top of the test card on every screen change
   const top = () => { const y = app.getBoundingClientRect().top + scrollY - 80; scrollTo({top: Math.max(0, y), behavior: 'instant'}); };
 
   // warn before closing or reloading mid-test: answers aren't saved, so they'd be lost
-  addEventListener('beforeunload', e => { if (deadline) { e.preventDefault(); e.returnValue = ''; } });
+  addEventListener('beforeunload', e => { if (running) { e.preventDefault(); e.returnValue = ''; } });
 
   // ---- timer ----
   function startTimer() { clearInterval(timer); timer = setInterval(tick, 1000); }
   function tick() {
-    const left = Math.max(0, deadline - Date.now());
+    // soft limit: past the suggested time the clock counts up ("+m:ss over") and the test carries on
+    const left = deadline - Date.now(), t = Math.abs(left);
     const el = document.getElementById('cf-time');
-    if (el) {
-      const m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
-      el.textContent = `${m}:${String(s).padStart(2, '0')} left`;
+    if (el && running) {
+      const m = Math.floor(t / 60000), s = Math.floor(t % 60000 / 1000), mmss = `${m}:${String(s).padStart(2, '0')}`;
+      el.textContent = left >= 0 ? `${mmss} left` : `+${mmss} over the suggested time`;
       el.classList.toggle('low', left < 5 * 60000);
     }
-    if (deadline && left <= 0) finish(true);
   }
 
   // ---- scoring ----
@@ -196,12 +196,13 @@
   }
   const rank = r => ({4: 'Best', 3: '2nd best', 2: '3rd', 1: 'Worst'}[r]);
 
-  function finish(timedOut) {
-    clearInterval(timer); deadline = 0;
+  function finish() {
+    clearInterval(timer); running = false;
+    const taken = Math.max(1, Math.round((Date.now() - started) / 60000)), over = Date.now() > deadline;
     const R = score(), [bName, bText] = band(R.overall);
     const flags = [];
-    if (timedOut) flags.push(['warn', 'Time ran out', `${R.unanswered} item${R.unanswered === 1 ? '' : 's'} went unanswered and scored zero. The real assessment is timed too, so practise keeping a steady pace.`]);
-    else if (R.unanswered) flags.push(['warn', 'Unanswered items', `${R.unanswered} item(s) were left blank and scored zero.`]);
+    if (over) flags.push(['warn', 'Over the suggested time', `You took about ${taken} minutes, against the suggested ${CF.minutes}. The real assessment is usually timed, so practise keeping a steady pace.`]);
+    if (R.unanswered) flags.push(['warn', 'Unanswered items', `${R.unanswered} item(s) were left blank and scored zero.`]);
     if (R.sd) flags.push(['bad', '“Too good to be true” answers', `You agreed with ${R.sd} of ${L.items.filter(i => i.t === 'SD').length} statements that are almost never true of anyone (for example “I have never been irritated by a colleague”). Tests like this treat that as faking good. Be honest: everyone misses a deadline sometimes.`]);
     if (R.consistency != null && R.consistency < 75) flags.push(['bad', 'Inconsistent answers', `Only ${R.consistency}% of your reworded statement pairs got matching answers. The real test repeats the same values in different words, so inconsistency counts against you.`]);
     else if (R.consistency != null) flags.push(['good', 'Consistent answers', `${R.consistency}% of your reworded statement pairs matched. Good: this is one of the things the real test checks.`]);
@@ -242,7 +243,7 @@
         <div><b>${R.forced}</b><span>Most / least like me</span></div>
         <div><b>${R.sjt}</b><span>Scenarios</span></div>
       </div>
-      <p class="cf-weights">Overall = 30% work style + 30% most/least + 40% scenarios.</p>
+      <p class="cf-weights">Overall = 30% work style + 30% most/least + 40% scenarios. Time taken: about ${taken} min (suggested ${CF.minutes}).</p>
       <a class="btn btn-outline cf-jump" href="#cf-answers">See all answers and explanations ↓</a>
       <div class="cf-flags">${flags.map(([k, h, t]) => `<div class="cf-flag ${k}"><b>${h}</b><p>${t}</p></div>`).join('')}</div>
       <h3>Your values profile</h3>

@@ -9,7 +9,7 @@ The same key is shown on the page after a visitor finishes (every option ranked,
 - **Overall** = 30% work style + 30% most/least + 40% scenarios, out of 100. Bands: 80+ Strong fit, 65–79 Good fit, 50–64 Mixed, under 50 Needs work.
 - **Most/least items** (sections 2 and 3): each option is ranked 4 (best) to 1 (worst). Most pick: 2 points for the best option, 1 for the second best. Least pick: 2 points for the worst option, 1 for the second worst. So each item is out of 4. Options are shuffled for each attempt.
 - **Work style** (section 1): answers run 1–5, and reverse-worded (R) items are flipped. A trait's score is its average, mapped to 0–100.
-- **Flags:** agreeing (4 or 5) with any “too good to be true” (SD) item; under 75% matching answers across the reworded pairs; more than 80% extreme answers; running out of time.
+- **Flags:** agreeing (4 or 5) with any “too good to be true” (SD) item; under 75% matching answers across the reworded pairs; more than 80% extreme answers; going over the suggested time (the timer is a soft limit: the test carries on).
 
 ## Section 1: Work style (44 statements)
 

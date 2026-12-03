@@ -192,7 +192,7 @@
     { name: "System design", note: "Six senior-level design rounds: notes for each step, plus a whiteboard to draw your design." },
     { name: "Behavioral", note: "Three rounds of stories with structure: situation, what you did, and the result. Plus a Google culture-fit practice test.",
       extra: `<a class="session-card" href="/practice/culture-fit/">
-        <div class="session-meta"><span>Google culture fit</span><span>40 min</span></div>
+        <div class="session-meta"><span>Google culture fit</span><span>~70 min</span></div>
         <h3>Google culture-fit practice test</h3><p>Work-style statements, most/least-like-me picks and workplace scenarios, modelled on Google’s published values. Scored instantly, with every answer explained.</p>
         <div class="session-foot"><span class="badge muted">70 questions</span><span class="go">Start <span class="arr">→</span></span></div></a>` }
   ];
