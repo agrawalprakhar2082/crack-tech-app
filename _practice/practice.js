@@ -190,7 +190,11 @@
     { name: "Coding practice sets", note: "Fifteen sets of two questions, easier to harder. Run your code against sample and hidden tests in Python or JavaScript." },
     { name: "AI coding rounds", note: "Six rounds where you work with an AI assistant: catch its bug, extend code, debug, test first, refactor, add resilience. The assistant is a small model and can be wrong." },
     { name: "System design", note: "Six senior-level design rounds: notes for each step, plus a whiteboard to draw your design." },
-    { name: "Behavioral", note: "Three rounds of stories with structure: situation, what you did, and the result." }
+    { name: "Behavioral", note: "Three rounds of stories with structure: situation, what you did, and the result. Plus a Google culture-fit practice test.",
+      extra: `<a class="session-card" href="/practice/culture-fit/">
+        <div class="session-meta"><span>Google culture fit</span><span>~70 min</span></div>
+        <h3>Google culture-fit practice test</h3><p>Work-style statements, most/least-like-me picks and workplace scenarios, modelled on Google’s published values. Scored instantly, with every answer explained.</p>
+        <div class="session-foot"><span class="badge muted">70 questions</span><span class="go">Start <span class="arr">→</span></span></div></a>` }
   ];
   function renderList() {
     $("#tracks").innerHTML = TRACKS.map(t => {
@@ -205,7 +209,7 @@
             <div class="session-meta"><span>${esc(s.tag || s.track)}</span><span>${MINUTES} min</span></div>
             <h3>${esc(s.title)}</h3><p>${esc(s.blurb)}</p>
             <div class="session-foot">${badge}<span class="go">${done ? "Continue" : "Start"} <span class="arr">→</span></span></div></a>`;
-        }).join("")}</div></section>`;
+        }).join("")}${t.extra || ""}</div></section>`;
     }).join("");
   }
 
@@ -1608,8 +1612,21 @@
     let id = decodeURIComponent(location.hash.slice(1));
     // After a reload on a non-session hash (e.g. #main), reopen the session that was open.
     if (first === true && id && !SESSIONS.some(s => s.id === id)) { try { id = sessionStorage.getItem("ct-practice:open") || id; } catch (e) {} }
-    if (id && SESSIONS.some(s => s.id === id)) { if (!cur || cur.id !== id) open(id); }
+    if (id && SESSIONS.some(s => s.id === id)) { if (!cur || cur.id !== id) gate(id); }
     else if (!id && (cur || $("#list").hidden)) close();
+  }
+  // Before the first session on this device, ask for an email (and optional phone): signup.js.
+  // Closing the form goes back to the list.
+  function gate(id) {
+    const su = window.CTSignup;
+    if (!su || su.done()) return open(id);
+    su.ask(SESSIONS.find(s => s.id === id).title).then(ok => {
+      if (decodeURIComponent(location.hash.slice(1)) !== id) return; // moved on meanwhile
+      if (!ok) { history.replaceState(null, "", location.pathname + location.search); if (cur || $("#list").hidden) close(); return; }
+      const me = su.get(), prof = store.get(PROFILE_KEY) || {};
+      if (me && !prof.email) store.set(PROFILE_KEY, Object.assign(prof, { email: me.email })); // pre-fill "Send for review"
+      open(id);
+    });
   }
   addEventListener("hashchange", route);
   addEventListener("pagehide", flush);
