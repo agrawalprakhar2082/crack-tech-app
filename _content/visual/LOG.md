@@ -23,3 +23,25 @@ One row per posted video. Fill in the numbers about 48 hours after posting (from
 - Nov 2026 (10 followers): Unique Paths was picked up within minutes; Climbing Stairs (same template, posted next, English too) wasn't. Likely causes: the same look as the previous Reel, a heavily covered topic, a weaker first second ("4 STAIRS." on its own before the question), and posts close together. Being acted on: the question goes in the first frame, each Reel gets a different look, one post every 24–48 h, judge at 48 h with skip rate. See "Lessons from posting" in `.claude/skills/youtube-short/SKILL.md`.
 - Nov 2026: the owner reports the BFS and DFS loop Reels (10 s, music only, dark panels, cracktech.app on top) performed better than the narrated explainers. The loop format is now the default in the `instagram-reel` skill (section 1); the narrated format stays for step-by-step explanations. Add their numbers above when available.
 - Nov 2026: DFS and BFS vs DFS got about 2,000 views each (owner), our best so far. The next one (Walls & Gates) applies the growth playbook in the `instagram-reel` skill (4b), aiming for 20k.
+
+## Instagram data (pulled Dec 3, 2026 via the Windsor.ai connector)
+| Reel | Posted (UTC) | Views | Reach | Skip rate (first 3 s) | Avg watch | Saves | Shares |
+|---|---|---|---|---|---|---|---|
+| DFS loop | Nov 27 14:19 | 2,304 | 1,595 | 51% | 7.1 s of 10 | 24 | 2 |
+| BFS vs DFS | Nov 29 04:40 | 1,686 | 1,247 | 53% | 6.3 s of 10 | 10 | 3 |
+| BFS loop | Nov 26 15:25 | 1,587 | 1,212 | 61% | 5.6 s of 10 | 21 | 5 |
+| Unique Paths (narrated) | Nov 25 02:32 | 1,322 | 1,165 | 52% | 12.7 s of 39 | 15 | 6 |
+| Walls & Gates | Nov 29 23:37 | 1,186 | 1,057 | 62% | 11.0 s of 15 | 4 | 2 |
+| Load balancing (10 s) | Nov 28 16:48 | 787 | 675 | 69% | 5.0 s | 14 | 1 |
+| Climbing Stairs (narrated) | Nov 26 02:35 | 693 | 601 | 55% | 10.8 s of 41 | 8 | 2 |
+| Interval Day 1: Merge | Dec 1 00:52 | 574 | 493 | 75% | 4.4 s of 15 | 8 | 2 |
+| Interval Day 2: Intersection | Dec 2 01:34 | 166 (1 day) | 136 | 81% | 8.7 s of 15 | 3 | 0 |
+| older slide-style Reels | Nov 12–17 | 52–140 | | 81–86% | 3–7 s | 1–3 | 0 |
+
+Findings:
+- The skip rate in the first 3 seconds decides reach: ≤ 55% → 1.3k–2.3k views; 60–70% → 0.8–1.6k; 75%+ → under 600.
+- Day 1 and Day 2 opened with a header stack (series badge + title + hook line), a code panel and small static bars, with nothing moving for the first second. Winners opened on one big colourful picture that moves at once (graph, robot), with a short familiar title (BFS / DFS) or a plain question.
+- Day 2's viewers who stayed watched 58% of it: the middle is fine, the opening lost them.
+- Comments are 0 on every post, so the comment prompts aren't working. Saves are strongest on BFS/DFS (21–24).
+- 41 followers; country data needs 100+. Top two Reels were posted at 14–15 UTC (evening in India, morning in the US); weak evidence so far.
+
