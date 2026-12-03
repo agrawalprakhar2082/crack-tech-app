@@ -69,7 +69,9 @@
       </div>
       <button class="btn btn-primary cf-go" id="cf-start" type="button">Start the ${CF.minutes}-minute test <span class="arr">→</span></button>
     </div>`;
-    $('#cf-start').onclick = () => { reset(); started = Date.now(); deadline = started + CF.minutes * 60000; running = true; startTimer(); idx = 1; render(); top(); };
+    // signup.js asks for an email (and optional phone) before the first test on this device
+    $('#cf-start').onclick = () => { const su = window.CTSignup; if (su && !su.done()) su.ask(document.title.split(' — ')[0]).then(ok => { if (ok) begin(); }); else begin(); };
+    const begin = () => { reset(); started = Date.now(); deadline = started + CF.minutes * 60000; running = true; startTimer(); idx = 1; render(); top(); };
   }
 
   function renderSecIntro(s) {

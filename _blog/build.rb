@@ -215,7 +215,7 @@ runner_paths = %w[runner-js.js runner-py.js harness.py judge.js].to_h do |f|
   write("practice/#{f}", text)
   [f, "/practice/#{f}?v=#{ver.(text)}"]
 end
-practice_assets = %w[practice.css problems.js ai-problems.js assistant.js sessions.js practice.js].to_h do |f|
+practice_assets = %w[signup.css signup.js practice.css problems.js ai-problems.js assistant.js sessions.js practice.js].to_h do |f|
   text = read("_practice/#{f}")
   if f == "practice.js"
     %w[runner-js.js runner-py.js harness.py].each do |r|
@@ -235,8 +235,8 @@ write("practice/index.html", page.call(
   path: "/practice/",
   image: "#{SITE}/practice/og.png",
   header: header_for.call("/practice/", "Practice"),
-  styles: [practice_assets["practice.css"]],
-  scripts: [practice_assets["problems.js"], practice_assets["ai-problems.js"], practice_assets["judge.js"], practice_assets["assistant.js"], practice_assets["sessions.js"], practice_assets["practice.js"]],
+  styles: [practice_assets["signup.css"], practice_assets["practice.css"]],
+  scripts: [practice_assets["signup.js"], practice_assets["problems.js"], practice_assets["ai-problems.js"], practice_assets["judge.js"], practice_assets["assistant.js"], practice_assets["sessions.js"], practice_assets["practice.js"]],
   body: <<~HTML
     <div id="list">
       <div class="wrap">
@@ -272,8 +272,8 @@ write("practice/culture-fit/index.html", page.call(
   path: "/practice/culture-fit/",
   image: "#{SITE}/practice/og.png",
   header: header_for.call("/practice/", "Practice"),
-  styles: [cf_assets["culture-fit.css"]],
-  scripts: [cf_assets["questions.js"], cf_assets["culture-fit.js"]],
+  styles: [practice_assets["signup.css"], cf_assets["culture-fit.css"]],
+  scripts: [practice_assets["signup.js"], cf_assets["questions.js"], cf_assets["culture-fit.js"]],
   body: <<~HTML
     <section class="cf-hero">
       <div class="wrap">
