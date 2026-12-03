@@ -45,7 +45,7 @@ const keyOf = it => it.t === "SD" ? "SD (disagree)" : it.r ? "R (disagree)" : "A
 const byRank = it => it.options.slice().sort((a, b) => b.r - a.r);
 const label = {4: "Best", 3: "2nd", 2: "3rd", 1: "Worst"};
 const out = [];
-out.push("# Culture Fit Practice Test: answer key", "",
+out.push("# Google Culture Fit Practice Test: answer key", "",
   "Generated from `_practice/culture-fit/questions.js` by `node _practice/culture-fit/key.js`. To change a question or a keyed answer, edit that file (it's the single source the page reads), then run the script again. The build fails if this key is out of date.", "",
   "The same key is shown on the page after a visitor finishes (every option ranked, with the reason).", "",
   "## How it's scored", "",

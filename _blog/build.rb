@@ -231,7 +231,7 @@ practice_assets["judge.js"] = runner_paths["judge.js"]
 FileUtils.cp(File.join(ROOT, "_practice/og.png"), File.join(ROOT, "practice/og.png"))
 write("practice/index.html", page.call(
   title: "Practice interviews — Crack Tech",
-  description: "Free 45-minute interview practice: fifteen coding practice sets with runnable tests, six AI coding rounds, six system design rounds, three behavioral rounds and a culture-fit test. Code in your language, draw your design, write or dictate your answers, then send them for review.",
+  description: "Free 45-minute interview practice: fifteen coding practice sets with runnable tests, six AI coding rounds, six system design rounds, three behavioral rounds and a Google culture-fit practice test. Code in your language, draw your design, write or dictate your answers, then send them for review.",
   path: "/practice/",
   image: "#{SITE}/practice/og.png",
   header: header_for.call("/practice/", "Practice"),
@@ -243,7 +243,7 @@ write("practice/index.html", page.call(
         <div class="practice-head">
           <div class="kicker">Practice</div>
           <h1>Practise like it's <em>the real round.</em></h1>
-          <p class="lede">45-minute sessions built like real interview rounds: fifteen coding practice sets with tests you can run, six AI coding rounds with an assistant beside the editor, six system design rounds with a whiteboard, three behavioral rounds and a 40-minute culture-fit test. Answer against the clock, then send your answers for review.</p>
+          <p class="lede">45-minute sessions built like real interview rounds: fifteen coding practice sets with tests you can run, six AI coding rounds with an assistant beside the editor, six system design rounds with a whiteboard, three behavioral rounds and a 40-minute Google culture-fit practice test. Answer against the clock, then send your answers for review.</p>
           <ol class="psteps">
             <li><b>Pick a session</b><span>Each one follows a real 45-minute agenda.</span></li>
             <li><b>Answer against the clock</b><span>Type or dictate. Code in your language. Draw your design.</span></li>
@@ -267,8 +267,8 @@ cf_assets = %w[culture-fit.css questions.js culture-fit.js].to_h do |f|
   [f, "/practice/culture-fit/#{f}?v=#{ver.(text)}"]
 end
 write("practice/culture-fit/index.html", page.call(
-  title: "Culture-fit practice test — Crack Tech",
-  description: "A free, timed 40-minute culture-fit practice test: 44 work-style statements, 12 most/least-like-me blocks and 14 workplace scenarios, scored in your browser with every answer explained.",
+  title: "Google culture-fit practice test — Crack Tech",
+  description: "A free, timed 40-minute Google culture-fit practice test (unofficial): 44 work-style statements, 12 most/least-like-me blocks and 14 workplace scenarios, scored in your browser with every answer explained.",
   path: "/practice/culture-fit/",
   image: "#{SITE}/practice/og.png",
   header: header_for.call("/practice/", "Practice"),
@@ -278,9 +278,9 @@ write("practice/culture-fit/index.html", page.call(
     <section class="cf-hero">
       <div class="wrap">
         <a class="back" href="/practice/">← All practice sessions</a>
-        <div class="kicker">Culture-fit practice test</div>
+        <div class="kicker">Google culture-fit practice test</div>
         <h1>Know how you <em>come across</em> before the real test.</h1>
-        <p class="lede">Some companies screen for values and work style before or alongside the interviews. This free practice test follows the same format: rate statements, pick what's most and least like you, and choose how you'd act in real workplace situations. You get a score, a values profile and every answer explained.</p>
+        <p class="lede">Google looks for culture fit (“Googleyness”) as well as skills. This free, unofficial practice test is modelled on Google’s published values and follows the usual format: rate statements, pick what's most and least like you, and choose how you'd act in real workplace situations. You get a score, a values profile and every answer explained.</p>
         <div class="cf-stats"><span><b>40</b>minutes</span><span><b>3</b>sections</span><span><b>70</b>questions</span><span><b>Free</b>no sign-up</span></div>
       </div>
     </section>
@@ -293,4 +293,4 @@ write("practice/culture-fit/index.html", page.call(
   HTML
 ))
 
-puts "Built #{posts.size} articles in blog/, the practice page in practice/ and the culture-fit test in practice/culture-fit/"
+puts "Built #{posts.size} articles in blog/, the practice page in practice/ and the Google culture-fit test in practice/culture-fit/"
