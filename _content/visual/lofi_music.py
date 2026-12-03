@@ -10,7 +10,9 @@ out = np.zeros(L + SR * 4)
 def T(s): return np.arange(int(s * SR)) / SR
 def note(m): return 440 * 2 ** ((m - 69) / 12)
 def put(w, t0, g=1.0):
-    i = int(round(t0 * SR)); w = w[:len(out) - i]; out[i:i + len(w)] += w * g
+    i = int(round(t0 * SR))
+    if i >= len(out): return
+    w = w[:len(out) - i]; out[i:i + len(w)] += w * g
 def lowpass(x, fc):
     X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR); return np.fft.irfft(X / (1 + (f / fc) ** 4), len(x))
 def epiano(m, dur):                     # FM-ish electric piano with slow tremolo
