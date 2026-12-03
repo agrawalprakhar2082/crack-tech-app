@@ -19,6 +19,7 @@ One row per posted video. Fill in the numbers about 48 hours after posting (from
 | Interval Patterns Day 1/7: Merge Intervals (loop) | IG | | dark panels, amber | Merge Intervals · Overlaps → one block, in one pass | 15 s | | | | | | series badge, end screen "Tomorrow: Interval Intersection"; phonk |
 | Interval Patterns Day 2/7: Interval Intersection (loop) | IG | | dark panels, amber | Two unsorted lists → sort, then every overlap in one pass | 15 s, no voice | | | | | | unsorted input → sort → two pointers; overlaps drop, finished bars shatter into bricks; 8-bit + brick sounds; end screen "Tomorrow: Line Sweep" |
 | Interval Patterns Day 3/7: Line Sweep (party, loop) | IG | | dark panels, amber | When was the party most crowded? 🎉 (motion from frame 0, no code) | 15 s | | | | | | first Reel built from the Dec 3 data: big question, no code panel, title after 3 s; 8-bit; code in pinned comment |
+| Interval Patterns Day 4/7: Meeting Rooms II (loop) | IG | | DFS palette | How many rooms do these meetings need? 🤔 | 12 s, silent | | | | | | back to the winning format: short loop, answer at the end, series badge only on the end card; post 14–15 UTC |
 
 ## Learnings so far
 - Nov 2026 (10 followers): Unique Paths was picked up within minutes; Climbing Stairs (same template, posted next, English too) wasn't. Likely causes: the same look as the previous Reel, a heavily covered topic, a weaker first second ("4 STAIRS." on its own before the question), and posts close together. Being acted on: the question goes in the first frame, each Reel gets a different look, one post every 24–48 h, judge at 48 h with skip rate. See "Lessons from posting" in `.claude/skills/youtube-short/SKILL.md`.
@@ -45,4 +46,4 @@ Findings:
 - Day 2's viewers who stayed watched 58% of it: the middle is fine, the opening lost them.
 - Comments are 0 on every post, so the comment prompts aren't working. Saves are strongest on BFS/DFS (21–24).
 - 41 followers; country data needs 100+. Top two Reels were posted at 14–15 UTC (evening in India, morning in the US); weak evidence so far.
-
+- Dec 4: Day 3 (voice-over, 20 s) fixed the opening (53% skip, like DFS) but viewers watched only 26% and reach stalled at ~220. Completion matters next: Day 4 goes back to a 12 s silent loop with the answer held to the end.

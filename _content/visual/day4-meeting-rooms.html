@@ -1,0 +1,109 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Interval Patterns · Day 4/7: Meeting Rooms II (12 s silent loop, DFS palette, no code on screen).
+     Frame 0: the question over a colourful calendar. Each meeting (in start order) drops straight down into a room:
+     a free room is reused, otherwise a new room opens. Answer "3 rooms" at the end, short Follow card, loop.
+     144 BPM, 28 beats; every event on the beat grid. Music: bfs_music.py 144 28. -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000}
+:root{--bg:#070a10;--panel:#0d121b;--edge:#1c2433;--dim:#6b7486;--ink:#e8ecf3;--pink:#ff5fa2;--ok:#2fe28a}
+#v{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Geist,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;transform:translate(-5px,170px) scale(.898)}
+.handle{position:absolute;left:0;right:0;top:100px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:28px;letter-spacing:.06em;color:#3fb6c9}
+.tag{position:absolute;left:0;right:0;top:146px;text-align:center;opacity:0}
+.tag span{font-family:"Geist Mono",monospace;font-weight:700;font-size:21px;padding:5px 14px;border-radius:9px;background:#ff5fa2;color:#1a0610}
+.hook{position:absolute;left:40px;right:40px;top:190px;text-align:center;font-weight:900;font-size:72px;line-height:1.04;letter-spacing:-.03em}
+.hook em{font-style:normal;color:#070a10;background:var(--pink);padding:0 14px;border-radius:14px}
+.panel{position:absolute;left:50px;right:50px;background:var(--panel);border:2px solid var(--edge);border-radius:28px}
+.lbl{position:absolute;font-family:"Geist Mono",monospace;font-weight:700;font-size:21px;letter-spacing:.16em;color:var(--dim)}
+.counter{position:absolute;left:0;right:0;top:1292px;text-align:center;font-weight:900;font-size:58px}
+.counter b{display:inline-block;min-width:70px;color:var(--pink)}
+.status{position:absolute;left:0;right:0;top:1372px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:28px;color:#cfd5e0}
+svg#g{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#endscreen{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#2a0f22 0%,#070a10 60%);opacity:0;z-index:5}
+.es{position:absolute;left:0;right:0;top:560px;display:flex;flex-direction:column;align-items:center;gap:28px}
+.esbtn{font-weight:900;font-size:76px;color:#fff;background:#0095f6;padding:20px 80px;border-radius:999px;box-shadow:0 0 50px rgba(0,149,246,.6)}
+.eshandle{font-family:"Geist Mono",monospace;font-weight:700;font-size:62px;color:#3fb6c9}
+.essub{font-weight:800;font-size:40px;line-height:1.3;color:#e8ecf3;text-align:center}
+.esnext{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 36px;border-radius:22px;border:2px solid #ff5fa266;background:#ff5fa214}
+.esnext small{font-family:"Geist Mono",monospace;font-weight:700;font-size:24px;letter-spacing:.14em;color:#ff5fa2}
+.esnext span{font-weight:900;font-size:42px;color:#fff}
+</style></head><body>
+<div id="v"><div id="stage">
+ <div class="handle">cracktech.app</div>
+ <div class="tag" id="tag"><span>MEETING ROOMS II</span></div>
+ <div class="hook">How many rooms do<br>these meetings <em>need?</em> 🤔</div>
+ <div class="panel" style="top:384px;height:500px"></div>
+ <div class="lbl" style="left:80px;top:400px">TODAY'S MEETINGS</div>
+ <div class="panel" style="top:900px;height:372px"></div>
+ <div class="counter" id="counter">Rooms open: <b id="cnt">0</b></div>
+ <div class="status" id="status"></div>
+ <svg id="g"><defs><filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="gg"></g></svg>
+</div>
+ <div id="endscreen"><div class="es">
+  <div class="esbtn">Follow</div>
+  <div class="eshandle">cracktech.app</div>
+  <div class="essub">for the interval series<br>&amp; many more 🚀</div>
+  <div class="esnext"><small>INTERVAL PATTERNS · DAY 4/7</small><span>Tomorrow: Partition Labels</span></div>
+ </div></div>
+</div>
+<script>
+const BPM = 144, BEAT = 60 / BPM, TOTAL = 28;                                   // 11.67 s; times below in beats
+const DC = d => `hsl(${190 + d * 16}, 92%, ${64 - d * 1.2}%)`, PINK = '#ff5fa2', OK = '#2fe28a';
+const M = [['A', 9, 12], ['B', 10, 11], ['C', 10, 13], ['D', 11, 14], ['E', 12, 15], ['F', 14, 16]].map((m, i) => [...m, DC(i * 1.8)]);
+const STEP0 = 2, STEP = 2.5, DROP = 1, ANSWER = STEP0 + M.length * STEP + 0.5, END_IN = 21.5, RESET = 22.5, END_OUT = 27;
+// greedy: reuse the room that frees up earliest if it is free by the start time, else open a new room
+const steps = []; { const free = []; let rooms = 0;
+  M.forEach(([n, s, e], i) => { free.sort((a, b) => a.end - b.end); let room, kind;
+    if (free.length && free[0].end <= s) { room = free[0].room; free[0].end = e; kind = 'reuse'; }
+    else { room = rooms++; free.push({ room, end: e }); kind = 'new'; }
+    steps.push({ i, room, kind, t: STEP0 + i * STEP }); }); }
+const ROOMS = Math.max(...steps.map(s => s.room)) + 1;
+window.SFX = [];
+steps.forEach(st => { window.SFX.push({ t: +(st.t * BEAT).toFixed(4), kind: 'pop', lvl: st.i }, { t: +((st.t + DROP) * BEAT).toFixed(4), kind: 'drop', lvl: 0 });
+  if (st.kind === 'new') window.SFX.push({ t: +((st.t + DROP) * BEAT).toFixed(4), kind: 'enq', lvl: 5 }); });
+window.SFX.push({ t: +(ANSWER * BEAT).toFixed(4), kind: 'clear', lvl: 0 });
+const ease = p => 1 - Math.pow(1 - p, 3), clamp = p => Math.max(0, Math.min(1, p)), mix = (a, b, p) => a + (b - a) * p;
+const $ = id => document.getElementById(id);
+const L = 190, R = 990, X = h => L + (h - 9) * (R - L) / 7, CROW = i => 446 + i * 62, LANE = r => 924 + r * 112, LH = 92;
+window.setup = () => {};
+window.setT = t => {
+  const b0 = (t / BEAT) % TOTAL, b = b0 >= RESET ? 0 : b0;
+  let s = '', top = '';
+  for (let h = 9; h <= 16; h++) s += `<line x1="${X(h)}" y1="436" x2="${X(h)}" y2="${LANE(2) + LH}" stroke="#141b27" stroke-width="2"/><text x="${X(h)}" y="868" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="20" fill="#5b6578">${h > 12 ? h - 12 : h}${h >= 12 ? 'pm' : 'am'}</text>`;
+  const cur = steps.find(st => b >= st.t && b < st.t + STEP);
+  // room lanes: dashed "?" until opened, then a lit lane
+  for (let r = 0; r < 3; r++) { const open = steps.find(st => st.kind === 'new' && st.room === r), y = LANE(r);
+    const op = open && b >= open.t + DROP ? 1 : 0, pop = open ? 1 + 0.06 * Math.sin(Math.PI * clamp((b - open.t - DROP) / 0.6)) : 1;
+    if (!op) { s += `<rect x="80" y="${y}" width="920" height="${LH}" rx="18" fill="none" stroke="#243043" stroke-width="3" stroke-dasharray="10 12"/><text x="120" y="${y + 58}" font-family="Geist Mono" font-weight="700" font-size="26" fill="#3a4456">ROOM ${r + 1} ?</text>`; continue; }
+    s += `<g transform="translate(540 ${y + LH / 2}) scale(${pop}) translate(-540 ${-(y + LH / 2)})"><rect x="80" y="${y}" width="920" height="${LH}" rx="18" fill="#ff5fa2" fill-opacity=".07" stroke="#ff5fa2" stroke-opacity=".6" stroke-width="3"/>`;
+    s += `<text x="100" y="${y + 36}" font-family="Geist Mono" font-weight="700" font-size="20" fill="#ff5fa2">ROOM</text><text x="100" y="${y + 74}" font-family="Geist" font-weight="900" font-size="38" fill="#ff5fa2">${r + 1}</text></g>`; }
+  // meetings: in the calendar until their turn, then drop into their room
+  M.forEach(([n, a, e, col], i) => { const st = steps[i], y0 = CROW(i), y1 = LANE(st.room) + 12, w = X(e) - X(a);
+    const active = cur && cur.i === i, p = b < st.t + 0.4 ? 0 : clamp((b - st.t - 0.4) / (DROP - 0.4)), y = mix(y0, y1, p * p);
+    const land = b - st.t - DROP, sq = land > 0 && land < 0.3 ? 1 - land / 0.3 : 0;
+    if (p > 0) s += `<rect x="${X(a)}" y="${y0}" width="${w}" height="50" rx="14" fill="none" stroke="${col}" stroke-opacity=".25" stroke-width="2" stroke-dasharray="6 8"/>`;
+    const g = `<rect x="${X(a) - 4 * sq}" y="${y + 4 * sq}" width="${w + 8 * sq}" height="${(p >= 1 ? 68 : 50) - 8 * sq}" rx="14" fill="${col}" fill-opacity=".9" stroke="${active ? '#fff' : col}" stroke-width="${active ? 4 : 2}" ${active ? 'filter="url(#glow)"' : ''}/><text x="${X(a) + 18}" y="${y + (p >= 1 ? 44 : 34)}" font-family="Geist" font-weight="900" font-size="28" fill="#060a10">${n}</text>`;
+    if (p > 0 && p < 1) top += g; else s += g;
+    if (land > 0 && land < 1.6) { const o = clamp(1 - (land - 1.1) / 0.5), txt = st.kind === 'new' ? '+ NEW ROOM' : '♻ REUSED';
+      top += `<text x="${X(e) + 12}" y="${LANE(st.room) + 56}" font-family="Geist Mono" font-weight="700" font-size="24" fill="${st.kind === 'new' ? PINK : OK}" opacity="${o}">${txt}</text>`; } });
+  // the busiest moment (10-11): all 3 rooms in use
+  if (b >= ANSWER) { const p = ease(clamp((b - ANSWER) / 0.6));
+    top += `<rect x="${X(10)}" y="${LANE(0) - 14}" width="${X(11) - X(10)}" height="${LANE(2) + LH + 28 - LANE(0)}" rx="14" fill="#fff" fill-opacity="${.08 * p}" stroke="#fff" stroke-width="4" stroke-dasharray="10 8" opacity="${p}"/>`;
+    top += `<text x="${(X(10) + X(11)) / 2}" y="${LANE(0) - 24}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="22" fill="#fff" opacity="${p}">10–11am: all 3 busy</text>`; }
+  $('gg').innerHTML = s + top;
+  // counter + status
+  const opened = steps.filter(st => st.kind === 'new' && b >= st.t + DROP).length, lastNew = steps.filter(st => st.kind === 'new' && b >= st.t + DROP).pop();
+  const cntScale = lastNew && b - lastNew.t - DROP < 0.5 ? 1 + 0.3 * Math.sin(Math.PI * (b - lastNew.t - DROP) / 0.5) : 1;
+  let st = '';
+  if (b < STEP0) st = 'take meetings in start order';
+  else if (cur) { const m = M[cur.i]; st = b < cur.t + DROP ? `${m[0]}: ${m[1] > 12 ? m[1] - 12 : m[1]}–${m[2] > 12 ? m[2] - 12 : m[2]} → any room free?` : (cur.kind === 'new' ? 'all busy → open a new room' : 'a room is free → reuse it ♻'); }
+  else if (b >= ANSWER) st = '';
+  $('status').textContent = st;
+  if (b >= ANSWER) { const p = clamp((b - ANSWER) / 0.4); $('counter').innerHTML = `Answer: <b>${ROOMS} rooms</b> ✅`; $('counter').style.transform = `scale(${1 + 0.12 * Math.sin(Math.PI * clamp((b - ANSWER) / 0.6))})`; }
+  else { $('counter').innerHTML = `Rooms open: <b style="transform:scale(${cntScale})">${opened}</b>`; $('counter').style.transform = 'none'; }
+  $('tag').style.opacity = clamp((b - 7) / 0.6);
+  $('endscreen').style.opacity = clamp((b0 - END_IN) / 0.6) * (1 - clamp((b0 - END_OUT) / 0.9));
+  document.querySelector('.esbtn').style.transform = `scale(${0.8 + 0.2 * ease(clamp((b0 - END_IN - 0.3) / 0.6))})`;
+};
+</script></body></html>
