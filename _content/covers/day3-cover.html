@@ -5,21 +5,21 @@
 <style>
 html,body{margin:0;background:#000}
 #v{width:1080px;height:1920px;position:relative;overflow:hidden;background:#05070c;color:#fff;font-family:Geist,sans-serif}
-#v::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 40% at 50% 62%,rgba(255,77,109,.20),transparent 70%),radial-gradient(ellipse 60% 30% at 50% 20%,rgba(255,182,39,.12),transparent 70%)}
+#v::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 40% at 50% 62%,rgba(255,95,162,.22),transparent 70%),radial-gradient(ellipse 60% 30% at 50% 20%,rgba(255,182,39,.12),transparent 70%)}
 #v::after{content:"";position:absolute;inset:0;background-image:radial-gradient(#141821 2px,transparent 2px);background-size:36px 36px;opacity:.7}
 .z{position:absolute;left:0;right:0;z-index:2;text-align:center}
 .handle{top:300px;font-family:"Geist Mono",monospace;font-size:34px;letter-spacing:.08em;color:#3fb6c9}
 .badges{top:360px;display:flex;justify-content:center;gap:16px}
 .badges span{font-family:"Geist Mono",monospace;font-size:30px;padding:10px 22px;border-radius:14px}
-.b1{background:#fff;color:#05070c}.b2{background:#ffb627;color:#1a1002}
+.b1{background:#fff;color:#05070c}.b2{background:#ff5fa2;color:#1a0610}
 h1{top:440px;margin:0;font-weight:900;font-size:150px;line-height:.92;letter-spacing:-.045em;text-transform:uppercase}
-h1 em{font-style:normal;color:#05070c;background:#2fe28a;padding:0 22px;border-radius:24px;box-shadow:0 0 80px rgba(47,226,138,.55);display:inline-block;margin-top:14px}
+h1 em{font-style:normal;color:#05070c;background:#ff5fa2;padding:0 22px;border-radius:24px;box-shadow:0 0 80px rgba(255,95,162,.55);display:inline-block;margin-top:14px}
 .sub{top:800px;font-weight:800;font-size:52px;color:#e8ecf3}
-.sub b{color:#ffb627}
+.sub b{color:#ff5fa2}
 svg{position:absolute;left:0;top:0;z-index:2}
 .name{top:1330px;font-weight:900;font-size:64px;letter-spacing:-.02em}
 .pill{top:1430px;display:flex;justify-content:center}
-.pill span{font-weight:800;font-size:40px;padding:14px 34px;border-radius:999px;border:4px solid #2fe28a;color:#2fe28a;background:rgba(47,226,138,.1)}
+.pill span{font-weight:800;font-size:40px;padding:14px 34px;border-radius:999px;border:4px solid #ff5fa2;color:#ff5fa2;background:rgba(255,95,162,.1)}
 </style></head><body>
 <div id="v">
  <div class="z handle">cracktech.app</div>
@@ -34,9 +34,10 @@ svg{position:absolute;left:0;top:0;z-index:2}
 const EV = [[6, 1], [7, 2], [8, 3], [9, 4], [10, 3], [11, 1], [12, 0]];   // guests in after each hour (6 PM .. 12 AM)
 const L = 150, R = 930, X = h => L + (h - 6) * (R - L) / 6, BASE = 1240, U = 62;
 let s = `<defs><filter id="gl" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
-EV.slice(0, -1).forEach(([h, c], k) => { const col = c === 4 ? '#ff4d6d' : '#ffb627';
+const DC = d => `hsl(${190 + d * 16}, 92%, ${64 - d * 1.2}%)`;
+EV.slice(0, -1).forEach(([h, c], k) => { const col = c === 4 ? '#ff5fa2' : DC(k * 1.8);
   s += `<rect x="${X(h) + 6}" y="${BASE - c * U}" width="${X(h + 1) - X(h) - 12}" height="${c * U}" rx="16" fill="${col}" fill-opacity="${c === 4 ? .95 : .35}" stroke="${col}" stroke-width="6" ${c === 4 ? 'filter="url(#gl)"' : ''}/>`;
-  if (c === 4) s += `<text x="${(X(h) + X(h + 1)) / 2}" y="${BASE - c * U - 30}" text-anchor="middle" font-family="Geist" font-weight="900" font-size="58" fill="#ff4d6d">?</text>`; });
+  if (c === 4) s += `<text x="${(X(h) + X(h + 1)) / 2}" y="${BASE - c * U - 30}" text-anchor="middle" font-family="Geist" font-weight="900" font-size="58" fill="#ff5fa2">?</text>`; });
 for (let h = 6; h <= 12; h += 2) s += `<text x="${X(h)}" y="${BASE + 46}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="30" fill="#6b7486">${h === 12 ? '12 AM' : h + ' PM'}</text>`;
 s += `<rect x="${X(9.5) - 4}" y="${BASE - 4 * U - 90}" width="8" height="${4 * U + 110}" fill="#fff" filter="url(#gl)"/>`;
 document.getElementById('g').innerHTML = s;
