@@ -37,6 +37,7 @@ for bar in range(bars):
 try:
     for e in json.load(open(f"{d}/sfx.json")):
         if e["kind"] == "enq": put(np.sin(2 * np.pi * 1046 * T(.25)) * np.exp(-T(.25) * 14), e["t"], .06)
+        elif e["kind"] == "back": put(np.sin(2 * np.pi * 523 * T(.25)) * np.exp(-T(.25) * 14), e["t"], .05)
         elif e["kind"] == "seen": put(np.sin(2 * np.pi * 330 * T(.25)) * np.exp(-T(.25) * 12), e["t"], .07)
 except FileNotFoundError: pass
 crackle = np.zeros(len(out)); idx = rng.integers(0, len(out), int(len(out) / SR * 30)); crackle[idx] = rng.uniform(-1, 1, len(idx))
