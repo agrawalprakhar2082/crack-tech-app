@@ -104,6 +104,13 @@ For loop Reels, use this shape (it worked for BFS and DFS):
   - 5 specific hashtags.
 - Code in a caption must run as written. Never put a URL in the caption: say "link in bio".
 
+## 4a. Lessons from the Dec 3 data (what decides reach)
+- **Skip rate in the first 3 seconds decides reach:** ≤ 55% → 1.3k–2.3k views; 75%+ → under 600.
+- **Frame 0 must already move and show one big picture.** One relatable question (not a problem name) in big text; series badge small; the title after 3 s.
+- **No code panel on screen.** Show the concept visually; put the code in the pinned comment.
+- **Comments were 0 on every post:** ask questions people can answer with a number or a word, ideally rewarded by watching to the end ("Guess the peak before it ends 👇").
+- **Discuss the script with the owner before building** (owner, Dec 2026).
+
 ## 4b. Growth playbook (aim: 10× the views of the last post)
 DFS and BFS vs DFS reached about 2,000 views each (Nov 2026). To push past that:
 1. **The first frame is a promise:** the puzzle on screen plus one bold claim in big text ("Every room → nearest gate in ONE BFS"). No title card.
