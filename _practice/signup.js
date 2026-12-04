@@ -4,7 +4,7 @@
    Google Sheet (see _practice/signup/README.md). While SIGNUP_ENDPOINT is empty the step is off
    and every test starts straight away. Used by practice.js and culture-fit.js via window.CTSignup. */
 (() => {
-  const SIGNUP_ENDPOINT = "";
+  const SIGNUP_ENDPOINT = "https://script.google.com/macros/s/AKfycbz9QsjM45EZ-kAY1vxI4NB37BqTFjUCwsleSU0ohlcb_6rzPMzfUD8uA1v6njOfQQGEcA/exec";
   const KEY = "ct-signup";
   const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   let mem = null; // fallback when browser storage is blocked
