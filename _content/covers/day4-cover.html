@@ -25,18 +25,18 @@ svg{position:absolute;left:0;top:0;z-index:2}
  <div class="z handle">cracktech.app</div>
  <div class="z badges"><span class="b1">INTERVAL PATTERNS</span><span class="b2">DAY 4/7</span></div>
  <h1 class="z">How many<br><em>rooms?</em></h1>
- <div class="z sub">📅 6 meetings · <b>no clashes</b> ⚡</div>
+ <div class="z sub">📅 4 meetings · <b>no clashes</b> ⚡</div>
  <svg id="g" width="1080" height="1920"></svg>
  <div class="z name">Meeting Rooms II</div>
  <div class="z pill"><span>Guess before it ends →</span></div>
 </div>
 <script>
 const DC = d => `hsl(${190 + d * 16}, 92%, ${64 - d * 1.2}%)`;
-const M = [[9, 12, 0], [10, 11, 1], [10, 13, 2], [11, 14, 1], [12, 15, 0], [14, 16, 2]];
-const L = 160, R = 980, X = h => L + (h - 9) * (R - L) / 7, Y = i => 930 + i * 66;
+const M = [[9, 14, 0], [10, 13, 1], [10, 11, 2], [11, 12, 3]];
+const L = 160, R = 980, X = h => L + (h - 9) * (R - L) / 7, Y = i => 960 + i * 84;
 let s = `<defs><filter id="gl" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
 for (let h = 9; h <= 16; h++) s += `<line x1="${X(h)}" y1="914" x2="${X(h)}" y2="1330" stroke="#1c2433" stroke-width="2"/>`;
-M.forEach(([a, e], i) => s += `<rect x="${X(a) + 4}" y="${Y(i)}" width="${X(e) - X(a) - 8}" height="52" rx="14" fill="${DC(i * 1.8)}" filter="url(#gl)"/>`);
+M.forEach(([a, e], i) => s += `<rect x="${X(a) + 4}" y="${Y(i)}" width="${X(e) - X(a) - 8}" height="64" rx="14" fill="${DC(i * 2.6)}" filter="url(#gl)"/>`);
 s += `<text x="${X(15.4)}" y="1060" text-anchor="middle" font-family="Geist" font-weight="900" font-size="150" fill="#fff" opacity=".95">?</text>`;
 document.getElementById('g').innerHTML = s;
 </script></body></html>
