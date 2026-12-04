@@ -1,8 +1,8 @@
 <!doctype html><html><head><meta charset="utf-8">
-<!-- Interval Patterns · Day 4/7: Meeting Rooms II (12 s silent loop, DFS palette, no code on screen).
-     Frame 0: the question over a colourful calendar. Each meeting (in start order) drops straight down into a room:
-     a free room is reused, otherwise a new room opens. Answer "3 rooms" at the end, short Follow card, loop.
-     144 BPM, 28 beats; every event on the beat grid. Music: bfs_music.py 144 28. -->
+<!-- Interval Patterns · Day 4/7: Meeting Rooms II solved with LINE SWEEP (12 s silent loop, DFS palette, no code).
+     Frame 0: the question over a colourful calendar. A sweep line crosses 9 AM -> 4 PM: each start = +1 (a room door
+     lights up with that meeting), each end = -1 (the door frees). A max tracker keeps the most rooms in use at once;
+     that max is the answer (3). Short Follow card, loop. 144 BPM, 28 beats, every event on the beat. Music: bfs_music.py 144 28. -->
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;background:#000}
@@ -16,9 +16,9 @@ html,body{margin:0;background:#000}
 .hook em{font-style:normal;color:#070a10;background:var(--pink);padding:0 14px;border-radius:14px}
 .panel{position:absolute;left:50px;right:50px;background:var(--panel);border:2px solid var(--edge);border-radius:28px}
 .lbl{position:absolute;font-family:"Geist Mono",monospace;font-weight:700;font-size:21px;letter-spacing:.16em;color:var(--dim)}
-.counter{position:absolute;left:0;right:0;top:1292px;text-align:center;font-weight:900;font-size:58px}
-.counter b{display:inline-block;min-width:70px;color:var(--pink)}
-.status{position:absolute;left:0;right:0;top:1372px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:28px;color:#cfd5e0}
+.counter{position:absolute;left:0;right:0;top:1290px;display:flex;justify-content:center;gap:50px;font-weight:900;font-size:54px}
+.counter b{display:inline-block;min-width:50px;text-align:center}
+.status{position:absolute;left:0;right:0;top:1374px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:28px;color:#cfd5e0}
 svg#g{position:absolute;left:0;top:0;width:1080px;height:1920px}
 #endscreen{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#2a0f22 0%,#070a10 60%);opacity:0;z-index:5}
 .es{position:absolute;left:0;right:0;top:560px;display:flex;flex-direction:column;align-items:center;gap:28px}
@@ -31,12 +31,13 @@ svg#g{position:absolute;left:0;top:0;width:1080px;height:1920px}
 </style></head><body>
 <div id="v"><div id="stage">
  <div class="handle">cracktech.app</div>
- <div class="tag" id="tag"><span>MEETING ROOMS II</span></div>
+ <div class="tag" id="tag"><span>MEETING ROOMS II · LINE SWEEP</span></div>
  <div class="hook">How many rooms do<br>these meetings <em>need?</em> 🤔</div>
  <div class="panel" style="top:384px;height:500px"></div>
  <div class="lbl" style="left:80px;top:400px">TODAY'S MEETINGS</div>
  <div class="panel" style="top:900px;height:372px"></div>
- <div class="counter" id="counter">Rooms open: <b id="cnt">0</b></div>
+ <div class="lbl" style="left:80px;top:916px">ROOMS IN USE</div>
+ <div class="counter" id="counter"></div>
  <div class="status" id="status"></div>
  <svg id="g"><defs><filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="gg"></g></svg>
 </div>
@@ -49,59 +50,59 @@ svg#g{position:absolute;left:0;top:0;width:1080px;height:1920px}
 </div>
 <script>
 const BPM = 144, BEAT = 60 / BPM, TOTAL = 28;                                   // 11.67 s; times below in beats
-const DC = d => `hsl(${190 + d * 16}, 92%, ${64 - d * 1.2}%)`, PINK = '#ff5fa2', OK = '#2fe28a';
-const M = [['A', 9, 12], ['B', 10, 11], ['C', 10, 13], ['D', 11, 14], ['E', 12, 15], ['F', 14, 16]].map((m, i) => [...m, DC(i * 1.8)]);
-const STEP0 = 2, STEP = 2.5, DROP = 1, ANSWER = STEP0 + M.length * STEP + 0.5, END_IN = 21.5, RESET = 22.5, END_OUT = 27;
-// greedy: reuse the room that frees up earliest if it is free by the start time, else open a new room
-const steps = []; { const free = []; let rooms = 0;
-  M.forEach(([n, s, e], i) => { free.sort((a, b) => a.end - b.end); let room, kind;
-    if (free.length && free[0].end <= s) { room = free[0].room; free[0].end = e; kind = 'reuse'; }
-    else { room = rooms++; free.push({ room, end: e }); kind = 'new'; }
-    steps.push({ i, room, kind, t: STEP0 + i * STEP }); }); }
-const ROOMS = Math.max(...steps.map(s => s.room)) + 1;
-window.SFX = [];
-steps.forEach(st => { window.SFX.push({ t: +(st.t * BEAT).toFixed(4), kind: 'pop', lvl: st.i }, { t: +((st.t + DROP) * BEAT).toFixed(4), kind: 'drop', lvl: 0 });
-  if (st.kind === 'new') window.SFX.push({ t: +((st.t + DROP) * BEAT).toFixed(4), kind: 'enq', lvl: 5 }); });
+const DC = d => `hsl(${190 + d * 16}, 92%, ${64 - d * 1.2}%)`, PINK = '#ff5fa2', OK = '#2fe28a', RED = '#ff4d6d';
+const M = [['A', 9, 12, 0], ['B', 10, 11, 1], ['C', 10, 13, 2], ['D', 11, 14, 1], ['E', 12, 15, 0], ['F', 14, 16, 2]].map((m, i) => [...m, DC(i * 1.8)]);  // name, start, end, door, colour
+const hb = h => 1 + (h - 9) * 2;                                                // the sweep reaches hour h at this beat
+const SWEEP_END = hb(16), ANSWER = SWEEP_END + 1.5, END_IN = 21.5, RESET = 22.5, END_OUT = 27;
+const EV = []; M.forEach(([n, a, e], i) => { EV.push({ h: a, d: 1, i }); EV.push({ h: e, d: -1, i }); });
+EV.sort((p, q) => p.h - q.h || p.d - q.d); { let c = 0, mx = 0; EV.forEach(ev => { c += ev.d; ev.c = c; ev.newMax = c > mx; mx = Math.max(mx, c); ev.mx = mx; ev.t = hb(ev.h); }); }
+const MAX = Math.max(...EV.map(e => e.c));
+window.SFX = EV.map(ev => ({ t: +(ev.t * BEAT).toFixed(4), kind: ev.d > 0 ? 'enq' : 'back', lvl: ev.c }));
+EV.filter(e => e.newMax).forEach(ev => window.SFX.push({ t: +(ev.t * BEAT).toFixed(4), kind: 'drop', lvl: 0 }));
 window.SFX.push({ t: +(ANSWER * BEAT).toFixed(4), kind: 'clear', lvl: 0 });
 const ease = p => 1 - Math.pow(1 - p, 3), clamp = p => Math.max(0, Math.min(1, p)), mix = (a, b, p) => a + (b - a) * p;
 const $ = id => document.getElementById(id);
-const L = 190, R = 990, X = h => L + (h - 9) * (R - L) / 7, CROW = i => 446 + i * 62, LANE = r => 924 + r * 112, LH = 92;
+const L = 190, R = 990, X = h => L + (h - 9) * (R - L) / 7, CROW = i => 446 + i * 62, DX = k => 250 + k * 290, DY = 958;
+const hAt = b => b <= 1 ? 9 : Math.min(16, 9 + (b - 1) / 2);
 window.setup = () => {};
 window.setT = t => {
-  const b0 = (t / BEAT) % TOTAL, b = b0 >= RESET ? 0 : b0;
+  const b0 = (t / BEAT) % TOTAL, b = b0 >= RESET ? 0 : b0, h = hAt(b);
+  const done = EV.filter(ev => ev.t <= b), inUse = done.reduce((a, ev) => a + ev.d, 0), mx = done.length ? done[done.length - 1].mx : 0;
   let s = '', top = '';
-  for (let h = 9; h <= 16; h++) s += `<line x1="${X(h)}" y1="436" x2="${X(h)}" y2="${LANE(2) + LH}" stroke="#141b27" stroke-width="2"/><text x="${X(h)}" y="868" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="20" fill="#5b6578">${h > 12 ? h - 12 : h}${h >= 12 ? 'pm' : 'am'}</text>`;
-  const cur = steps.find(st => b >= st.t && b < st.t + STEP);
-  // room lanes: dashed "?" until opened, then a lit lane
-  for (let r = 0; r < 3; r++) { const open = steps.find(st => st.kind === 'new' && st.room === r), y = LANE(r);
-    const op = open && b >= open.t + DROP ? 1 : 0, pop = open ? 1 + 0.06 * Math.sin(Math.PI * clamp((b - open.t - DROP) / 0.6)) : 1;
-    if (!op) { s += `<rect x="80" y="${y}" width="920" height="${LH}" rx="18" fill="none" stroke="#243043" stroke-width="3" stroke-dasharray="10 12"/><text x="120" y="${y + 58}" font-family="Geist Mono" font-weight="700" font-size="26" fill="#3a4456">ROOM ${r + 1} ?</text>`; continue; }
-    s += `<g transform="translate(540 ${y + LH / 2}) scale(${pop}) translate(-540 ${-(y + LH / 2)})"><rect x="80" y="${y}" width="920" height="${LH}" rx="18" fill="#ff5fa2" fill-opacity=".07" stroke="#ff5fa2" stroke-opacity=".6" stroke-width="3"/>`;
-    s += `<text x="100" y="${y + 36}" font-family="Geist Mono" font-weight="700" font-size="20" fill="#ff5fa2">ROOM</text><text x="100" y="${y + 74}" font-family="Geist" font-weight="900" font-size="38" fill="#ff5fa2">${r + 1}</text></g>`; }
-  // meetings: in the calendar until their turn, then drop into their room
-  M.forEach(([n, a, e, col], i) => { const st = steps[i], y0 = CROW(i), y1 = LANE(st.room) + 12, w = X(e) - X(a);
-    const active = cur && cur.i === i, p = b < st.t + 0.4 ? 0 : clamp((b - st.t - 0.4) / (DROP - 0.4)), y = mix(y0, y1, p * p);
-    const land = b - st.t - DROP, sq = land > 0 && land < 0.3 ? 1 - land / 0.3 : 0;
-    if (p > 0) s += `<rect x="${X(a)}" y="${y0}" width="${w}" height="50" rx="14" fill="none" stroke="${col}" stroke-opacity=".25" stroke-width="2" stroke-dasharray="6 8"/>`;
-    const g = `<rect x="${X(a) - 4 * sq}" y="${y + 4 * sq}" width="${w + 8 * sq}" height="${(p >= 1 ? 68 : 50) - 8 * sq}" rx="14" fill="${col}" fill-opacity=".9" stroke="${active ? '#fff' : col}" stroke-width="${active ? 4 : 2}" ${active ? 'filter="url(#glow)"' : ''}/><text x="${X(a) + 18}" y="${y + (p >= 1 ? 44 : 34)}" font-family="Geist" font-weight="900" font-size="28" fill="#060a10">${n}</text>`;
-    if (p > 0 && p < 1) top += g; else s += g;
-    if (land > 0 && land < 1.6) { const o = clamp(1 - (land - 1.1) / 0.5), txt = st.kind === 'new' ? '+ NEW ROOM' : '♻ REUSED';
-      top += `<text x="${X(e) + 12}" y="${LANE(st.room) + 56}" font-family="Geist Mono" font-weight="700" font-size="24" fill="${st.kind === 'new' ? PINK : OK}" opacity="${o}">${txt}</text>`; } });
-  // the busiest moment (10-11): all 3 rooms in use
+  for (let hh = 9; hh <= 16; hh++) s += `<line x1="${X(hh)}" y1="436" x2="${X(hh)}" y2="836" stroke="#141b27" stroke-width="2"/><text x="${X(hh)}" y="868" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="20" fill="#5b6578">${hh > 12 ? hh - 12 : hh}${hh >= 12 ? 'pm' : 'am'}</text>`;
+  // meetings: bright while running (between their start and end as the sweep passes)
+  M.forEach(([n, a, e, door, col], i) => { const y = CROW(i), on = b >= hb(a) && b < hb(e), past = b >= hb(e);
+    s += `<rect x="${X(a)}" y="${y}" width="${X(e) - X(a)}" height="50" rx="14" fill="${col}" fill-opacity="${on ? .92 : past ? .18 : .35}" stroke="${col}" stroke-width="${on ? 3 : 2}" ${on ? 'filter="url(#glow)"' : ''}/>`;
+    s += `<text x="${X(a) + 16}" y="${y + 34}" font-family="Geist" font-weight="900" font-size="27" fill="${on ? '#060a10' : col}">${n}</text>`; });
+  // +1 / -1 tags as the sweep passes each start and end
+  EV.forEach(ev => { const dt = b - ev.t; if (dt < 0 || dt > 2) return; const [n, a, e] = M[ev.i], x = ev.d > 0 ? X(a) : X(e), y = CROW(ev.i), p = ease(clamp(dt / 0.4)), o = clamp(1 - (dt - 1.4) / 0.6);
+    top += `<g opacity="${o}"><rect x="${x - 30}" y="${y - 30 - 10 * p}" width="60" height="34" rx="10" fill="${ev.d > 0 ? OK : RED}"/><text x="${x}" y="${y - 6 - 10 * p}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="24" fill="#070a10">${ev.d > 0 ? '+1' : '−1'}</text></g>`; });
+  // sweep line
+  if (b < SWEEP_END + 1) { const x = X(h), o = b > SWEEP_END ? clamp(1 - (b - SWEEP_END)) : 1;
+    s += `<rect x="${x - 3}" y="428" width="6" height="420" fill="#fff" opacity="${o}" filter="url(#glow)"/><path d="M${x - 14} 418 L${x + 14} 418 L${x} 436 Z" fill="#fff" opacity="${o}"/>`; }
+  // three room doors: lit (with the meeting inside) while occupied
+  for (let k = 0; k < 3; k++) { const occ = M.find(([n, a, e, door]) => door === k && b >= hb(a) && b < hb(e)), x = DX(k) - 80, col = occ ? occ[4] : null;
+    const enter = occ ? b - hb(occ[1]) : 9, pop = enter < 0.5 ? 1 + 0.12 * Math.sin(Math.PI * enter / 0.5) : 1;
+    s += `<g transform="translate(${DX(k)} ${DY + 120}) scale(${pop}) translate(${-DX(k)} ${-(DY + 120)})">`;
+    s += `<rect x="${x}" y="${DY}" width="160" height="240" rx="18" fill="${col || '#0a0e15'}" fill-opacity="${occ ? .9 : 1}" stroke="${col || '#2a3446'}" stroke-width="4" ${occ ? 'filter="url(#glow)"' : ''}/>`;
+    s += `<circle cx="${x + 132}" cy="${DY + 210}" r="8" fill="${occ ? '#060a10' : '#2a3446'}"/>`;
+    s += `<text x="${DX(k)}" y="${DY + 146}" text-anchor="middle" font-family="Geist" font-weight="900" font-size="${occ ? 84 : 40}" fill="${occ ? '#060a10' : '#3a4456'}">${occ ? occ[0] : 'free'}</text></g>`;
+    s += `<text x="${DX(k)}" y="${DY + 276}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="22" fill="#6b7486">ROOM ${k + 1}</text>`; }
+  // answer: highlight when all 3 were busy
   if (b >= ANSWER) { const p = ease(clamp((b - ANSWER) / 0.6));
-    top += `<rect x="${X(10)}" y="${LANE(0) - 14}" width="${X(11) - X(10)}" height="${LANE(2) + LH + 28 - LANE(0)}" rx="14" fill="#fff" fill-opacity="${.08 * p}" stroke="#fff" stroke-width="4" stroke-dasharray="10 8" opacity="${p}"/>`;
-    top += `<text x="${(X(10) + X(11)) / 2}" y="${LANE(0) - 24}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="22" fill="#fff" opacity="${p}">10–11am: all 3 busy</text>`; }
+    top += `<rect x="${X(10)}" y="430" width="${X(13) - X(10)}" height="400" rx="14" fill="#fff" fill-opacity="${.06 * p}" stroke="#fff" stroke-width="4" stroke-dasharray="10 8" opacity="${p}"/>`;
+    top += `<text x="${(X(10) + X(13)) / 2}" y="424" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="22" fill="#fff" opacity="${p}">10am–1pm: 3 at once</text>`; }
   $('gg').innerHTML = s + top;
-  // counter + status
-  const opened = steps.filter(st => st.kind === 'new' && b >= st.t + DROP).length, lastNew = steps.filter(st => st.kind === 'new' && b >= st.t + DROP).pop();
-  const cntScale = lastNew && b - lastNew.t - DROP < 0.5 ? 1 + 0.3 * Math.sin(Math.PI * (b - lastNew.t - DROP) / 0.5) : 1;
+  // counters: in use (live) and max so far; the max pops when it grows
+  const lastMax = done.filter(ev => ev.newMax).pop(), mp = lastMax && b - lastMax.t < 0.5 ? 1 + 0.3 * Math.sin(Math.PI * (b - lastMax.t) / 0.5) : 1;
+  if (b >= ANSWER) { const p = clamp((b - ANSWER) / 0.6); $('counter').innerHTML = `<span>Answer: <b style="color:${PINK};min-width:0">max = ${MAX} rooms</b> ✅</span>`; $('counter').style.transform = `scale(${1 + 0.12 * Math.sin(Math.PI * p)})`; }
+  else { $('counter').innerHTML = `<span>In use <b>${inUse}</b></span><span style="color:${PINK}">Max <b style="display:inline-block;transform:scale(${mp})">${mx}</b></span>`; $('counter').style.transform = 'none'; }
+  const lastEv = done[done.length - 1];
   let st = '';
-  if (b < STEP0) st = 'take meetings in start order';
-  else if (cur) { const m = M[cur.i]; st = b < cur.t + DROP ? `${m[0]}: ${m[1] > 12 ? m[1] - 12 : m[1]}–${m[2] > 12 ? m[2] - 12 : m[2]} → any room free?` : (cur.kind === 'new' ? 'all busy → open a new room' : 'a room is free → reuse it ♻'); }
-  else if (b >= ANSWER) st = '';
+  if (b < 1) st = 'sweep the day left → right';
+  else if (b < ANSWER && lastEv && b - lastEv.t < 2) st = lastEv.d > 0 ? `${M[lastEv.i][0]} starts → +1 room` : `${M[lastEv.i][0]} ends → −1, room is free`;
+  else if (b < ANSWER) st = 'answer = the max';
   $('status').textContent = st;
-  if (b >= ANSWER) { const p = clamp((b - ANSWER) / 0.4); $('counter').innerHTML = `Answer: <b>${ROOMS} rooms</b> ✅`; $('counter').style.transform = `scale(${1 + 0.12 * Math.sin(Math.PI * clamp((b - ANSWER) / 0.6))})`; }
-  else { $('counter').innerHTML = `Rooms open: <b style="transform:scale(${cntScale})">${opened}</b>`; $('counter').style.transform = 'none'; }
   $('tag').style.opacity = clamp((b - 7) / 0.6);
   $('endscreen').style.opacity = clamp((b0 - END_IN) / 0.6) * (1 - clamp((b0 - END_OUT) / 0.9));
   document.querySelector('.esbtn').style.transform = `scale(${0.8 + 0.2 * ease(clamp((b0 - END_IN - 0.3) / 0.6))})`;
