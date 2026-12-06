@@ -9,11 +9,11 @@ window.CF = {
   "company": "Amazon",
   "values": "Amazon’s Leadership Principles",
   "profile": "Your Leadership Principles profile",
-  "minutes": 50,
+  "minutes": 70,
   "mins": {
-    "likert": "~12 min",
-    "forced": "~13 min",
-    "sjt": "~25 min"
+    "likert": "~20 min",
+    "forced": "~15 min",
+    "sjt": "~35 min"
   },
   "traits": {
     "CO": "Customer Obsession",
