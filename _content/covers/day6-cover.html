@@ -1,0 +1,42 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Interval Patterns · Day 6 cover (Minimum Arrows to Burst Balloons) (1080x1920, bold hook, no code). Everything important sits inside the 3:4 grid crop
+     (y 240-1680) and clear of the Reel buttons. Render: node shot.js "$PWD/day2-cover.html" out/day2/day2-cover.png 1080 1920 -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@700;800;900&family=Geist+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000}
+#v{width:1080px;height:1920px;position:relative;overflow:hidden;background:#05070c;color:#fff;font-family:Geist,sans-serif}
+#v::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 40% at 50% 62%,rgba(255,95,162,.22),transparent 70%),radial-gradient(ellipse 60% 30% at 50% 20%,rgba(255,182,39,.12),transparent 70%)}
+#v::after{content:"";position:absolute;inset:0;background-image:radial-gradient(#141821 2px,transparent 2px);background-size:36px 36px;opacity:.7}
+.z{position:absolute;left:0;right:0;z-index:2;text-align:center}
+.handle{top:300px;font-family:"Geist Mono",monospace;font-size:34px;letter-spacing:.08em;color:#3fb6c9}
+.badges{top:360px;display:flex;justify-content:center;gap:16px}
+.badges span{font-family:"Geist Mono",monospace;font-size:30px;padding:10px 22px;border-radius:14px}
+.b1{background:#fff;color:#05070c}.b2{background:#ff5fa2;color:#1a0610}
+h1{top:440px;margin:0;font-weight:900;font-size:150px;line-height:.92;letter-spacing:-.045em;text-transform:uppercase}
+h1 em{font-style:normal;color:#05070c;background:#ff5fa2;padding:0 22px;border-radius:24px;box-shadow:0 0 80px rgba(255,95,162,.55);display:inline-block;margin-top:14px}
+.sub{top:800px;font-weight:800;font-size:52px;color:#e8ecf3}
+.sub b{color:#ff5fa2}
+svg{position:absolute;left:0;top:0;z-index:2}
+.name{top:1350px;font-weight:900;font-size:64px;letter-spacing:-.02em}
+.pill{top:1450px;display:flex;justify-content:center}
+.pill span{font-weight:800;font-size:40px;padding:14px 34px;border-radius:999px;border:4px solid #ff5fa2;color:#ff5fa2;background:rgba(255,95,162,.1)}
+</style></head><body>
+<div id="v">
+ <div class="z handle">cracktech.app</div>
+ <div class="z badges"><span class="b1">INTERVAL PATTERNS</span><span class="b2">DAY 6/7</span></div>
+ <h1 class="z">How many<br><em>arrows?</em></h1>
+ <div class="z sub">🎈 6 balloons · arrows go <b>straight up</b></div>
+ <svg id="g" width="1080" height="1920"></svg>
+ <div class="z name">Burst Balloons</div>
+ <div class="z pill"><span>Guess before it ends →</span></div>
+</div>
+<script>
+const DC = d => `hsl(${190 + d * 16}, 92%, ${64 - d * 1.2}%)`;
+const B = [[1, 6, 3], [2, 8, 0], [7, 12, 5], [9, 13, 1], [14, 17, 4], [15, 19, 2]];
+const X = v => 120 + v * 44, Y = r => 930 + r * 66;
+let s = `<defs><filter id="gl" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+B.forEach(([a, e, r], i) => { const col = DC(i * 2.1);
+  s += `<rect x="${X(a)}" y="${Y(r)}" width="${X(e) - X(a)}" height="56" rx="28" fill="${col}" filter="url(#gl)"/><ellipse cx="${X(a) + 26}" cy="${Y(r) + 16}" rx="12" ry="6" fill="#fff" opacity=".5"/><path d="M${X(e) - 4} ${Y(r) + 28} l14 -9 l0 18 Z" fill="${col}"/>`; });
+s += `<line x1="${X(0)}" y1="1330" x2="${X(20)}" y2="1330" stroke="#2a3446" stroke-width="4"/>`;
+document.getElementById('g').innerHTML = s;
+</script></body></html>
