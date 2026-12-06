@@ -243,7 +243,7 @@ write("practice/index.html", page.call(
         <div class="practice-head">
           <div class="kicker">Practice</div>
           <h1>Practise like it's <em>the real round.</em></h1>
-          <p class="lede">45-minute sessions built like real interview rounds: fifteen coding practice sets with tests you can run, six AI coding rounds with an assistant beside the editor, six system design rounds with a whiteboard, three behavioral rounds and a Google culture-fit practice test (about 70 minutes). Answer against the clock, then send your answers for review.</p>
+          <p class="lede">45-minute sessions built like real interview rounds, free. Pick a group below, answer against the clock, then send your answers for review.</p>
           <ol class="psteps">
             <li><b>Pick a session</b><span>Each one follows a real 45-minute agenda.</span></li>
             <li><b>Answer against the clock</b><span>Type or dictate. Code in your language. Draw your design.</span></li>
