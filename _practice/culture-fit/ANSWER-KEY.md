@@ -1,4 +1,4 @@
-# Google Culture Fit Practice Test: answer key
+# Google culture-fit practice test: answer key
 
 Generated from `_practice/culture-fit/questions.js` by `node _practice/culture-fit/key.js`. To change a question or a keyed answer, edit that file (it's the single source the page reads), then run the script again. The build fails if this key is out of date.
 

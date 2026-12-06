@@ -1,22 +1,27 @@
 #!/usr/bin/env node
-/* Culture-fit test: checks questions.js and writes ANSWER-KEY.md from it.
-   Run: node _practice/culture-fit/key.js          (check + write the key)
-        node _practice/culture-fit/key.js --check  (check only; fails if the key is out of date)
+/* Culture-fit tests: checks each question bank and writes its answer key.
+   questions.js -> ANSWER-KEY.md (Google), amazon.js -> ANSWER-KEY-AMAZON.md (Amazon).
+   Run: node _practice/culture-fit/key.js          (check + write the keys)
+        node _practice/culture-fit/key.js --check  (check only; fails if a key is out of date)
    The build (ruby _blog/build.rb) runs it with --check. */
 const fs = require("fs"), path = require("path");
-const dir = __dirname, src = fs.readFileSync(path.join(dir, "questions.js"), "utf8");
-const m = src.match(/^window\.CF\s*=\s*([\s\S]*);\s*$/m);
-if (!m) fail("questions.js must end with `window.CF = {...};`");
-let CF;
-try { CF = JSON.parse(m[1]); } catch (e) { fail("questions.js is not valid JSON after `window.CF = `: " + e.message); }
-
+const dir = __dirname;
+const TESTS = [["questions.js", "ANSWER-KEY.md"], ["amazon.js", "ANSWER-KEY-AMAZON.md"]];
 function fail(msg) { console.error("culture-fit: " + msg); process.exit(1); }
+
+for (const [file, keyFile] of TESTS) {
+const src = fs.readFileSync(path.join(dir, file), "utf8");
+const m = src.match(/^window\.CF\s*=\s*([\s\S]*);\s*$/m);
+if (!m) fail(`${file} must end with \`window.CF = {...};\``);
+let CF;
+try { CF = JSON.parse(m[1]); } catch (e) { fail(`${file} is not valid JSON after \`window.CF = \`: ` + e.message); }
 
 // ---- checks ----
 const errs = [], L = CF.likert, F = CF.forced, J = CF.sjt;
 const ids = new Set();
 const id = (x, where) => { if (!x || typeof x !== "string") errs.push(`${where}: missing id`); else if (ids.has(x)) errs.push(`duplicate id ${x}`); else ids.add(x); };
 if (!(CF.minutes > 0)) errs.push("minutes must be a positive number");
+if (!CF.title || !CF.company || !CF.values) errs.push("needs title, company and values");
 if (!L || !F || !J) fail("needs likert, forced and sjt sections");
 if (!Array.isArray(L.scale) || L.scale.length !== 5) errs.push("likert.scale must have 5 labels");
 L.items.forEach((it, i) => {
@@ -38,15 +43,15 @@ Object.keys(CF.traits).forEach(t => { if (!L.items.some(it => it.t === t)) errs.
   if (ranks !== "1,2,3,4") errs.push(`${it.id}: options must have ranks 4, 3, 2, 1 exactly once (got ${ranks})`);
   (it.options || []).forEach(o => { if (!o.text) errs.push(`${it.id}: option without text`); if (name === "sjt" && !o.why) errs.push(`${it.id}: option without a "why"`); });
 }));
-if (errs.length) fail("\n  " + errs.join("\n  "));
+if (errs.length) fail(file + ":\n  " + errs.join("\n  "));
 
 // ---- answer key ----
 const keyOf = it => it.t === "SD" ? "SD (disagree)" : it.r ? "R (disagree)" : "Agree";
 const byRank = it => it.options.slice().sort((a, b) => b.r - a.r);
 const label = {4: "Best", 3: "2nd", 2: "3rd", 1: "Worst"};
 const out = [];
-out.push("# Google Culture Fit Practice Test: answer key", "",
-  "Generated from `_practice/culture-fit/questions.js` by `node _practice/culture-fit/key.js`. To change a question or a keyed answer, edit that file (it's the single source the page reads), then run the script again. The build fails if this key is out of date.", "",
+out.push(`# ${CF.title}: answer key`, "",
+  `Generated from \`_practice/culture-fit/${file}\` by \`node _practice/culture-fit/key.js\`. To change a question or a keyed answer, edit that file (it's the single source the page reads), then run the script again. The build fails if this key is out of date.`, "",
   "The same key is shown on the page after a visitor finishes (every option ranked, with the reason).", "",
   "## How it's scored", "",
   "- **Overall** = 30% work style + 30% most/least + 40% scenarios, out of 100. Bands: 80+ Strong fit, 65–79 Good fit, 50–64 Mixed, under 50 Needs work.",
@@ -73,13 +78,14 @@ J.items.forEach((it, i) => {
   out.push("");
 });
 const key = out.join("\n");
-const keyPath = path.join(dir, "ANSWER-KEY.md");
+const keyPath = path.join(dir, keyFile);
 const summary = `${L.items.length} statements, ${F.items.length} blocks, ${J.items.length} scenarios`;
 if (process.argv.includes("--check")) {
   const cur = fs.existsSync(keyPath) ? fs.readFileSync(keyPath, "utf8") : "";
-  if (cur !== key) fail("ANSWER-KEY.md is out of date. Run: node _practice/culture-fit/key.js");
-  console.log(`culture-fit: OK (${summary}; answer key up to date)`);
+  if (cur !== key) fail(`${keyFile} is out of date. Run: node _practice/culture-fit/key.js`);
+  console.log(`culture-fit: ${file} OK (${summary}; ${keyFile} up to date)`);
 } else {
   fs.writeFileSync(keyPath, key);
-  console.log(`culture-fit: OK (${summary}); wrote ANSWER-KEY.md`);
+  console.log(`culture-fit: ${file} OK (${summary}); wrote ${keyFile}`);
+}
 }

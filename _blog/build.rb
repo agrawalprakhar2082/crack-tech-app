@@ -231,7 +231,7 @@ practice_assets["judge.js"] = runner_paths["judge.js"]
 FileUtils.cp(File.join(ROOT, "_practice/og.png"), File.join(ROOT, "practice/og.png"))
 write("practice/index.html", page.call(
   title: "Practice interviews — Crack Tech",
-  description: "Free 45-minute interview practice: fifteen coding practice sets with runnable tests, six AI coding rounds, six system design rounds, three behavioral rounds and a Google culture-fit practice test. Code in your language, draw your design, write or dictate your answers, then send them for review.",
+  description: "Free 45-minute interview practice: fifteen coding practice sets with runnable tests, six AI coding rounds, six system design rounds, three behavioral rounds, and Google culture-fit and Amazon behavioral screening practice tests. Code in your language, draw your design, write or dictate your answers, then send them for review.",
   path: "/practice/",
   image: "#{SITE}/practice/og.png",
   header: header_for.call("/practice/", "Practice"),
@@ -258,39 +258,60 @@ write("practice/index.html", page.call(
   HTML
 ))
 
-# Culture-fit practice test: content and answer key in _practice/culture-fit/questions.js,
-# engine in culture-fit.js. key.js checks the questions and that ANSWER-KEY.md is up to date.
+# Culture-fit practice tests. Each has a question bank in _practice/culture-fit/ (questions.js for
+# Google, amazon.js for Amazon) and shares the engine (culture-fit.js) and styles. key.js checks the
+# questions and that each answer key (ANSWER-KEY.md, ANSWER-KEY-AMAZON.md) is up to date.
 system("node", File.join(ROOT, "_practice/culture-fit/key.js"), "--check") or abort "Fix _practice/culture-fit (see the message above)"
-cf_assets = %w[culture-fit.css questions.js culture-fit.js].to_h do |f|
+cf_assets = %w[culture-fit.css culture-fit.js].to_h do |f|
   text = read("_practice/culture-fit/#{f}")
   write("practice/culture-fit/#{f}", text)
   [f, "/practice/culture-fit/#{f}?v=#{ver.(text)}"]
 end
-write("practice/culture-fit/index.html", page.call(
-  title: "Google culture-fit practice test — Crack Tech",
-  description: "A free, unofficial Google culture-fit practice test (about 70 minutes): 44 work-style statements, 12 most/least-like-me blocks and 14 workplace scenarios, scored in your browser with every answer explained.",
-  path: "/practice/culture-fit/",
-  image: "#{SITE}/practice/og.png",
-  header: header_for.call("/practice/", "Practice"),
-  styles: [practice_assets["signup.css"], cf_assets["culture-fit.css"]],
-  scripts: [practice_assets["signup.js"], cf_assets["questions.js"], cf_assets["culture-fit.js"]],
-  body: <<~HTML
-    <section class="cf-hero">
-      <div class="wrap">
-        <a class="back" href="/practice/">← All practice sessions</a>
-        <div class="kicker">Google culture-fit practice test</div>
-        <h1>Know how you <em>come across</em> before the real test.</h1>
-        <p class="lede">Google looks for culture fit (“Googleyness”) as well as skills. This free, unofficial practice test is modelled on Google’s published values and follows the usual format: rate statements, pick what's most and least like you, and choose how you'd act in real workplace situations. You get a score, a values profile and every answer explained.</p>
-        <div class="cf-stats"><span><b>~70</b>minutes</span><span><b>3</b>sections</span><span><b>70</b>questions</span><span><b>Free</b>no sign-up</span></div>
-      </div>
-    </section>
-    <section class="cf-main">
-      <div class="wrap">
-        <div id="cf-app"></div>
-        <noscript><p class="hint">The test needs JavaScript. Please turn it on, or <a href="/#book">book a free call</a> instead.</p></noscript>
-      </div>
-    </section>
-  HTML
-))
+CULTURE_TESTS = [
+  {
+    src: "questions.js", dir: "culture-fit", minutes: 70, questions: 70,
+    title: "Google culture-fit practice test",
+    description: "A free, unofficial Google culture-fit practice test (about 70 minutes): 44 work-style statements, 12 most/least-like-me blocks and 14 workplace scenarios, scored in your browser with every answer explained.",
+    h1: "Know how you <em>come across</em> before the real test.",
+    lede: "Google looks for culture fit (“Googleyness”) as well as skills. This free, unofficial practice test is modelled on Google’s published values and follows the usual format: rate statements, pick what's most and least like you, and choose how you'd act in real workplace situations. You get a score, a values profile and every answer explained."
+  },
+  {
+    src: "amazon.js", dir: "amazon-behavioral", minutes: 50, questions: 84,
+    title: "Amazon behavioral screening practice test",
+    description: "A free, unofficial Amazon behavioral screening practice test (about 50 minutes) covering all 16 Leadership Principles: 52 work-style statements, 16 most/least-like-me blocks and 16 work-simulation scenarios, scored in your browser with every answer explained.",
+    h1: "Show the Leadership Principles <em>in how you work.</em>",
+    lede: "Amazon screens every candidate against its 16 Leadership Principles, and its online assessment includes a work style survey and a work simulation built around them. This free, unofficial practice test covers all 16 principles in the same formats: rate statements, pick what's most and least like you, and choose how you'd act in everyday team situations. You get a score, a profile across the principles and every answer explained."
+  }
+]
+CULTURE_TESTS.each do |t|
+  q = read("_practice/culture-fit/#{t[:src]}")
+  write("practice/#{t[:dir]}/questions.js", q)
+  write("practice/#{t[:dir]}/index.html", page.call(
+    title: "#{t[:title]} — Crack Tech",
+    description: t[:description],
+    path: "/practice/#{t[:dir]}/",
+    image: "#{SITE}/practice/og.png",
+    header: header_for.call("/practice/", "Practice"),
+    styles: [practice_assets["signup.css"], cf_assets["culture-fit.css"]],
+    scripts: [practice_assets["signup.js"], "/practice/#{t[:dir]}/questions.js?v=#{ver.(q)}", cf_assets["culture-fit.js"]],
+    body: <<~HTML
+      <section class="cf-hero">
+        <div class="wrap">
+          <a class="back" href="/practice/">← All practice sessions</a>
+          <div class="kicker">#{t[:title]}</div>
+          <h1>#{t[:h1]}</h1>
+          <p class="lede">#{t[:lede]}</p>
+          <div class="cf-stats"><span><b>~#{t[:minutes]}</b>minutes</span><span><b>3</b>sections</span><span><b>#{t[:questions]}</b>questions</span><span><b>Free</b>scored instantly</span></div>
+        </div>
+      </section>
+      <section class="cf-main">
+        <div class="wrap">
+          <div id="cf-app"></div>
+          <noscript><p class="hint">The test needs JavaScript. Please turn it on, or <a href="/#book">book a free call</a> instead.</p></noscript>
+        </div>
+      </section>
+    HTML
+  ))
+end
 
-puts "Built #{posts.size} articles in blog/, the practice page in practice/ and the Google culture-fit test in practice/culture-fit/"
+puts "Built #{posts.size} articles in blog/, the practice page in practice/ and the culture-fit tests in practice/culture-fit/ and practice/amazon-behavioral/"
