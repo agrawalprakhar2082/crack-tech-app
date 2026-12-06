@@ -187,14 +187,20 @@
 
   /* ======================= Session list ======================= */
   const TRACKS = [
+    // Culture-fit tests are separate pages (/practice/culture-fit/, /practice/amazon-behavioral/), shown as extra cards.
+    { name: "Culture-fit tests", short: "Culture fit", extraCount: 2, note: "Company values screens, practised in the real formats: rate work-style statements, pick what’s most and least like you, and choose how you’d act in workplace scenarios. Scored instantly, with every answer explained.",
+      extra: `<a class="session-card" href="/practice/culture-fit/">
+        <div class="session-meta"><span>Google</span><span>~70 min</span></div>
+        <h3>Google culture-fit practice test</h3><p>Work-style statements, most/least-like-me picks and workplace scenarios, modelled on Google’s published values.</p>
+        <div class="session-foot"><span class="badge muted">70 questions</span><span class="go">Start <span class="arr">→</span></span></div></a>
+      <a class="session-card" href="/practice/amazon-behavioral/">
+        <div class="session-meta"><span>Amazon</span><span>~50 min</span></div>
+        <h3>Amazon behavioral screening practice test</h3><p>All 16 Leadership Principles: a work style survey, most/least-like-me picks and work-simulation scenarios, like Amazon’s online assessment.</p>
+        <div class="session-foot"><span class="badge muted">84 questions</span><span class="go">Start <span class="arr">→</span></span></div></a>` },
     { name: "Coding practice sets", short: "Coding", note: "Fifteen sets of two questions, easier to harder. Run your code against sample and hidden tests in Python or JavaScript." },
     { name: "AI coding rounds", short: "AI coding", note: "Six rounds where you work with an AI assistant: catch its bug, extend code, debug, test first, refactor, add resilience. The assistant is a small model and can be wrong." },
     { name: "System design", short: "System design", note: "Six senior-level design rounds: notes for each step, plus a whiteboard to draw your design." },
-    { name: "Behavioral", short: "Behavioral", extraCount: 1, note: "Three rounds of stories with structure: situation, what you did, and the result. Plus a Google culture-fit practice test.",
-      extra: `<a class="session-card" href="/practice/culture-fit/">
-        <div class="session-meta"><span>Google culture fit</span><span>~70 min</span></div>
-        <h3>Google culture-fit practice test</h3><p>Work-style statements, most/least-like-me picks and workplace scenarios, modelled on Google’s published values. Scored instantly, with every answer explained.</p>
-        <div class="session-foot"><span class="badge muted">70 questions</span><span class="go">Start <span class="arr">→</span></span></div></a>` }
+    { name: "Behavioral", short: "Behavioral", note: "Three rounds of stories with structure: situation, what you did, and the result." }
   ];
   // One group at a time, picked from a sticky tab bar; the last tab chosen is remembered.
   const TAB_KEY = "ct-practice:tab";

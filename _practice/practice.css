@@ -300,6 +300,7 @@ html.in-session #mail-fab,html.in-session #wa-fab{display:none!important}
   .ptabs-wrap{margin:20px 0 0;padding:10px 0}
   .ptabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
   .ptab{padding:10px 12px;font-size:14.5px;text-align:center}
+  .ptab:last-child:nth-child(odd){grid-column:1/-1}
   .session-grid{grid-template-columns:1fr}
   .ptrack{margin-top:22px}
   .work-bar-in{gap:6px 10px;padding-top:8px;padding-bottom:8px}

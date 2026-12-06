@@ -4,7 +4,8 @@
   const CF = window.CF, app = document.getElementById('cf-app');
   if (!CF || !app) return;
   const BOOK = '/#book';
-  const SHARE = window.CF_SHARE_URL || 'https://cracktech.app/practice/culture-fit/';
+  const SHARE = window.CF_SHARE_URL || location.origin + location.pathname;
+  const COMPANY = CF.company || 'the company', VALUES = CF.values || 'the company’s published values';
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const $ = s => app.querySelector(s);
 
@@ -30,10 +31,11 @@
   };
 
   const SEC = {likert: L, forced: F, sjt: J};
+  const M = CF.mins || {};
   const secMeta = {
-    likert: {count: L.items.length + ' statements', mins: '~20 min'},
-    forced: {count: F.items.length + ' blocks', mins: '~15 min'},
-    sjt: {count: J.items.length + ' scenarios', mins: '~35 min'}
+    likert: {count: L.items.length + ' statements', mins: M.likert || '~20 min'},
+    forced: {count: F.items.length + ' blocks', mins: M.forced || '~15 min'},
+    sjt: {count: J.items.length + ' scenarios', mins: M.sjt || '~35 min'}
   };
 
   // ---- rendering ----
@@ -57,9 +59,9 @@
     app.innerHTML = `<div class="cf-card cf-intro">
       <h2>Before you start</h2>
       <ul class="cf-secs">
-        <li><b>1. Work style</b><span>${secMeta.likert.count} · agree / disagree · ${secMeta.likert.mins}</span></li>
-        <li><b>2. Most and least like me</b><span>${secMeta.forced.count} · pick one of each · ${secMeta.forced.mins}</span></li>
-        <li><b>3. Workplace scenarios</b><span>${secMeta.sjt.count} · most and least likely action · ${secMeta.sjt.mins}</span></li>
+        <li><b>1. ${esc(L.title)}</b><span>${secMeta.likert.count} · agree / disagree · ${secMeta.likert.mins}</span></li>
+        <li><b>2. ${esc(F.title)}</b><span>${secMeta.forced.count} · pick one of each · ${secMeta.forced.mins}</span></li>
+        <li><b>3. ${esc(J.title)}</b><span>${secMeta.sjt.count} · most and least likely action · ${secMeta.sjt.mins}</span></li>
       </ul>
       <div class="cf-tips">
         <p><b>About ${CF.minutes} minutes.</b> The timer is a guide, not a cut-off. It starts when you press Start and doesn’t pause. If it runs out, keep going: you can finish every question, and your results show how long you took.</p>
@@ -191,7 +193,7 @@
 
   // ---- results ----
   function band(v) {
-    if (v >= 80) return ['Strong fit', 'Your answers line up closely with the values Google describes publicly.'];
+    if (v >= 80) return ['Strong fit', `Your answers line up closely with ${VALUES}.`];
     if (v >= 65) return ['Good fit', 'Mostly aligned, with a few areas worth thinking through before the real test.'];
     if (v >= 50) return ['Mixed', 'Some answers pull against the culture the test looks for. Review the scenarios below.'];
     return ['Needs work', 'Several answers point away from what the test rewards. Go through the review closely.'];
@@ -203,9 +205,9 @@
     const taken = Math.max(1, Math.round((Date.now() - started) / 60000)), over = Date.now() > deadline;
     const R = score(), [bName, bText] = band(R.overall);
     const flags = [];
-    if (over) flags.push(['warn', 'Over the suggested time', `You took about ${taken} minutes, against the suggested ${CF.minutes}. The real assessment is usually timed, so practise keeping a steady pace.`]);
+    if (over) flags.push(['warn', 'Over the suggested time', `You took about ${taken} minutes, against the suggested ${CF.minutes}. Practise keeping a steady pace so you finish comfortably in the real thing.`]);
     if (R.unanswered) flags.push(['warn', 'Unanswered items', `${R.unanswered} item(s) were left blank and scored zero.`]);
-    if (R.sd) flags.push(['bad', '“Too good to be true” answers', `You agreed with ${R.sd} of ${L.items.filter(i => i.t === 'SD').length} statements that are almost never true of anyone (for example “I have never been irritated by a colleague”). Tests like this treat that as faking good. Be honest: everyone misses a deadline sometimes.`]);
+    if (R.sd) flags.push(['bad', '“Too good to be true” answers', `You agreed with ${R.sd} of ${L.items.filter(i => i.t === 'SD').length} statements that are almost never true of anyone (for example “${esc((L.items.find(i => i.t === 'SD') || {}).text || '')}”). Tests like this treat that as faking good. Be honest: everyone misses a deadline sometimes.`]);
     if (R.consistency != null && R.consistency < 75) flags.push(['bad', 'Inconsistent answers', `Only ${R.consistency}% of your reworded statement pairs got matching answers. The real test repeats the same values in different words, so inconsistency counts against you.`]);
     else if (R.consistency != null) flags.push(['good', 'Consistent answers', `${R.consistency}% of your reworded statement pairs matched. Good: this is one of the things the real test checks.`]);
     if (R.extremeShare > 0.8) flags.push(['warn', 'Mostly extreme answers', 'Over 80% of your work-style answers were “strongly agree” or “strongly disagree”. Some nuance looks more credible.']);
@@ -248,14 +250,14 @@
       <p class="cf-weights">Overall = 30% work style + 30% most/least + 40% scenarios. Time taken: about ${taken} min (suggested ${CF.minutes}).</p>
       <a class="btn btn-outline cf-jump" href="#cf-answers">See all answers and explanations ↓</a>
       <div class="cf-flags">${flags.map(([k, h, t]) => `<div class="cf-flag ${k}"><b>${h}</b><p>${t}</p></div>`).join('')}</div>
-      <h3>Your values profile</h3>
+      <h3>${esc(CF.profile || 'Your values profile')}</h3>
       <p class="cf-muted">From the work-style section. ${low.length ? `Your lowest areas: <b>${esc(low.join(' and '))}</b>. Have a story ready for each of them before the real thing.` : ''}</p>
       <div class="cf-traits">${traitRows}</div>
       <h3 id="cf-answers">Answers and explanations</h3>
       <p class="cf-muted">Click any item below to open it and see every option ranked from best to worst, with the reason. Each one is marked with your picks and your score out of 4.</p>
-      <h3 class="cf-h4">Workplace scenarios</h3>
+      <h3 class="cf-h4">${esc(J.title)}</h3>
       <div class="cf-rvs">${review(J.items, true)}</div>
-      <h3 class="cf-h4">Most / least like me</h3><p class="cf-muted">There’s no single right answer here, but some priorities fit the culture better than others. Ranked by how closely each one matches Google’s published values.</p>
+      <h3 class="cf-h4">Most / least like me</h3><p class="cf-muted">There’s no single right answer here, but some priorities fit the culture better than others. Ranked by how closely each one matches ${esc(VALUES)}.</p>
       <div class="cf-rvs">${review(F.items, false)}</div>
       <h3 class="cf-h4">Work style statements</h3>
       <details class="cf-rv"><summary><span>All ${L.items.length} statements, with the aligned answer for each</span><b>${L.items.filter(it => { const a = answers[it.id]; return a && ((!it.r && it.t !== 'SD') ? a : 6 - a) >= 4; }).length}/${L.items.length} aligned</b></summary><ol>${lkRows}</ol></details>
@@ -266,7 +268,7 @@
         ${SHARE ? '<button class="btn btn-outline" id="cf-share" type="button">Share this test</button>' : ''}</div>
         <p class="cf-share-msg" id="cf-share-msg" hidden></p>
       </div>
-      <p class="cf-disclaimer">This is an unofficial practice test from Crack Tech. It isn’t affiliated with or endorsed by Google, and it doesn’t use real assessment content. It is modelled on public candidate reports and Google’s published values, and the keyed answers are our mentor’s judgment.</p>
+      <p class="cf-disclaimer">This is an unofficial practice test from Crack Tech. It isn’t affiliated with or endorsed by ${esc(COMPANY)}, and it doesn’t use real assessment content. It is modelled on public candidate reports and ${esc(VALUES)}, and the keyed answers are our mentor’s judgment.</p>
     </div>`;
     $('#cf-retake').onclick = () => { idx = 0; render(); top(); };
     const sh = $('#cf-share');
