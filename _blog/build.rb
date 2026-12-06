@@ -276,9 +276,9 @@ CULTURE_TESTS = [
     lede: "Google looks for culture fit (“Googleyness”) as well as skills. This free, unofficial practice test is modelled on Google’s published values and follows the usual format: rate statements, pick what's most and least like you, and choose how you'd act in real workplace situations. You get a score, a values profile and every answer explained."
   },
   {
-    src: "amazon.js", dir: "amazon-behavioral", minutes: 50, questions: 84,
+    src: "amazon.js", dir: "amazon-behavioral", minutes: 70, questions: 84,
     title: "Amazon behavioral screening practice test",
-    description: "A free, unofficial Amazon behavioral screening practice test (about 50 minutes) covering all 16 Leadership Principles: 52 work-style statements, 16 most/least-like-me blocks and 16 work-simulation scenarios, scored in your browser with every answer explained.",
+    description: "A free, unofficial Amazon behavioral screening practice test (about 70 minutes, a soft limit) covering all 16 Leadership Principles: 52 work-style statements, 16 most/least-like-me blocks and 16 work-simulation scenarios, scored in your browser with every answer explained.",
     h1: "Show the Leadership Principles <em>in how you work.</em>",
     lede: "Amazon screens every candidate against its 16 Leadership Principles, and its online assessment includes a work style survey and a work simulation built around them. This free, unofficial practice test covers all 16 principles in the same formats: rate statements, pick what's most and least like you, and choose how you'd act in everyday team situations. You get a score, a profile across the principles and every answer explained."
   }

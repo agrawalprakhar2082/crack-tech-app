@@ -194,7 +194,7 @@
         <h3>Google culture-fit practice test</h3><p>Work-style statements, most/least-like-me picks and workplace scenarios, modelled on Google’s published values.</p>
         <div class="session-foot"><span class="badge muted">70 questions</span><span class="go">Start <span class="arr">→</span></span></div></a>
       <a class="session-card" href="/practice/amazon-behavioral/">
-        <div class="session-meta"><span>Amazon</span><span>~50 min</span></div>
+        <div class="session-meta"><span>Amazon</span><span>~70 min</span></div>
         <h3>Amazon behavioral screening practice test</h3><p>All 16 Leadership Principles: a work style survey, most/least-like-me picks and work-simulation scenarios, like Amazon’s online assessment.</p>
         <div class="session-foot"><span class="badge muted">84 questions</span><span class="go">Start <span class="arr">→</span></span></div></a>` },
     { name: "Coding practice sets", short: "Coding", note: "Fifteen sets of two questions, easier to harder. Run your code against sample and hidden tests in Python or JavaScript." },
