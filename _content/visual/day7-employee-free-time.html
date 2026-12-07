@@ -1,0 +1,127 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Interval Patterns · Day 7/7: Employee Free Time as a QUIZ Reel (15 s loop, DFS palette, captions, no code).
+     First engagement-first Reel: the question + 4 options on screen, "Comment A, B, C or D", a 3-2-1 countdown, then the reveal:
+     everyone's busy blocks drop onto one line, overlaps merge (Day 1), the gaps glow = free for all 3, answer B.
+     End card asks for the keyword comment PATTERNS (cheat sheet by DM) + Follow. 144 BPM, 36 beats (9 bars), every event on the beat.
+     Music: bfs_music.py 144 36. -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000}
+:root{--bg:#070a10;--panel:#0d121b;--edge:#1c2433;--dim:#6b7486;--ink:#e8ecf3;--pink:#ff5fa2;--ok:#2fe28a}
+#v{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Geist,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;transform:translate(-5px,170px) scale(.898)}
+.handle{position:absolute;left:0;right:0;top:100px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:28px;letter-spacing:.06em;color:#3fb6c9}
+.tag{position:absolute;left:0;right:0;top:146px;text-align:center;opacity:0}
+.tag span{font-family:"Geist Mono",monospace;font-weight:700;font-size:21px;padding:5px 14px;border-radius:9px;background:#ff5fa2;color:#1a0610}
+.hook{position:absolute;left:30px;right:30px;top:190px;text-align:center;font-weight:900;font-size:76px;line-height:1.04;letter-spacing:-.03em}
+.hook em{font-style:normal;color:#070a10;background:var(--pink);padding:0 14px;border-radius:14px}
+.panel{position:absolute;left:50px;right:50px;top:396px;height:510px;background:var(--panel);border:2px solid var(--edge);border-radius:28px}
+.opts{position:absolute;left:50px;right:50px;top:930px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.opt{display:flex;align-items:center;gap:18px;height:104px;padding:0 22px;border-radius:24px;background:#0d121b;border:3px solid #26304a;font-weight:900;font-size:38px;opacity:0}
+.opt b{flex:none;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e8ecf3;color:#070a10;font-size:36px}
+.cap{position:absolute;left:30px;right:30px;top:1180px;text-align:center;font-weight:900;font-size:56px;letter-spacing:-.02em;line-height:1.1}
+.cap em{font-style:normal;color:var(--pink)}
+.cd{position:absolute;left:0;right:0;top:1262px;text-align:center;font-weight:900;font-size:120px;color:var(--pink);opacity:0}
+svg#g{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#endscreen{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#2a0f22 0%,#070a10 60%);opacity:0;z-index:5}
+.es{position:absolute;left:0;right:0;top:470px;display:flex;flex-direction:column;align-items:center;gap:26px}
+.eskw{font-weight:900;font-size:58px;color:#fff;text-align:center;line-height:1.25}
+.eskw span{display:inline-block;margin-top:10px;font-family:"Geist Mono",monospace;font-size:72px;color:#070a10;background:var(--pink);padding:4px 26px;border-radius:18px;box-shadow:0 0 50px rgba(255,95,162,.6)}
+.esfree{font-weight:800;font-size:40px;color:#e8ecf3;text-align:center}
+.esbtn{margin-top:26px;font-weight:900;font-size:66px;color:#fff;background:#0095f6;padding:16px 70px;border-radius:999px;box-shadow:0 0 50px rgba(0,149,246,.6)}
+.eshandle{font-family:"Geist Mono",monospace;font-weight:700;font-size:54px;color:#3fb6c9}
+.esdone{margin-top:6px;font-family:"Geist Mono",monospace;font-weight:700;font-size:26px;letter-spacing:.14em;color:#2fe28a;padding:12px 26px;border-radius:16px;border:2px solid #2fe28a66;background:#2fe28a14}
+</style></head><body>
+<div id="v"><div id="stage">
+ <div class="handle">cracktech.app</div>
+ <div class="tag" id="tag"><span>EMPLOYEE FREE TIME</span></div>
+ <div class="hook">When can <em>all 3</em><br>of you meet? 🤔</div>
+ <div class="panel"></div>
+ <svg id="g"><defs><filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="gg"></g></svg>
+ <div class="opts">
+  <div class="opt" id="o0"><b>A</b>12 – 2 pm</div>
+  <div class="opt" id="o1"><b>B</b>1–2 &amp; 3–5 pm</div>
+  <div class="opt" id="o2"><b>C</b>3 – 8 pm</div>
+  <div class="opt" id="o3"><b>D</b>Never 😅</div>
+ </div>
+ <div class="cap" id="cap"></div>
+ <div class="cd" id="cd"></div>
+</div>
+ <div id="endscreen"><div class="es">
+  <div class="eskw">📄 Comment<br><span>PATTERNS</span></div>
+  <div class="esfree">for the free cheat sheet<br>of all 7 interval patterns</div>
+  <div class="esbtn">Follow</div>
+  <div class="eshandle">cracktech.app</div>
+  <div class="esdone">INTERVAL PATTERNS · 7/7 COMPLETE ✅</div>
+ </div></div>
+</div>
+<script>
+const BPM = 144, BEAT = 60 / BPM, TOTAL = 36;                                    // 15 s; times below in beats
+const DC = d => `hsl(${190 + d * 16}, 92%, ${64 - d * 1.2}%)`, PINK = '#ff5fa2', OK = '#2fe28a', GREY = '#cfd5e0';
+const PEOPLE = [['You', DC(0), [[9, 11], [14, 15]]], ['Manager', DC(4), [[10, 12]]], ['Teammate', DC(8), [[10, 13], [17, 20]]]];
+const BLOCKS = []; PEOPLE.forEach(([n, col, bs], p) => bs.forEach(([a, e]) => BLOCKS.push({ p, a, e, col })));
+BLOCKS.sort((x, y) => x.a - y.a || x.e - y.e); BLOCKS.forEach((bk, k) => bk.drop = 10 + k * .5);          // drop in order of start time
+const MERGED = []; BLOCKS.forEach(({ a, e }) => { const L = MERGED[MERGED.length - 1]; if (L && a <= L[1]) L[1] = Math.max(L[1], e); else MERGED.push([a, e]); });
+const GAPS = MERGED.slice(1).map((m, k) => [MERGED[k][1], m[0]]);                // [[13,14],[15,17]] = 1-2 pm, 3-5 pm
+const OPT_T = [2, 3, 4, 5], CD = [7, 8, 9], FUSE = 15, GAP_T = [18, 19], ANSWER = 22, END_IN = 26, RESET = 27, END_OUT = 34.6, RIGHT = 1;
+const CAPS = [[2, 10, 'Comment <em>A, B, C or D</em> 👇'], [10, 14, 'Everyone\'s busy time, <em>one line</em>'], [14, 18, '<em>Merge</em> the overlaps'],
+  [18, ANSWER, 'Gaps = <em>everyone\'s free</em>'], [ANSWER, END_IN, 'Answer: <em>B</em> ✅ Did you get it?']];
+window.SFX = [];
+OPT_T.forEach((t, i) => window.SFX.push({ t: +(t * BEAT).toFixed(4), kind: 'enq', lvl: i + 1 }));
+CD.forEach((t, i) => window.SFX.push({ t: +(t * BEAT).toFixed(4), kind: 'pop', lvl: 3 - i }));
+BLOCKS.forEach((bk, k) => window.SFX.push({ t: +((bk.drop + .5) * BEAT).toFixed(4), kind: 'drop', lvl: k + 1 }));
+window.SFX.push({ t: +(FUSE * BEAT).toFixed(4), kind: 'back', lvl: 1 });
+GAP_T.forEach((t, i) => window.SFX.push({ t: +(t * BEAT).toFixed(4), kind: 'enq', lvl: 4 + i }));
+window.SFX.push({ t: +(ANSWER * BEAT).toFixed(4), kind: 'clear', lvl: 0 });
+const ease = p => 1 - Math.pow(1 - p, 3), clamp = p => Math.max(0, Math.min(1, p)), mix = (a, b, p) => a + (b - a) * p;
+const $ = id => document.getElementById(id);
+const X = h => 230 + (h - 9) * 70, ROW = p => 446 + p * 92, RH = 66, ALL = 740, AXIS_Y = 862;
+const hl = h => (h > 12 ? h - 12 : h) + (h >= 12 ? 'pm' : 'am');
+window.setup = () => {};
+window.setT = t => {
+  const b0 = (t / BEAT) % TOTAL, b = b0 >= RESET ? 0 : b0;
+  let s = '', top = '';
+  for (let h = 9; h <= 20; h++) s += `<line x1="${X(h)}" y1="430" x2="${X(h)}" y2="${ALL + RH + 8}" stroke="#141b27" stroke-width="2"/>` + (h % 1 === 0 && (h - 9) % 2 === 0 || h === 20 ? `<text x="${X(h)}" y="${AXIS_Y}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="20" fill="#5b6578">${hl(h)}</text>` : '');
+  // green gap columns through everyone's rows (after the reveal)
+  GAPS.forEach(([a, e], k) => { const p = ease(clamp((b - GAP_T[k]) / .5)); if (p <= 0) return;
+    s += `<rect x="${X(a)}" y="430" width="${X(e) - X(a)}" height="${(ALL + RH + 8 - 430) * p}" fill="${OK}" fill-opacity=".13"/>`; });
+  PEOPLE.forEach(([n, col], p) => s += `<text x="76" y="${ROW(p) + 42}" font-family="Geist" font-weight="900" font-size="27" fill="${col}">${n}</text>`);
+  const allO = clamp((b - 9.5) / .5);
+  s += `<text x="76" y="${ALL + 42}" font-family="Geist" font-weight="900" font-size="27" fill="#fff" opacity="${allO}">All 3</text><rect x="${X(9)}" y="${ALL}" width="${X(20) - X(9)}" height="${RH}" rx="14" fill="none" stroke="#2a3446" stroke-width="2" stroke-dasharray="8 8" opacity="${allO}"/>`;
+  // busy blocks in each row (stay, dim once copied down)
+  BLOCKS.forEach(bk => { const dim = b >= bk.drop ? .35 : .92;
+    s += `<rect x="${X(bk.a)}" y="${ROW(bk.p)}" width="${X(bk.e) - X(bk.a)}" height="${RH}" rx="14" fill="${bk.col}" fill-opacity="${dim}" stroke="${bk.col}" stroke-width="2"/>`;
+    s += `<text x="${(X(bk.a) + X(bk.e)) / 2}" y="${ROW(bk.p) + 42}" text-anchor="middle" font-family="Geist" font-weight="900" font-size="22" fill="#060a10" opacity="${b >= bk.drop ? .5 : 1}">busy</text>`; });
+  // copies drop onto the "All 3" line, then merge
+  const fp = ease(clamp((b - FUSE) / .5));
+  BLOCKS.forEach(bk => { if (b < bk.drop) return; const p = clamp((b - bk.drop) / .5), y = mix(ROW(bk.p), ALL, p * p), land = b - bk.drop - .5, sq = land >= 0 && land < .3 ? Math.sin(Math.PI * land / .3) * .12 : 0;
+    s += `<rect x="${X(bk.a)}" y="${y + RH * sq}" width="${X(bk.e) - X(bk.a)}" height="${RH * (1 - sq)}" rx="14" fill="${bk.col}" fill-opacity="${.75 * (1 - fp)}" stroke="${bk.col}" stroke-width="3" opacity="${1 - fp * .9}"/>`; });
+  if (fp > 0) MERGED.forEach(([a, e]) => { const pop = b - FUSE < .5 ? 1 + .1 * Math.sin(Math.PI * (b - FUSE) / .5) : 1;
+    s += `<rect x="${X(a)}" y="${ALL - (pop - 1) * RH / 2}" width="${X(e) - X(a)}" height="${RH * pop}" rx="14" fill="${GREY}" fill-opacity="${.9 * fp}" stroke="#fff" stroke-width="3" opacity="${fp}"/>`;
+    s += `<text x="${(X(a) + X(e)) / 2}" y="${ALL + 42}" text-anchor="middle" font-family="Geist" font-weight="900" font-size="24" fill="#060a10" opacity="${fp}">busy</text>`; });
+  // gaps glow green on the "All 3" line
+  GAPS.forEach(([a, e], k) => { const dt = b - GAP_T[k]; if (dt < 0) return; const p = ease(clamp(dt / .4)), pop = dt < .5 ? 1 + .15 * Math.sin(Math.PI * dt / .5) : 1;
+    top += `<rect x="${X(a) + 4}" y="${ALL - (pop - 1) * RH / 2}" width="${X(e) - X(a) - 8}" height="${RH * pop}" rx="14" fill="${OK}" opacity="${p}" filter="url(#glow)"/>`;
+    top += `<text x="${(X(a) + X(e)) / 2}" y="${ALL - 18}" text-anchor="middle" font-family="Geist" font-weight="900" font-size="30" fill="${OK}" opacity="${p}">${k ? '3–5pm' : '1–2pm'}</text>`;
+    top += `<text x="${(X(a) + X(e)) / 2}" y="${ALL + 44}" text-anchor="middle" font-family="Geist" font-weight="900" font-size="28" fill="#06301b" opacity="${p}">free</text>`; });
+  $('gg').innerHTML = s + top;
+  // options: pop in, then the answer lights up
+  OPT_T.forEach((ot, i) => { const el = $('o' + i), p = clamp((b - ot) / .3), pop = b - ot < .4 && b >= ot ? 1 + .08 * Math.sin(Math.PI * (b - ot) / .4) : 1;
+    const ans = b >= ANSWER, ap = clamp((b - ANSWER) / .4), win = i === RIGHT;
+    el.style.opacity = p * (ans && !win ? mix(1, .28, ap) : 1);
+    el.style.transform = `translateY(${18 * (1 - ease(p))}px) scale(${pop * (ans && win ? 1 + .06 * Math.sin(Math.PI * clamp((b - ANSWER) / .6)) : 1)})`;
+    el.style.borderColor = ans && win ? OK : '#26304a'; el.style.boxShadow = ans && win ? `0 0 ${40 * ap}px rgba(47,226,138,.6)` : 'none';
+    el.querySelector('b').style.background = ans && win ? OK : '#e8ecf3'; });
+  // countdown 3-2-1
+  const ci = CD.findIndex(c => b >= c && b < c + 1);
+  if (ci >= 0) { const dt = b - CD[ci]; $('cd').textContent = 3 - ci; $('cd').style.opacity = 1 - clamp((dt - .7) / .3); $('cd').style.transform = `scale(${1.3 - .3 * ease(clamp(dt / .3))})`; }
+  else $('cd').style.opacity = 0;
+  // caption
+  const cp = CAPS.find(([a, e]) => b >= a && b < e);
+  if (cp) { const k = clamp((b - cp[0]) / .35); $('cap').innerHTML = cp[2]; $('cap').style.opacity = k; $('cap').style.transform = `translateY(${12 * (1 - k)}px) scale(${1 + .06 * Math.sin(Math.PI * k)})`; }
+  else $('cap').style.opacity = 0;
+  $('tag').style.opacity = clamp((b - 12) / .6);
+  $('endscreen').style.opacity = clamp((b0 - END_IN) / .6) * (1 - clamp((b0 - END_OUT) / .9));
+  document.querySelector('.eskw span').style.transform = `scale(${.8 + .2 * ease(clamp((b0 - END_IN - .3) / .6))})`;
+};
+</script></body></html>
