@@ -718,7 +718,7 @@
           <span class="pill">Most popular</span>
           <span class="kind">Mentorship</span>
           <h3>1:1 mentorship session</h3>
-          <div class="amt" data-price="coaching">$299 <small>/ 90 min</small></div>
+          <div class="amt" data-price="coaching">$199 <small>/ 60 min</small></div>
           <ul>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Deep dive on your weakest area</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Personal roadmap and practice plan</li>
@@ -782,7 +782,7 @@
           <div class="tabs" role="tablist" aria-label="Session type">
             <button class="tab" role="tab" aria-selected="true" data-event="intro">Free 15-min call</button>
             <button class="tab" role="tab" aria-selected="false" data-event="mock">Mock interview <small data-price="mock">$149</small></button>
-            <button class="tab" role="tab" aria-selected="false" data-event="coaching">1:1 mentorship <small data-price="coaching">$299</small></button>
+            <button class="tab" role="tab" aria-selected="false" data-event="coaching">1:1 mentorship <small data-price="coaching">$199</small></button>
           </div>
           <div class="cal-wrap"><div class="cal-loading" id="cal-loading">Loading calendar…</div><div id="cal-inline"></div></div>
           <p class="cal-alt">Calendar not loading? <a href="#" id="cal-direct" target="_blank" rel="noopener">Open the booking page</a></p>
@@ -840,7 +840,7 @@
 
     <div class="pb-items">
       <div class="pb-item">
-        <div><strong>1:1 mentorship session</strong><span>90 min · <em data-unit="coaching"></em> each</span></div>
+        <div><strong>1:1 mentorship session</strong><span>60 min · <em data-unit="coaching"></em> each</span></div>
         <div class="stepper"><button type="button" data-step="coaching,-1" aria-label="One fewer mentorship session">−</button><output id="pb-coaching" aria-live="polite">0</output><button type="button" data-step="coaching,1" aria-label="One more mentorship session">+</button></div>
       </div>
       <div class="pb-item">
@@ -1032,7 +1032,7 @@
 
   // ---------------- Package builder ----------------
   // Single-session prices and package discounts (by total sessions). Discounts are sample values: edit here.
-  const UNIT = { coaching: 299, mock: 149 };
+  const UNIT = { coaching: 199, mock: 149 };
   const TIERS = [ { min: 2, off: 0 }, { min: 3, off: .05 }, { min: 5, off: .10 }, { min: 8, off: .15 } ];
   const MAX_EACH = 10;
   const money = n => '$' + Math.round(n).toLocaleString('en-US');
@@ -1087,7 +1087,7 @@
   // Update once a month: name, short title, last day (inclusive) and offer prices.
   // Change the Cal.com event prices to match. packages: true also applies the offer prices in the package builder.
   // After the end date, or with code "", the banner disappears and normal prices (UNIT) show again.
-  const PROMO = { code: "THANKSGIVING", title: "Thanksgiving offer", ends: "2026-11-30", price: { coaching: 269, mock: 129 }, packages: false };
+  const PROMO = { code: "HAPPYHOLIDAYS", title: "Holiday offer", ends: "2026-12-31", price: { coaching: 159, mock: 109 }, packages: false };
   const promoEnd = new Date(PROMO.ends + 'T23:59:59');
   const promoOn = !!PROMO.code && Date.now() <= promoEnd;
   if (promoOn) {

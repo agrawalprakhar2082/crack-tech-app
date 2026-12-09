@@ -1,0 +1,19 @@
+/* Sign-up step before a practice test (signup.js). Uses the site tokens from /blog/site.css. */
+.su-open{overflow:hidden}
+.su-wrap{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,#000 45%,transparent);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);overflow-y:auto}
+.su-box{width:100%;max-width:460px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:28px 26px}
+.su-box .kicker{margin-bottom:12px}
+.su-box h2{font-size:clamp(28px,4vw,34px);margin:0 0 8px}
+.su-lede{color:var(--muted);margin:0 0 18px;font-size:15.5px}
+.su-lede b{color:var(--fg);font-weight:600}
+.su-box label{display:block;font-size:14.5px;font-weight:500;margin-bottom:14px}
+.su-opt{color:var(--muted-2);font-weight:400}
+.su-box input{display:block;width:100%;margin-top:6px;padding:11px 13px;font:inherit;font-weight:400;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line-2);border-radius:10px}
+.su-box input:focus{outline:2px solid var(--olive);outline-offset:1px;border-color:var(--olive)}
+.su-box input[aria-invalid=true]{border-color:var(--coral)}
+.su-trap{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.su-err{color:var(--coral);font-size:14px;margin:-4px 0 12px}
+.su-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.su-row .btn{flex:1 1 auto}
+.su-note{color:var(--muted-2);font-size:12.5px;margin:16px 0 0;line-height:1.5}
+@media (max-width:640px){.su-box{padding:22px 18px}.su-row .btn{flex:1 1 100%}}

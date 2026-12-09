@@ -187,15 +187,31 @@
 
   /* ======================= Session list ======================= */
   const TRACKS = [
-    { name: "Coding practice sets", note: "Fifteen sets of two questions, easier to harder. Run your code against sample and hidden tests in Python or JavaScript." },
-    { name: "AI coding rounds", note: "Six rounds where you work with an AI assistant: catch its bug, extend code, debug, test first, refactor, add resilience. The assistant is a small model and can be wrong." },
-    { name: "System design", note: "Six senior-level design rounds: notes for each step, plus a whiteboard to draw your design." },
-    { name: "Behavioral", note: "Three rounds of stories with structure: situation, what you did, and the result." }
+    // Culture-fit tests are separate pages (/practice/culture-fit/, /practice/amazon-behavioral/), shown as extra cards.
+    { name: "Culture-fit tests", short: "Culture fit", extraCount: 2, note: "Company values screens, practised in the real formats: rate work-style statements, pick what’s most and least like you, and choose how you’d act in workplace scenarios. Scored instantly, with every answer explained.",
+      extra: `<a class="session-card" href="/practice/culture-fit/">
+        <div class="session-meta"><span>Google</span><span>~70 min</span></div>
+        <h3>Google culture-fit practice test</h3><p>Work-style statements, most/least-like-me picks and workplace scenarios, modelled on Google’s published values.</p>
+        <div class="session-foot"><span class="badge muted">70 questions</span><span class="go">Start <span class="arr">→</span></span></div></a>
+      <a class="session-card" href="/practice/amazon-behavioral/">
+        <div class="session-meta"><span>Amazon</span><span>~50 min</span></div>
+        <h3>Amazon behavioral screening practice test</h3><p>All 16 Leadership Principles: a work style survey, most/least-like-me picks and work-simulation scenarios, like Amazon’s online assessment.</p>
+        <div class="session-foot"><span class="badge muted">84 questions</span><span class="go">Start <span class="arr">→</span></span></div></a>` },
+    { name: "Coding practice sets", short: "Coding", note: "Fifteen sets of two questions, easier to harder. Run your code against sample and hidden tests in Python or JavaScript." },
+    { name: "AI coding rounds", short: "AI coding", note: "Six rounds where you work with an AI assistant: catch its bug, extend code, debug, test first, refactor, add resilience. The assistant is a small model and can be wrong." },
+    { name: "System design", short: "System design", note: "Six senior-level design rounds: notes for each step, plus a whiteboard to draw your design." },
+    { name: "Behavioral", short: "Behavioral", note: "Three rounds of stories with structure: situation, what you did, and the result." }
   ];
+  // One group at a time, picked from a sticky tab bar; the last tab chosen is remembered.
+  const TAB_KEY = "ct-practice:tab";
+  let tab = (() => { const v = store.get(TAB_KEY); return TRACKS.some(t => t.name === v) ? v : TRACKS[0].name; })();
   function renderList() {
-    $("#tracks").innerHTML = TRACKS.map(t => {
+    const count = t => SESSIONS.filter(s => s.track === t.name).length + (t.extraCount || 0);
+    const tabs = `<div class="ptabs-wrap"><div class="ptabs" role="tablist" aria-label="Practice groups">${TRACKS.map(t =>
+      `<button class="ptab" type="button" role="tab" id="tab-${slug(t.name)}" aria-controls="t-panel" aria-selected="${t.name === tab}" tabindex="${t.name === tab ? 0 : -1}" data-track="${esc(t.name)}">${esc(t.short || t.name)}<span>${count(t)}</span></button>`).join("")}</div></div>`;
+    $("#tracks").innerHTML = tabs + TRACKS.filter(t => t.name === tab).map(t => {
       const list = SESSIONS.filter(s => s.track === t.name);
-      return `<section class="ptrack" aria-labelledby="t-${slug(t.name)}">
+      return `<section class="ptrack" id="t-panel" role="tabpanel" aria-labelledby="tab-${slug(t.name)}">
         <div class="ptrack-head"><h2 id="t-${slug(t.name)}">${esc(t.name)}</h2><p>${esc(t.note)}</p></div>
         <div class="session-grid">${list.map(s => {
           const st = store.get(sKey(s.id)), done = answeredCount(s, st);
@@ -205,8 +221,23 @@
             <div class="session-meta"><span>${esc(s.tag || s.track)}</span><span>${MINUTES} min</span></div>
             <h3>${esc(s.title)}</h3><p>${esc(s.blurb)}</p>
             <div class="session-foot">${badge}<span class="go">${done ? "Continue" : "Start"} <span class="arr">→</span></span></div></a>`;
-        }).join("")}</div></section>`;
+        }).join("")}${t.extra || ""}</div></section>`;
     }).join("");
+    const btns = [...document.querySelectorAll(".ptab")];
+    const pick = (name, focus) => {
+      if (name === tab) return;
+      tab = name; store.set(TAB_KEY, name); renderList();
+      const bar = $(".ptabs-wrap"), y = bar.getBoundingClientRect().top + scrollY - 80;
+      if (scrollY > y) scrollTo({ top: y }); // keep the new group's start in view
+      if (focus) $("#tab-" + slug(name)).focus();
+    };
+    btns.forEach((b, i) => {
+      b.onclick = () => pick(b.dataset.track);
+      b.onkeydown = e => { // arrow keys move between tabs
+        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (d) { e.preventDefault(); pick(btns[(i + d + btns.length) % btns.length].dataset.track, true); }
+      };
+    });
   }
 
   /* ======================= Workspace ======================= */
@@ -223,6 +254,7 @@
     stopDictation(true); destroyBoard();
     Object.keys(editors).forEach(k => delete editors[k]);
     cur = s; state = Object.assign(blank(), store.get(sKey(id)) || {}); dirty = false; stale = false;
+    if (TRACKS.some(t => t.name === s.track)) { tab = s.track; store.set(TAB_KEY, tab); } // back to the list lands on this group
     try { sessionStorage.setItem("ct-practice:open", id); } catch (e) {}
     if (!LANGS[state.lang]) state.lang = "python";
     if (!state.runs || typeof state.runs !== "object") state.runs = {};
@@ -1608,8 +1640,21 @@
     let id = decodeURIComponent(location.hash.slice(1));
     // After a reload on a non-session hash (e.g. #main), reopen the session that was open.
     if (first === true && id && !SESSIONS.some(s => s.id === id)) { try { id = sessionStorage.getItem("ct-practice:open") || id; } catch (e) {} }
-    if (id && SESSIONS.some(s => s.id === id)) { if (!cur || cur.id !== id) open(id); }
+    if (id && SESSIONS.some(s => s.id === id)) { if (!cur || cur.id !== id) gate(id); }
     else if (!id && (cur || $("#list").hidden)) close();
+  }
+  // Before the first session on this device, ask for an email (and optional phone): signup.js.
+  // Closing the form goes back to the list.
+  function gate(id) {
+    const su = window.CTSignup;
+    if (!su || su.done()) return open(id);
+    su.ask(SESSIONS.find(s => s.id === id).title).then(ok => {
+      if (decodeURIComponent(location.hash.slice(1)) !== id) return; // moved on meanwhile
+      if (!ok) { history.replaceState(null, "", location.pathname + location.search); if (cur || $("#list").hidden) close(); return; }
+      const me = su.get(), prof = store.get(PROFILE_KEY) || {};
+      if (me && !prof.email) store.set(PROFILE_KEY, Object.assign(prof, { email: me.email })); // pre-fill "Send for review"
+      open(id);
+    });
   }
   addEventListener("hashchange", route);
   addEventListener("pagehide", flush);
