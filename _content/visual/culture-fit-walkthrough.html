@@ -45,26 +45,26 @@ html,body{margin:0;background:#000}
  </div></div>
 </div>
 <script>
-const TOTAL = 30, S = 580 / 390;                                                  // phone screen px per CSS px of the captured page
+const TOTAL = 31, S = 580 / 390;                                                  // phone screen px per CSS px of the captured page
 // [time, image, {pan: [[t, y], ...] in CSS px} or tap: 'self' (on this screen, at time) | 'before' (selection shown by this image)]
 const SHOTS = [
   [0, '23-scenario-q'],
-  [4.1, '01-home', { self: 5.8 }], [6.3, '02-menu', { self: 6.95 }], [7.3, '03-practice-top'],
-  [7.9, '04-practice-card', { self: 8.45 }], [8.8, '05-cf-top'], [9.35, '07-cf-start', { self: 9.65 }],
-  [9.95, '08-signup'], [10.2, '09-signup-type'], [10.45, '10-signup-type'], [10.7, '11-signup-type'], [10.95, '12-signup-filled', { self: 11.25 }],
-  [11.55, '13-sec1-intro', { self: 11.85 }], [12.15, '14-likert-tap', { before: 1 }], [13.2, '15-likert-tap', { before: 1 }], [14.25, '16-likert-tap', { before: 1 }], [15.3, '17-likert-done'],
-  [16.0, '19-block-q'], [16.65, '20-block-most', { before: 1 }], [17.35, '21-block-least', { before: 1 }],
-  [18.15, '23-scenario-q'], [18.85, '24-scenario-most', { before: 1 }], [19.6, '25-scenario-least', { before: 1 }],
-  [20.6, '27-results-full', { pan: [[20.6, 755], [22.4, 755], [23.0, 1540], [23.8, 1540], [24.5, 2470], [26, 2470]] }],
+  [5.1, '01-home', { self: 6.8 }], [7.3, '02-menu', { self: 7.95 }], [8.3, '03-practice-top'],
+  [8.9, '04-practice-card', { self: 9.45 }], [9.8, '05-cf-top'], [10.35, '07-cf-start', { self: 10.65 }],
+  [10.95, '08-signup'], [11.2, '09-signup-type'], [11.45, '10-signup-type'], [11.7, '11-signup-type'], [11.95, '12-signup-filled', { self: 12.25 }],
+  [12.55, '13-sec1-intro', { self: 12.85 }], [13.15, '14-likert-tap', { before: 1 }], [14.2, '15-likert-tap', { before: 1 }], [15.25, '16-likert-tap', { before: 1 }], [16.3, '17-likert-done'],
+  [17, '19-block-q'], [17.65, '20-block-most', { before: 1 }], [18.35, '21-block-least', { before: 1 }],
+  [19.15, '23-scenario-q'], [19.85, '24-scenario-most', { before: 1 }], [20.6, '25-scenario-least', { before: 1 }],
+  [21.6, '27-results-full', { pan: [[21.6, 755], [23.4, 755], [24, 1540], [24.8, 1540], [25.5, 2470], [27, 2470]] }],
 ];
-const HEADS = [[0, 4.1, '<span class="hook">Got a <em>Google</em> interview? 🤔</span>'],
-  [4.1, 7.9, '<span class="chip">STEP 1</span><span class="htxt">Open Practice</span>'], [7.9, 9.95, '<span class="chip">STEP 2</span><span class="htxt">Pick the Google test</span>'],
-  [9.95, 12.0, '<span class="chip">STEP 3</span><span class="htxt">Email once → Start</span>'], [12.0, 16.0, '<span class="chip">44</span><span class="htxt">work-style statements</span>'],
-  [16.0, 18.15, '<span class="chip">12</span><span class="htxt">most / least like you</span>'], [18.15, 20.6, '<span class="chip">14</span><span class="htxt">workplace scenarios</span>'],
-  [20.6, 26, '<span class="chip">FREE</span><span class="htxt">score · profile · answers</span>']];
-const SUBS = [[0.3, 3.9, 'They test culture fit, not just code.'], [4.2, 7.55, 'Practise it free on cracktech.app'], [7.6, 9.5, 'Pick the Google culture-fit test'],
-  [9.7, 11.9, 'Add your email once, and start'], [12.0, 16.0, '70 questions in the real format'], [16.1, 18.1, 'What\'s most and least like you'],
-  [18.3, 20.5, 'Real workplace scenarios'], [21.0, 26, 'Instant score, values profile, every answer explained']];
+const HEADS = [[0, 5.1, '<span class="hook">Got a <em>Google</em> interview? 🤔</span>'],
+  [5.1, 8.9, '<span class="chip">STEP 1</span><span class="htxt">Open Practice</span>'], [8.9, 10.95, '<span class="chip">STEP 2</span><span class="htxt">Pick the Google test</span>'],
+  [10.95, 13, '<span class="chip">STEP 3</span><span class="htxt">Email once → Start</span>'], [13, 17, '<span class="chip">44</span><span class="htxt">work-style statements</span>'],
+  [17, 19.15, '<span class="chip">12</span><span class="htxt">most / least like you</span>'], [19.15, 21.6, '<span class="chip">14</span><span class="htxt">workplace scenarios</span>'],
+  [21.6, 27, '<span class="chip">FREE</span><span class="htxt">score · profile · answers</span>']];
+const SUBS = [[0.3, 4.9, 'They test culture fit, before your interview loop begins.'], [5.2, 8.55, 'Practise it free on cracktech.app'], [8.6, 10.5, 'Pick the Google culture-fit test'],
+  [10.7, 12.9, 'Add your email once, and start'], [13, 17, '70 questions in the real format'], [17.1, 19.1, 'What\'s most and least like you'],
+  [19.3, 21.5, 'Real workplace scenarios'], [22, 27, 'Instant score, values profile, every answer explained']];
 const TAPS = {"01-home": {"x": 354, "y": 90.4}, "02-menu": {"x": 195, "y": 535.9}, "04-practice-card": {"x": 195, "y": 731.1}, "07-cf-start": {"x": 195, "y": 463.6}, "12-signup-filled": {"x": 195, "y": 530.7}, "13-sec1-intro": {"x": 195, "y": 457.5}, "14-likert-tap": {"x": 195, "y": 457.4}, "15-likert-tap": {"x": 195, "y": 740.2}, "16-likert-tap": {"x": 195, "y": 480.1}, "20-block-most": {"x": 118.5, "y": 349.6}, "21-block-least": {"x": 271.5, "y": 476.5}, "24-scenario-most": {"x": 118.5, "y": 463.0}, "25-scenario-least": {"x": 271.5, "y": 739.4}};  // CSS px, from shots/meta.json
 let IMGS = [];
 window.SFX = [];
@@ -94,7 +94,7 @@ window.setT = t => {
   if (h) { const k = clamp((t - h[0]) / .25); hd.innerHTML = h[2]; hd.style.opacity = k; hd.style.transform = `translateY(${10 * (1 - k)}px) scale(${1 + .05 * Math.sin(Math.PI * k)})`; } else hd.style.opacity = 0;
   const sb = SUBS.find(([a, e]) => t >= a && t < e), su = document.getElementById('sub');
   if (sb) { su.textContent = sb[2]; su.style.opacity = clamp((t - sb[0]) / .2); } else su.style.opacity = 0;
-  const e = clamp((t - 26) / .5); document.getElementById('end').style.opacity = e;
-  document.querySelector('.kw').style.transform = `scale(${.8 + .2 * clamp((t - 26.2) / .5)})`;
+  const e = clamp((t - 27) / .5); document.getElementById('end').style.opacity = e;
+  document.querySelector('.kw').style.transform = `scale(${.8 + .2 * clamp((t - 27.2) / .5)})`;
 };
 </script></body></html>
