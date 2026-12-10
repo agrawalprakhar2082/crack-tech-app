@@ -187,11 +187,11 @@
 
   /* ======================= Session list ======================= */
   const TRACKS = [
-    // Culture-fit tests are separate pages (/practice/culture-fit/, /practice/amazon-behavioral/), shown as extra cards.
-    { name: "Culture-fit tests", short: "Culture fit", extraCount: 2, note: "Company values screens, practised in the real formats: rate work-style statements, pick what’s most and least like you, and choose how you’d act in workplace scenarios. Scored instantly, with every answer explained.",
+    // Hiring assessment practice tests (the culture-fit engine) are separate pages (/practice/culture-fit/, /practice/amazon-behavioral/), shown as extra cards.
+    { name: "Hiring assessments", short: "Assessments", extraCount: 2, note: "Company values screens, practised in the real formats: rate work-style statements, pick what’s most and least like you, and choose how you’d act in workplace scenarios. Scored instantly, with every answer explained.",
       extra: `<a class="session-card" href="/practice/culture-fit/">
         <div class="session-meta"><span>Google</span><span>~70 min</span></div>
-        <h3>Google culture-fit practice test</h3><p>Work-style statements, most/least-like-me picks and workplace scenarios, modelled on Google’s published values.</p>
+        <h3>Google Hiring Assessment practice test</h3><p>Work-style statements, most/least-like-me picks and workplace scenarios, modelled on Google’s published values.</p>
         <div class="session-foot"><span class="badge muted">70 questions</span><span class="go">Start <span class="arr">→</span></span></div></a>
       <a class="session-card" href="/practice/amazon-behavioral/">
         <div class="session-meta"><span>Amazon</span><span>~50 min</span></div>
