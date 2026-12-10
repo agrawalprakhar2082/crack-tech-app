@@ -1,0 +1,120 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Graph patterns cheat sheet: the "Comment GRAPHS" lead magnet (Dijkstra Reel) (one tall page, phone-friendly PDF + PNG).
+     All code checked in Python (Dec 2026). Render: NODE_PATH=$(npm root -g) node sheet.js "$PWD/graph-cheatsheet.html" out/cheatsheet graph-patterns-cheatsheet -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#070a10}
+#p{width:1080px;background:#070a10;color:#e8ecf3;font-family:Geist,sans-serif;position:relative;padding:64px 60px 56px;box-sizing:border-box}
+#p::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#121722 2px,transparent 2px);background-size:36px 36px;pointer-events:none}
+#p>*{position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:26px}
+.top .h{color:#3fb6c9;letter-spacing:.05em}.top .f{color:#6b7486;letter-spacing:.12em}
+h1{margin:34px 0 0;font-weight:900;font-size:96px;line-height:.95;letter-spacing:-.04em}
+h1 em{font-style:normal;color:#070a10;background:#ff5fa2;padding:0 16px 6px;border-radius:18px;display:inline-block;margin-top:14px}
+.lead{margin-top:22px;font-size:32px;font-weight:700;color:#aab3c2}
+.pick{margin-top:40px;border:2px solid #1c2433;background:#0d121b;border-radius:24px;padding:26px 30px}
+.pick h2{margin:0 0 14px;font-family:"Geist Mono",monospace;font-size:24px;letter-spacing:.14em;color:#6b7486}
+.pick div{display:grid;grid-template-columns:1fr auto;gap:10px 24px;font-size:28px;font-weight:700}
+.pick span:nth-child(even){color:#ff5fa2;text-align:right}
+.card{margin-top:28px;border:2px solid #1c2433;background:#0d121b;border-radius:24px;padding:28px 30px;border-left:10px solid var(--c)}
+.ch{display:flex;align-items:center;gap:18px}
+.n{width:56px;height:56px;border-radius:16px;background:var(--c);color:#070a10;font-weight:900;font-size:32px;display:flex;align-items:center;justify-content:center;flex:none}
+.ch h3{margin:0;font-weight:900;font-size:44px;letter-spacing:-.02em;flex:1}
+.cx{font-family:"Geist Mono",monospace;font-weight:700;font-size:22px;color:var(--c);border:2px solid var(--c);border-radius:10px;padding:4px 12px;white-space:nowrap}
+.row{margin-top:16px;font-size:28px;line-height:1.35;display:grid;grid-template-columns:132px 1fr;align-items:baseline}
+.row b{font-family:"Geist Mono",monospace;font-size:22px;letter-spacing:.1em;color:#6b7486}
+pre{margin:18px 0 0;background:#070a10;border:2px solid #161d2a;border-radius:16px;padding:18px 22px;font-family:"Geist Mono",monospace;font-weight:500;font-size:23px;line-height:1.45;color:#cfd5e0;white-space:pre;overflow:hidden}
+pre i{font-style:normal;color:#6b7486}
+pre u{text-decoration:none;color:#ff5fa2}
+.tip{margin-top:12px;font-size:24px;color:#aab3c2}
+.foot{margin-top:40px;border-radius:24px;padding:30px;background:linear-gradient(135deg,#2a0f22,#0d121b);border:2px solid #ff5fa255;text-align:center}
+.foot .a{font-weight:900;font-size:40px}
+.foot .b{margin-top:10px;font-size:28px;color:#cfd5e0}
+.foot .c{margin-top:16px;font-family:"Geist Mono",monospace;font-weight:700;font-size:34px;color:#3fb6c9}
+</style></head><body>
+<div id="p">
+ <div class="top"><span class="h">cracktech.app</span><span class="f">CHEAT SHEET</span></div>
+ <h1>6 Graph<br><em>Patterns</em></h1>
+ <div class="lead">Most graph questions in coding interviews use one of these. Python, interview-ready.</div>
+
+ <div class="pick"><h2>WHICH ONE? READ THE QUESTION FOR…</h2><div>
+  <span>"fewest steps / moves"</span><span>1 · BFS</span>
+  <span>"count islands / regions"</span><span>2 · DFS</span>
+  <span>"nearest X from many places"</span><span>3 · Multi-source BFS</span>
+  <span>"cheapest / fastest with costs"</span><span>4 · Dijkstra</span>
+  <span>"order with prerequisites"</span><span>5 · Topological sort</span>
+  <span>"connected? redundant edge?"</span><span>6 · Union-Find</span>
+ </div></div>
+
+ <div class="card" style="--c:hsl(190,92%,63%)"><div class="ch"><div class="n">1</div><h3>BFS: fewest steps</h3><span class="cx">O(V + E)</span></div>
+  <div class="row"><b>USE WHEN</b>every step costs the same: fewest moves, hops, levels.</div>
+  <div class="row"><b>TRICK</b>explore in rings from the start; the first visit is the shortest.</div>
+<pre>dist = {src: 0}; q = deque([src])
+while q:
+    u = q.popleft()
+    for v in g[u]:
+        if v not in dist:              <i># mark when you add it</i>
+            dist[v] = dist[u] + 1
+            q.append(v)</pre><div class="tip">Mark a node when you add it to the queue, not when you pop it, or it gets added many times.</div></div>
+
+ <div class="card" style="--c:hsl(214,92%,63%)"><div class="ch"><div class="n">2</div><h3>DFS: explore everything</h3><span class="cx">O(V + E)</span></div>
+  <div class="row"><b>USE WHEN</b>count islands, regions, components; "can I reach…?"</div>
+  <div class="row"><b>TRICK</b>go deep, mark as you go; each fresh start = a new region.</div>
+<pre>def dfs(r, c):
+    if not (0 &lt;= r &lt; R and 0 &lt;= c &lt; C) or grid[r][c] != '1':
+        return
+    grid[r][c] = '0'                   <i># mark seen</i>
+    for dr, dc in (1,0), (-1,0), (0,1), (0,-1):
+        dfs(r + dr, c + dc)
+<i># islands = how many times you start a new dfs</i></pre></div>
+
+ <div class="card" style="--c:hsl(238,92%,63%)"><div class="ch"><div class="n">3</div><h3>Multi-source BFS</h3><span class="cx">O(V + E)</span></div>
+  <div class="row"><b>USE WHEN</b>nearest gate, exit, rotten orange… from many starts at once.</div>
+  <div class="row"><b>TRICK</b>put every start in the queue at distance 0, then run plain BFS.</div>
+<pre>q = deque(sources)
+dist = {s: 0 for s in sources}
+<i># …then the same loop as pattern 1</i></pre><div class="tip">One BFS instead of one per source: O(V + E), not O(V · (V + E)).</div></div>
+
+ <div class="card" style="--c:hsl(262,92%,63%)"><div class="ch"><div class="n">4</div><h3>Dijkstra: cheapest path</h3><span class="cx">O(E log V)</span></div>
+  <div class="row"><b>USE WHEN</b>roads have costs (time, price) that are never negative.</div>
+  <div class="row"><b>TRICK</b>always expand the closest unfinished spot (min-heap).</div>
+<pre>dist = {src: 0}; pq = [(0, src)]
+while pq:
+    d, u = heapq.heappop(pq)
+    if d &gt; dist[u]: continue           <i># stale entry</i>
+    for v, w in g[u]:
+        if d + w &lt; dist.get(v, inf):
+            dist[v] = d + w
+            heapq.heappush(pq, (d + w, v))</pre><div class="tip">Negative costs? Use Bellman-Ford. All costs equal? Plain BFS is enough.</div></div>
+
+ <div class="card" style="--c:hsl(290,92%,63%)"><div class="ch"><div class="n">5</div><h3>Topological sort</h3><span class="cx">O(V + E)</span></div>
+  <div class="row"><b>USE WHEN</b>an order with prerequisites: courses, builds, tasks.</div>
+  <div class="row"><b>TRICK</b>start with nodes nobody points to; remove them, repeat.</div>
+<pre>indeg = {u: 0 for u in g}
+for u in g:
+    for v in g[u]: indeg[v] += 1
+q = deque(u for u in g if indeg[u] == 0); order = []
+while q:
+    u = q.popleft(); order.append(u)
+    for v in g[u]:
+        indeg[v] -= 1
+        if indeg[v] == 0: q.append(v)
+<i># len(order) &lt; len(g) → there's a cycle</i></pre></div>
+
+ <div class="card" style="--c:hsl(320,92%,63%)"><div class="ch"><div class="n">6</div><h3>Union-Find</h3><span class="cx">≈ O(1) each</span></div>
+  <div class="row"><b>USE WHEN</b>"are these connected?", merging groups, redundant edge.</div>
+  <div class="row"><b>TRICK</b>every group has a leader; joining = point one leader at the other.</div>
+<pre>parent = list(range(n))
+def find(x):
+    while parent[x] != x:
+        parent[x] = parent[parent[x]]  <i># path halving</i>
+        x = parent[x]
+    return x
+def union(a, b):
+    ra, rb = find(a), find(b)
+    if ra == rb: return False   <i># already joined = cycle</i>
+    parent[ra] = rb; return True</pre></div>
+
+ <div class="foot"><div class="a">Interview coming up? 🚀</div><div class="b">Free practice sessions and 1:1 mentorship with an engineer who conducts real interviews</div><div class="c">cracktech.app</div></div>
+</div>
+</body></html>

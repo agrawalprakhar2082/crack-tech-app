@@ -1,0 +1,126 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Interval Patterns · Day 4/7: Meeting Rooms II, explained by STACKING, then solved with LINE SWEEP (18 s loop, DFS palette, no code).
+     1) Meetings drop into rooms like Tetris blocks: overlaps stack up, a freed room is reused (D lands where C was).
+     2) The outline of the stack = rooms in use at each moment.
+     3) Shortcut: a sweep line with +1 at each start and -1 at each end draws the SAME outline without placing anything.
+     4) Tallest point = the answer (3). Follow card, loop. 144 BPM, 44 beats (11 bars), every event on the beat.
+     Meetings chosen so the stack never has gaps (ends happen top-first). Music: bfs_music.py 144 44. -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000}
+:root{--bg:#070a10;--panel:#0d121b;--edge:#1c2433;--dim:#6b7486;--ink:#e8ecf3;--pink:#ff5fa2}
+#v{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Geist,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;transform:translate(-5px,170px) scale(.898)}
+.handle{position:absolute;left:0;right:0;top:100px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:28px;letter-spacing:.06em;color:#3fb6c9}
+.tag{position:absolute;left:0;right:0;top:146px;text-align:center;opacity:0}
+.tag span{font-family:"Geist Mono",monospace;font-weight:700;font-size:21px;padding:5px 14px;border-radius:9px;background:#ff5fa2;color:#1a0610}
+.hook{position:absolute;left:40px;right:40px;top:190px;text-align:center;font-weight:900;font-size:72px;line-height:1.04;letter-spacing:-.03em}
+.hook em{font-style:normal;color:#070a10;background:var(--pink);padding:0 14px;border-radius:14px}
+.panel{position:absolute;left:50px;right:50px;top:396px;height:790px;background:var(--panel);border:2px solid var(--edge);border-radius:28px}
+.cap{position:absolute;left:30px;right:30px;top:1212px;text-align:center;font-weight:900;font-size:58px;letter-spacing:-.02em;line-height:1.1}
+.cap em{font-style:normal;color:var(--pink)}
+.counter{position:absolute;left:0;right:0;top:1300px;display:flex;justify-content:center;gap:50px;font-weight:900;font-size:50px;color:#cfd5e0}
+.counter b{display:inline-block;min-width:44px;text-align:center}
+svg#g{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#endscreen{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#2a0f22 0%,#070a10 60%);opacity:0;z-index:5}
+.es{position:absolute;left:0;right:0;top:560px;display:flex;flex-direction:column;align-items:center;gap:28px}
+.esbtn{font-weight:900;font-size:76px;color:#fff;background:#0095f6;padding:20px 80px;border-radius:999px;box-shadow:0 0 50px rgba(0,149,246,.6)}
+.eshandle{font-family:"Geist Mono",monospace;font-weight:700;font-size:62px;color:#3fb6c9}
+.essub{font-weight:800;font-size:40px;line-height:1.3;color:#e8ecf3;text-align:center}
+.esnext{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 36px;border-radius:22px;border:2px solid #ff5fa266;background:#ff5fa214}
+.esnext small{font-family:"Geist Mono",monospace;font-weight:700;font-size:24px;letter-spacing:.14em;color:#ff5fa2}
+.esnext span{font-weight:900;font-size:42px;color:#fff}
+</style></head><body>
+<div id="v"><div id="stage">
+ <div class="handle">cracktech.app</div>
+ <div class="tag" id="tag"><span>MEETING ROOMS II</span></div>
+ <div class="hook">How many rooms do<br>these meetings <em>need?</em> 🤔</div>
+ <div class="panel"></div>
+ <svg id="g"><defs>
+  <filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <clipPath id="c1"><rect id="c1r" x="0" y="0" width="0" height="1920"/></clipPath>
+  <clipPath id="c2"><rect id="c2r" x="0" y="0" width="0" height="1920"/></clipPath>
+ </defs><g id="gg"></g></svg>
+ <div class="cap" id="cap"></div>
+ <div class="counter" id="counter"></div>
+</div>
+ <div id="endscreen"><div class="es">
+  <div class="esbtn">Follow</div>
+  <div class="eshandle">cracktech.app</div>
+  <div class="essub">for the interval series<br>&amp; many more 🚀</div>
+  <div class="esnext"><small>INTERVAL PATTERNS · DAY 4/7</small><span>Tomorrow: Partition Labels</span></div>
+ </div></div>
+</div>
+<script>
+const BPM = 144, BEAT = 60 / BPM, TOTAL = 44;                                   // 18.33 s; times below in beats
+const DC = d => `hsl(${190 + d * 16}, 92%, ${64 - d * 1.2}%)`, PINK = '#ff5fa2', OK = '#2fe28a', RED = '#ff4d6d';
+// name, start, end, room (0 = bottom), drop beat (lands one beat later), colour
+const M = [['A', 9, 14, 0, 4], ['B', 10, 13, 1, 6], ['C', 10, 11, 2, 8], ['D', 11, 12, 2, 10]].map((m, i) => [...m, DC(i * 2.6)]);
+const TRACE0 = 13, TRACE1 = 18, SW0 = 19, hb = h => SW0 + (h - 9) * 2, SW1 = hb(14), ANSWER = 30, END_IN = 35, RESET = 36, END_OUT = 43;
+const CAPS = [[4, 10, 'Overlap → <em>stack up</em>'], [10, 13, 'Room 3 free at 11 → <em>reuse</em> ♻️'], [13, 19, 'Stack height = <em>rooms in use</em>'],
+  [19, 24, 'Shortcut: start <em>+1</em>, end <em>−1</em>'], [24, 30, 'Same shape. <em>No placing.</em>'], [30, 35, 'Tallest point = <em>the answer</em>']];
+const EV = []; M.forEach(([n, a, e], i) => { EV.push({ h: a, d: 1, i }); EV.push({ h: e, d: -1, i }); });
+EV.sort((p, q) => p.h - q.h || p.d - q.d); { let c = 0, mx = 0; EV.forEach(ev => { c += ev.d; ev.c = c; mx = Math.max(mx, c); ev.mx = mx; ev.t = hb(ev.h); }); }
+const MAX = Math.max(...EV.map(e => e.c));
+const cnt = h => M.filter(([n, a, e]) => a <= h && h < e).length;                // rooms in use during [h, h+1)
+window.SFX = [];
+M.forEach(m => window.SFX.push({ t: +((m[4] + 1) * BEAT).toFixed(4), kind: 'drop', lvl: m[3] + 1 }));
+for (let h = 9; h < 14; h++) window.SFX.push({ t: +((TRACE0 + h - 9) * BEAT).toFixed(4), kind: 'pop', lvl: cnt(h) });
+EV.forEach(ev => window.SFX.push({ t: +(ev.t * BEAT).toFixed(4), kind: ev.d > 0 ? 'enq' : 'back', lvl: Math.max(1, ev.c) }));
+window.SFX.push({ t: +(ANSWER * BEAT).toFixed(4), kind: 'clear', lvl: 0 });
+const ease = p => 1 - Math.pow(1 - p, 3), clamp = p => Math.max(0, Math.min(1, p)), mix = (a, b, p) => a + (b - a) * p;
+const $ = id => document.getElementById(id);
+const X = h => 170 + (h - 9) * 160, FY = i => 444 + i * 64, RT = r => 990 - r * 128, RH = 104, BASE = RT(0) + RH;
+const topY = c => c ? RT(c - 1) - 10 : BASE;                                   // outline height for c rooms
+let OUT = `M${X(9)} ${BASE}`; for (let h = 9; h < 14; h++) OUT += ` L${X(h)} ${topY(cnt(h))} L${X(h + 1)} ${topY(cnt(h))}`; OUT += ` L${X(14)} ${BASE}`;
+window.setup = () => {};
+window.setT = t => {
+  const b0 = (t / BEAT) % TOTAL, b = b0 >= RESET ? 0 : b0;
+  const sweeping = b >= SW0 && b < SW1 + 1, swH = b < SW0 ? 9 : Math.min(14, 9 + (b - SW0) / 2), dimB = clamp((b - TRACE1) / 1);
+  let s = '', top = '';
+  for (let r = 0; r < 3; r++) s += `<rect x="${X(9)}" y="${RT(r)}" width="${X(14) - X(9)}" height="${RH}" rx="16" fill="#0a0e15" stroke="#1a2230" stroke-width="2" stroke-dasharray="8 8"/><text x="68" y="${RT(r) + 60}" font-family="Geist Mono" font-weight="700" font-size="19" fill="#5b6578">ROOM ${r + 1}</text>`;
+  for (let h = 9; h <= 14; h++) s += `<line x1="${X(h)}" y1="430" x2="${X(h)}" y2="${BASE}" stroke="#141b27" stroke-width="2"/><text x="${X(h)}" y="${BASE + 38}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="21" fill="#5b6578">${h > 12 ? h - 12 : h}${h >= 12 ? 'pm' : 'am'}</text>`;
+  // blocks: float, then fall into their room (gravity ease-in + small squash on landing)
+  M.forEach(([n, a, e, room, drop, col], i) => {
+    const p = clamp((b - drop) / 1), g = p * p, land = b - drop - 1, sq = land >= 0 && land < 0.4 ? Math.sin(Math.PI * land / 0.4) * 0.1 : 0;
+    const bob = p === 0 ? Math.sin((b + i) * Math.PI / 2) * 5 : 0, h = mix(48, RH, g) * (1 - sq), y = mix(FY(i), RT(room), g) + bob + mix(48, RH, g) * sq;
+    const lit = sweeping && swH >= a && swH < e;
+    const op = p < 1 ? .85 : mix(.92, lit ? .75 : .18, dimB), hl = p > 0 && p < 1;
+    s += `<rect x="${X(a)}" y="${y}" width="${X(e) - X(a)}" height="${h}" rx="16" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="3" ${hl || lit ? 'filter="url(#glow)"' : ''}/>`;
+    s += `<text x="${X(a) + 20}" y="${y + h / 2 + 12}" font-family="Geist" font-weight="900" font-size="${mix(30, 40, g)}" fill="#060a10" fill-opacity="${op < .5 ? .5 : 1}">${n}</text>`; });
+  // reuse hint: C's end edge in room 3 while D is about to land there
+  if (b >= 9.5 && b < 13) { const o = clamp((b - 9.5) / .4) * clamp((13 - b) / .4);
+    top += `<g opacity="${o}"><line x1="${X(11)}" y1="${RT(2) - 18}" x2="${X(11)}" y2="${RT(2) + RH + 6}" stroke="#fff" stroke-width="4" stroke-dasharray="8 6"/><text x="${X(11)}" y="${RT(2) - 26}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="22" fill="#fff">C ends 11 · D starts 11</text></g>`; }
+  // outline 1 (white): traced over the stack, with counts
+  const w1 = b < TRACE0 ? 0 : X(9) + Math.min(5, b - TRACE0) * 160 + (b >= TRACE1 ? 20 : 0);
+  $('c1r').setAttribute('width', w1);
+  s += `<path d="${OUT}" fill="none" stroke="#fff" stroke-width="${b < SW0 ? 7 : 5}" stroke-opacity="${b < SW0 ? 1 : .35}" stroke-linejoin="round" clip-path="url(#c1)" ${b < SW0 ? 'filter="url(#glow)"' : ''}/>`;
+  for (let h = 9; h < 14; h++) { const dt = b - (TRACE0 + h - 9); if (dt < 0 || b >= SW0) continue; const p = ease(clamp(dt / .4));
+    top += `<text x="${(X(h) + X(h + 1)) / 2}" y="${topY(cnt(h)) - 18 - 8 * (1 - p)}" text-anchor="middle" font-family="Geist" font-weight="900" font-size="40" fill="#fff" opacity="${p}">${cnt(h)}</text>`; }
+  // outline 2 (pink): drawn by the sweep's running count
+  $('c2r').setAttribute('width', b < SW0 ? 0 : X(swH) + 3);
+  if (b >= SW0) s += `<path d="${OUT}" fill="none" stroke="${PINK}" stroke-width="7" stroke-linejoin="round" clip-path="url(#c2)" filter="url(#glow)"/>`;
+  EV.forEach(ev => { const dt = b - ev.t; if (dt < 0 || dt > 2 || b >= ANSWER) return; const x = X(ev.h), y = topY(Math.max(ev.c, ev.c - ev.d)) - 30, p = ease(clamp(dt / .4)), o = clamp(1 - (dt - 1.3) / .6);
+    top += `<g opacity="${o}"><rect x="${x - 34}" y="${y - 40 - 12 * p}" width="68" height="38" rx="10" fill="${ev.d > 0 ? OK : RED}"/><text x="${x}" y="${y - 12 - 12 * p}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="27" fill="#070a10">${ev.d > 0 ? '+1' : '−1'}</text></g>`; });
+  if (b >= SW0 && b < SW1 + 1) { const x = X(swH), o = b > SW1 ? clamp(1 - (b - SW1)) : 1;
+    top += `<rect x="${x - 3}" y="430" width="6" height="${BASE - 430}" fill="#fff" opacity="${o}" filter="url(#glow)"/><path d="M${x - 15} 420 L${x + 15} 420 L${x} 438 Z" fill="#fff" opacity="${o}"/>`; }
+  // answer: tallest point
+  if (b >= ANSWER) { const p = ease(clamp((b - ANSWER) / .6)), y = topY(MAX);
+    top += `<g opacity="${p}"><rect x="${X(10) + 4}" y="${y - 8}" width="${X(12) - X(10) - 8}" height="${BASE - y + 8}" rx="16" fill="#fff" fill-opacity=".07" stroke="#fff" stroke-width="4" stroke-dasharray="12 8"/>
+      <text x="${X(11)}" y="${y - 24}" text-anchor="middle" font-family="Geist" font-weight="900" font-size="44" fill="${PINK}">3 at once</text></g>`; }
+  $('gg').innerHTML = s + top;
+  // caption
+  const cp = CAPS.find(([a, e]) => b >= a && b < e);
+  if (cp) { const k = clamp((b - cp[0]) / .35); $('cap').innerHTML = cp[2]; $('cap').style.opacity = k; $('cap').style.transform = `translateY(${12 * (1 - k)}px) scale(${1 + .06 * Math.sin(Math.PI * k)})`; }
+  else $('cap').style.opacity = 0;
+  // counter during the sweep, answer after
+  const done = EV.filter(ev => ev.t <= b), now = done.reduce((a, ev) => a + ev.d, 0), mx = done.length ? done[done.length - 1].mx : 0;
+  if (b >= ANSWER) { const p = clamp((b - ANSWER) / .6); $('counter').innerHTML = `<span style="color:#fff">Answer: <b style="color:${PINK};min-width:0">3 rooms</b> ✅</span>`; $('counter').style.transform = `scale(${1 + .12 * Math.sin(Math.PI * p)})`; $('counter').style.opacity = 1; }
+  else if (b >= SW0) { const last = done[done.length - 1], pp = last && b - last.t < .4 ? 1 + .3 * Math.sin(Math.PI * (b - last.t) / .4) : 1;
+    $('counter').innerHTML = `<span>count <b style="display:inline-block;transform:scale(${pp})">${now}</b></span><span style="color:${PINK}">max <b>${mx}</b></span>`; $('counter').style.transform = 'none'; $('counter').style.opacity = clamp((b - SW0) / .4); }
+  else $('counter').style.opacity = 0;
+  $('tag').style.opacity = clamp((b - 7) / .6);
+  $('endscreen').style.opacity = clamp((b0 - END_IN) / .6) * (1 - clamp((b0 - END_OUT) / .9));
+  document.querySelector('.esbtn').style.transform = `scale(${.8 + .2 * ease(clamp((b0 - END_IN - .3) / .6))})`;
+};
+</script></body></html>

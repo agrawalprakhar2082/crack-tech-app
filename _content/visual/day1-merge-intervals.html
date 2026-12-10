@@ -1,0 +1,127 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Interval Patterns · Day 1/7: Merge Intervals (loop Reel, no voice, 15 s). Scattered intervals -> sort by start ->
+     one pass that stretches the current block or starts a new one -> result + Big-O -> full-screen Follow end screen
+     ("Tomorrow: Interval Intersection") that covers the reset. 144 BPM, 36 beats; music: phonk_music.py 144 36. -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000}
+:root{--bg:#070a10;--panel:#0d121b;--edge:#1c2433;--dim:#6b7486;--ink:#e8ecf3;--acc:#ffb627;--ok:#2fe28a}
+#v{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Geist,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;transform:translate(-5px,170px) scale(.898)}
+.handle{position:absolute;left:0;right:0;top:104px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:30px;letter-spacing:.06em;color:#3fb6c9}
+.series{position:absolute;left:0;right:0;top:152px;display:flex;justify-content:center;gap:12px;font-family:"Geist Mono",monospace;font-weight:700;font-size:24px}
+.series span{padding:6px 16px;border-radius:10px}
+.series .a{background:#e8ecf3;color:#070a10}.series .b{background:#ffb62722;color:#ffb627;border:2px solid #ffb62766}
+.head{position:absolute;left:0;right:0;top:204px;text-align:center;font-weight:900;font-size:70px;letter-spacing:-.02em}
+.hook{position:absolute;left:0;right:0;top:292px;text-align:center;font-weight:800;font-size:32px;color:#cfd5e0}
+.hook b{color:var(--acc)}
+.panel{position:absolute;left:50px;right:50px;background:var(--panel);border:2px solid var(--edge);border-radius:28px}
+.lbl{position:absolute;font-family:"Geist Mono",monospace;font-weight:700;font-size:22px;letter-spacing:.16em;color:var(--dim)}
+.code{position:absolute;left:78px;top:1062px;font-family:"Geist Mono",monospace;font-size:27px;line-height:42px}
+.code div{white-space:pre;padding:0 12px;border-radius:10px;border:2px solid transparent}
+.code div.on{background:rgba(255,182,39,.12);border-color:var(--acc)}
+.code div.ok{background:rgba(47,226,138,.12);border-color:var(--ok)}
+.code .kw{color:#c48bff}.code .fn{color:#4cc9ff}.code .cm{color:var(--dim)}
+.bigo{position:absolute;right:84px;top:1062px;text-align:right}
+.bigo b{display:block;font-weight:900;font-size:52px;color:var(--ok)}
+.bigo span{font-size:24px;color:#aab2c2}
+.status{position:absolute;left:84px;right:84px;top:1366px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:30px;color:#e8ecf3}
+.status b{color:var(--acc)}
+svg#g{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#endscreen{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#10233a 0%,#070a10 60%);opacity:0;z-index:5}
+.es{position:absolute;left:0;right:0;top:520px;display:flex;flex-direction:column;align-items:center;gap:32px}
+.esmark{width:150px;height:150px;border-radius:36px;background:#4f5d2a;display:grid;place-items:center;box-shadow:0 0 60px rgba(179,192,122,.35)}
+.esbtn{font-weight:900;font-size:76px;color:#fff;background:#0095f6;padding:20px 80px;border-radius:999px;box-shadow:0 0 50px rgba(0,149,246,.6)}
+.eshandle{font-family:"Geist Mono",monospace;font-weight:700;font-size:64px;color:#3fb6c9}
+.esnext{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 40px;border-radius:22px;border:2px solid #ffb62766;background:#ffb62714}
+.esnext small{font-family:"Geist Mono",monospace;font-weight:700;font-size:26px;letter-spacing:.14em;color:#ffb627}
+.esnext span{font-weight:900;font-size:46px;color:#fff}
+</style></head><body>
+<div id="v"><div id="stage">
+ <div class="handle">cracktech.app</div>
+ <div class="series"><span class="a">INTERVAL PATTERNS</span><span class="b">DAY 1/7</span></div>
+ <div class="head">Merge Intervals</div>
+ <div class="hook">Overlaps → one block, in <b>one pass</b></div>
+ <div class="panel" style="top:342px;height:560px"></div>
+ <div class="lbl" id="inlbl" style="left:80px;top:362px">INPUT</div>
+ <div class="panel" style="top:916px;height:112px"></div>
+ <div class="lbl" style="left:80px;top:934px;color:#2fe28a">MERGED</div>
+ <div class="panel" style="top:1042px;height:304px"></div>
+ <div class="code" id="code">
+<div>intervals.<span class="fn">sort</span>()   <span class="cm"># by start</span></div>
+<div><span class="kw">for</span> s, e <span class="kw">in</span> intervals:</div>
+<div>  <span class="kw">if</span> merged <span class="kw">and</span> s &lt;= merged[-1][1]:</div>
+<div>    merged[-1][1] = <span class="fn">max</span>(merged[-1][1], e)</div>
+<div>  <span class="kw">else</span>:</div>
+<div>    merged.<span class="fn">append</span>([s, e])</div>
+ </div>
+ <div class="bigo" id="bigo" style="opacity:0"><b>O(n log n)</b><span>the sort is the cost</span></div>
+ <div class="status" id="status"></div>
+ <svg id="g"><defs><filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="gg"></g></svg>
+</div>
+ <div id="endscreen"><div class="es">
+  <div class="esmark"><svg width="96" height="96" viewBox="0 0 32 32"><path d="M12 9l-6 7 6 7M20 9l6 7-6 7" stroke="#f6f3ec" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="esbtn">Follow</div>
+  <div class="eshandle">cracktech.app</div>
+  <div class="esnext"><small>TOMORROW · DAY 2/7</small><span>Interval Intersection</span></div>
+ </div></div>
+</div>
+<script>
+const BPM = 144, BEAT = 60 / BPM, TOTAL = 36;                                    // 15 s
+const IV = [[8, 10], [1, 3], [15, 18], [2, 6], [9, 12], [5, 7], [16, 17]];       // input order (the "scattered" look)
+const COL = ['#4cc9ff', '#c48bff', '#ffb627', '#ff5fa2', '#5b8cff', '#2fe28a', '#ff8a3d'];
+const SORT0 = 2, SORT1 = 4.5, SCAN0 = 5, STEP = 2, DONE = SCAN0 + STEP * IV.length, END_IN = 22.5, RESET = 24, END_OUT = 33.5;
+const order = IV.map((v, i) => i).sort((a, b) => IV[a][0] - IV[b][0] || IV[a][1] - IV[b][1]);   // sorted position of each input
+const rankOf = {}; order.forEach((i, r) => rankOf[i] = r);
+// one pass: for each sorted interval, does it merge or start a new block?
+const steps = []; const blocks = [];
+order.forEach((i, r) => { const [s, e] = IV[i], t = SCAN0 + r * STEP;
+  if (blocks.length && s <= blocks[blocks.length - 1].e) { const b = blocks[blocks.length - 1]; steps.push({ i, r, t, kind: 'merge', b: blocks.length - 1, from: b.e, to: Math.max(b.e, e) }); b.e = Math.max(b.e, e); }
+  else { blocks.push({ s, e }); steps.push({ i, r, t, kind: 'new', b: blocks.length - 1, from: e, to: e }); } });
+window.SFX = [{ t: +(SORT0 * BEAT).toFixed(3), kind: 'section', lvl: 0 }, { t: +(SCAN0 * BEAT).toFixed(3), kind: 'section', lvl: 1 }, { t: +(END_IN * BEAT).toFixed(3), kind: 'section', lvl: 2 }];
+steps.forEach(st => window.SFX.push({ t: +((st.t + 1) * BEAT).toFixed(3), kind: st.kind === 'merge' ? 'bounce' : 'pop', lvl: 1 }));
+const ease = p => 1 - Math.pow(1 - p, 3), clamp = p => Math.max(0, Math.min(1, p)), mix = (a, b, p) => a + (b - a) * p;
+const $ = id => document.getElementById(id);
+const L = 190, R = 990, X = v => L + v * (R - L) / 19, ROW = i => 400 + i * 66, MY = 968;
+window.setup = () => {};
+window.setT = t => {
+  const b0 = (t / BEAT) % TOTAL, b = b0 >= RESET ? 0 : b0;              // after RESET (under the end screen) back to the start state
+  let s = '', top = '';
+  for (let v = 0; v <= 19; v++) s += `<line x1="${X(v)}" y1="392" x2="${X(v)}" y2="866" stroke="#151c28" stroke-width="2"/><text x="${X(v)}" y="892" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="19" fill="#4a5366">${v}</text>`;
+  const sp = ease(clamp((b - SORT0) / (SORT1 - SORT0)));
+  const cur = steps.find(st => b >= st.t && b < st.t + STEP);
+  IV.forEach(([a, e], i) => {
+    const y = mix(ROW(i), ROW(rankOf[i]), sp), st = steps.find(x => x.i === i), done = st && b >= st.t + 1;
+    const active = cur && cur.i === i, col = COL[i];
+    s += `<rect x="${X(a)}" y="${y}" width="${X(e) - X(a)}" height="46" rx="14" fill="${col}" fill-opacity="${done ? .14 : .85}" stroke="${col}" stroke-width="${active ? 5 : 3}" ${active ? 'filter="url(#glow)"' : ''}/>`;
+    const narrow = X(e) - X(a) < 80;
+    s += `<text x="${narrow ? X(e) + 10 : (X(a) + X(e)) / 2}" y="${y + 31}" text-anchor="${narrow ? 'start' : 'middle'}" font-family="Geist Mono" font-weight="700" font-size="22" fill="${done || narrow ? col : '#060a10'}">${a}–${e}</text>`;
+    // the flying copy: from its row down into the merged lane
+    if (st && b >= st.t + 0.35 && b < st.t + 1.05) { const p = ease(clamp((b - st.t - 0.35) / 0.7)), fy = mix(y, MY - 23, p);
+      top += `<rect x="${X(a)}" y="${fy}" width="${X(e) - X(a)}" height="46" rx="14" fill="${col}" fill-opacity=".9" stroke="#fff" stroke-width="3" opacity="${1 - 0.3 * p}"/>`; }
+  });
+  // scan cursor at the current interval's start
+  if (cur) s += `<line x1="${X(IV[cur.i][0])}" y1="384" x2="${X(IV[cur.i][0])}" y2="${MY + 40}" stroke="#ffb627" stroke-width="4" stroke-dasharray="8 8" opacity=".9"/>`;
+  // merged blocks
+  blocks.forEach((bk, k) => { const made = steps.find(st => st.kind === 'new' && st.b === k); if (b < made.t + 1) return;
+    let end = made.to; steps.filter(st => st.kind === 'merge' && st.b === k).forEach(st => { if (b >= st.t + 1) end = mix(st.from, st.to, ease(clamp((b - st.t - 1) / 0.4))); });
+    const pop = 1 + 0.12 * Math.sin(Math.PI * clamp((b - made.t - 1) / 0.35));
+    s += `<rect x="${X(bk.s)}" y="${MY - 25 * pop}" width="${X(end) - X(bk.s)}" height="${50 * pop}" rx="16" fill="#2fe28a" fill-opacity=".85" stroke="#2fe28a" stroke-width="4" filter="url(#glow)"/>`;
+    s += `<text x="${(X(bk.s) + X(end)) / 2}" y="${MY + 9}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="25" fill="#060a10">${bk.s}–${Math.round(end)}</text>`; });
+  $('gg').innerHTML = s + top;
+  // code highlight and status line
+  const lines = [...$('code').children]; lines.forEach(d => d.className = '');
+  let st = '';
+  if (b < SORT0) st = '7 intervals, all over the place…';
+  else if (b < SCAN0) { lines[0].className = 'on'; st = 'step 1: <b>sort by start</b>'; }
+  else if (cur) { const [a, e] = IV[cur.i], ph = b - cur.t;
+    lines[1].className = ph < 0.4 ? 'on' : ''; if (ph >= 0.4) lines[2].className = 'on';
+    if (ph >= 0.8) { if (cur.kind === 'merge') { lines[3].className = 'ok'; st = `${a} ≤ ${cur.from} → overlap: stretch to <b>${cur.to}</b>`; } else { lines[4].className = lines[5].className = 'ok'; st = cur.b === 0 ? `first block: <b>${a}–${e}</b>` : `${a} > ${blocks[cur.b - 1].e} → gap: <b>new block</b>`; } }
+    else st = `next: <b>${a}–${e}</b>`; }
+  else if (b < END_IN + 1) st = `7 intervals → <b>3 blocks</b>`;
+  $('status').innerHTML = st;
+  $('bigo').style.opacity = clamp((b - DONE) / 0.4); $('inlbl').textContent = b >= SORT1 ? 'SORTED BY START' : 'INPUT';
+  $('endscreen').style.opacity = clamp((b0 - END_IN) / 0.6) * (1 - clamp((b0 - END_OUT) / 1.2));
+  document.querySelector('.esbtn').style.transform = `scale(${0.8 + 0.2 * ease(clamp((b0 - END_IN - 0.3) / 0.5))})`;
+};
+</script></body></html>

@@ -1,0 +1,127 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Interval Patterns · Day 6/7: Minimum Arrows to Burst Balloons (16.7 s loop, DFS palette, captions, no code).
+     1) Six balloons (x ranges). 2) One arrow each = 6, too many. 3) Sort by right edge; look at who ends first.
+     4) Slide an arrow along that balloon as far right as it allows, lighting up the others it passes. 5) Fire: pop 2 at once.
+     6) Repeat for the next unpopped balloon to end. 7) 3 arrows. 144 BPM, 40 beats (10 bars), every event on the beat.
+     Music: bfs_music.py 144 40. -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000}
+:root{--bg:#070a10;--panel:#0d121b;--edge:#1c2433;--dim:#6b7486;--ink:#e8ecf3;--pink:#ff5fa2}
+#v{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Geist,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;transform:translate(-5px,170px) scale(.898)}
+.handle{position:absolute;left:0;right:0;top:100px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:28px;letter-spacing:.06em;color:#3fb6c9}
+.tag{position:absolute;left:0;right:0;top:146px;text-align:center;opacity:0}
+.tag span{font-family:"Geist Mono",monospace;font-weight:700;font-size:21px;padding:5px 14px;border-radius:9px;background:#ff5fa2;color:#1a0610}
+.hook{position:absolute;left:30px;right:30px;top:190px;text-align:center;font-weight:900;font-size:72px;line-height:1.04;letter-spacing:-.03em}
+.hook em{font-style:normal;color:#070a10;background:var(--pink);padding:0 14px;border-radius:14px}
+.panel{position:absolute;left:50px;right:50px;top:396px;height:790px;background:var(--panel);border:2px solid var(--edge);border-radius:28px}
+.cap{position:absolute;left:30px;right:30px;top:1212px;text-align:center;font-weight:900;font-size:58px;letter-spacing:-.02em;line-height:1.1}
+.cap em{font-style:normal;color:var(--pink)}
+.counter{position:absolute;left:0;right:0;top:1300px;text-align:center;font-weight:900;font-size:50px;color:#cfd5e0}
+.counter b{color:var(--pink)}
+svg#g{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#endscreen{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#2a0f22 0%,#070a10 60%);opacity:0;z-index:5}
+.es{position:absolute;left:0;right:0;top:560px;display:flex;flex-direction:column;align-items:center;gap:28px}
+.esbtn{font-weight:900;font-size:76px;color:#fff;background:#0095f6;padding:20px 80px;border-radius:999px;box-shadow:0 0 50px rgba(0,149,246,.6)}
+.eshandle{font-family:"Geist Mono",monospace;font-weight:700;font-size:62px;color:#3fb6c9}
+.essub{font-weight:800;font-size:40px;line-height:1.3;color:#e8ecf3;text-align:center}
+.esnext{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 36px;border-radius:22px;border:2px solid #ff5fa266;background:#ff5fa214}
+.esnext small{font-family:"Geist Mono",monospace;font-weight:700;font-size:24px;letter-spacing:.14em;color:#ff5fa2}
+.esnext span{font-weight:900;font-size:42px;color:#fff}
+</style></head><body>
+<div id="v"><div id="stage">
+ <div class="handle">cracktech.app</div>
+ <div class="tag" id="tag"><span>MINIMUM ARROWS · BURST BALLOONS</span></div>
+ <div class="hook">Fewest <em>arrows</em> to<br>pop them all? 🎈</div>
+ <div class="panel"></div>
+ <svg id="g"><defs><filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="gg"></g></svg>
+ <div class="cap" id="cap"></div>
+ <div class="counter" id="counter"></div>
+</div>
+ <div id="endscreen"><div class="es">
+  <div class="esbtn">Follow</div>
+  <div class="eshandle">cracktech.app</div>
+  <div class="essub">for the interval series<br>&amp; many more 🚀</div>
+  <div class="esnext"><small>INTERVAL PATTERNS · DAY 6/7</small><span>Tomorrow: Employee Free Time</span></div>
+ </div></div>
+</div>
+<script>
+const BPM = 144, BEAT = 60 / BPM, TOTAL = 40;                                    // 16.67 s; times below in beats
+const DC = d => `hsl(${190 + d * 16}, 92%, ${64 - d * 1.2}%)`, PINK = '#ff5fa2', RED = '#ff4d6d';
+// name, start, end (already in order of right edge), first row (shuffled), colour
+const B = [['A', 1, 6, 3], ['B', 2, 8, 0], ['C', 7, 12, 5], ['D', 9, 13, 1], ['E', 14, 17, 4], ['F', 15, 19, 2]].map((b, i) => [...b, DC(i * 2.1)]);
+// greedy: the unpopped balloon that ends first sets the shot; slide from its start to its end, then fire
+const SHOTS = []; { let i = 0; while (i < B.length) { const x = B[i][2], hits = B.map((b, k) => k).filter(k => B[k][1] <= x && B[k][2] >= x && !SHOTS.some(s => s.hits.includes(k))); SHOTS.push({ lead: i, x, hits }); while (i < B.length && B[i][1] <= x) i++; } }
+// timing per shot: appear at the lead's left edge, slide to its right edge (light-ups land on half-beats), fire, pop half a beat later
+const PLAN = [{ t0: 12, dur: 2.5, fire: 15 }, { t0: 18, dur: 2.5, fire: 21 }, { t0: 23, dur: 1.5, fire: 25 }];
+SHOTS.forEach((s, j) => Object.assign(s, PLAN[j], { pop: PLAN[j].fire + .5 }));
+const NAIVE = 5, SORT = 9, ANSWER = 27, END_IN = 32, RESET = 33, END_OUT = 39;
+const CAPS = [[NAIVE, SORT, 'One each? <em>6 arrows</em> ❌'], [SORT, 12, 'Look at who <em>ends first</em>'], [12, 15, 'Slide right <em>as far as it can</em>'],
+  [15, 18, 'Pop! <em>2 at once</em> 💥'], [18, ANSWER, 'Next to end… <em>repeat</em> ↻'], [ANSWER, END_IN, '<em>3 arrows</em> ✅']];
+const ease = p => 1 - Math.pow(1 - p, 3), clamp = p => Math.max(0, Math.min(1, p)), mix = (a, b, p) => a + (b - a) * p;
+const $ = id => document.getElementById(id);
+const X = v => 110 + v * 42, ROW = r => 468 + r * 98, BH = 70, AXIS = 1092;
+const slideX = (s, b) => { const p = clamp((b - s.t0) / s.dur); return mix(B[s.lead][1], s.x, p); };
+const lightT = (s, k) => s.t0 + s.dur * clamp((B[k][1] - B[s.lead][1]) / (s.x - B[s.lead][1]));   // when the sliding arrow reaches k's left edge
+window.SFX = [];
+B.forEach((_, i) => window.SFX.push({ t: +((NAIVE + i * .5) * BEAT).toFixed(4), kind: 'enq', lvl: i + 1 }));
+window.SFX.push({ t: +((NAIVE + 3) * BEAT).toFixed(4), kind: 'seen', lvl: 0 }, { t: +((SORT + 1) * BEAT).toFixed(4), kind: 'drop', lvl: 2 });
+SHOTS.forEach(s => { window.SFX.push({ t: +(s.t0 * BEAT).toFixed(4), kind: 'pop', lvl: 1 }, { t: +(s.fire * BEAT).toFixed(4), kind: 'back', lvl: 1 }, { t: +(s.pop * BEAT).toFixed(4), kind: 'boom', lvl: 0 });
+  s.hits.filter(k => k !== s.lead).forEach(k => window.SFX.push({ t: +(lightT(s, k) * BEAT).toFixed(4), kind: 'enq', lvl: 3 })); });
+window.SFX.push({ t: +(ANSWER * BEAT).toFixed(4), kind: 'clear', lvl: 0 });
+const arrow = (x, yTip, col, o = 1, glow = true) => `<g opacity="${o}"><line x1="${x}" y1="${yTip + 20}" x2="${x}" y2="${yTip + 120}" stroke="${col}" stroke-width="6" stroke-linecap="round" ${glow ? 'filter="url(#glow)"' : ''}/><path d="M${x - 14} ${yTip + 26} L${x} ${yTip} L${x + 14} ${yTip + 26} Z" fill="${col}"/><path d="M${x} ${yTip + 104} l-12 18 M${x} ${yTip + 104} l12 18 M${x} ${yTip + 90} l-12 18 M${x} ${yTip + 90} l12 18" stroke="${col}" stroke-width="4" stroke-linecap="round"/></g>`;
+window.setup = () => {};
+window.setT = t => {
+  const b0 = (t / BEAT) % TOTAL, b = b0 >= RESET ? 0 : b0, sp = ease(clamp((b - SORT) / 1));
+  let s = '', top = '';
+  for (let v = 0; v <= 20; v += 2) s += `<line x1="${X(v)}" y1="440" x2="${X(v)}" y2="${AXIS}" stroke="#121924" stroke-width="2"/><text x="${X(v)}" y="${AXIS + 36}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="21" fill="#5b6578">${v}</text>`;
+  s += `<line x1="${X(0)}" y1="${AXIS}" x2="${X(20)}" y2="${AXIS}" stroke="#2a3446" stroke-width="3"/>`;
+  // balloons
+  B.forEach(([n, a, e, r0, col], k) => {
+    const shot = SHOTS.find(sh => sh.hits.includes(k)), popped = b >= shot.pop, y = mix(ROW(r0), ROW(k), sp) + (popped ? 0 : Math.sin((b + k * .7) * Math.PI / 2) * 5);
+    const x0 = X(a), w = X(e) - X(a);
+    if (popped) { const dt = b - shot.pop;
+      s += `<rect x="${x0}" y="${y}" width="${w}" height="${BH}" rx="${BH / 2}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="6 8" opacity="${b >= ANSWER ? .8 : .45}"/>`;
+      if (dt < 1.2) for (let q = 0; q < 12; q++) { const ang = q / 12 * Math.PI * 2, d = ease(clamp(dt / 1)) * 90, cx = x0 + w / 2 + Math.cos(ang) * (d + w / 3 * Math.abs(Math.cos(ang))), cy = y + BH / 2 + Math.sin(ang) * d * .7;
+        top += `<circle cx="${cx}" cy="${cy}" r="${9 * (1 - dt / 1.2)}" fill="${col}" filter="url(#glow)"/>`; }
+      if (dt < .6) top += `<text x="${x0 + w / 2}" y="${y + 50 - 30 * dt}" text-anchor="middle" font-family="Geist" font-weight="900" font-size="40" fill="#fff" opacity="${1 - dt / .6}">POP!</text>`;
+      return; }
+    const active = SHOTS.find(sh => b >= sh.t0 && b < sh.pop), lead = active && active.lead === k, lit = active && active.hits.includes(k) && b >= lightT(active, k);
+    const firstGlow = b >= SORT + 2 && b < 12 && k === 0;
+    s += `<rect x="${x0}" y="${y}" width="${w}" height="${BH}" rx="${BH / 2}" fill="${col}" fill-opacity="${lit || lead || firstGlow ? .95 : .7}" stroke="${lit || lead || firstGlow ? '#fff' : col}" stroke-width="${lit || lead || firstGlow ? 4 : 2}" ${lit || lead || firstGlow ? 'filter="url(#glow)"' : ''}/>`;
+    s += `<ellipse cx="${x0 + 30}" cy="${y + 20}" rx="14" ry="7" fill="#fff" opacity=".45"/>`;
+    s += `<path d="M${x0 + w - 4} ${y + BH / 2} l14 -9 l0 18 Z" fill="${col}"/>`;
+    s += `<text x="${x0 + w / 2}" y="${y + 47}" text-anchor="middle" font-family="Geist" font-weight="900" font-size="34" fill="#060a10">${n}</text>`; });
+  // "ends first" marker on A's right edge after sorting
+  if (b >= SORT + 2 && b < 15) { const o = clamp((b - SORT - 2) / .4), x = X(B[0][2]);
+    top += `<line x1="${x}" y1="${ROW(0) - 16}" x2="${x}" y2="${AXIS}" stroke="#fff" stroke-width="3" stroke-dasharray="8 8" opacity="${o * .8}"/><text x="${x}" y="${ROW(0) - 24}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="22" fill="#fff" opacity="${o}">ends first</text>`; }
+  // naive: one arrow per balloon, stuck in its middle, then crossed out
+  if (b >= NAIVE && b < SORT + .5) { const o = clamp((SORT + .5 - b) / .5);
+    B.forEach(([n, a, e, r0], k) => { const ft = NAIVE + k * .5, p = ease(clamp((b - ft) / .4)); if (b < ft) return; const x = X((a + e) / 2);
+      top += arrow(x, mix(AXIS + 20, ROW(r0) - 20, p), '#cfd5e0', o * .9, false); });
+    if (b >= NAIVE + 3) top += `<text x="540" y="840" text-anchor="middle" font-size="${200 + 30 * Math.sin(Math.PI * clamp((b - NAIVE - 3) / .4))}" opacity="${o}">❌</text>`; }
+  // the greedy shots: arrow slides along the lead balloon, fires, leaves its trail
+  SHOTS.forEach((sh, j) => {
+    if (b < sh.t0) return;
+    const x = X(b < sh.fire ? slideX(sh, b) : sh.x), fp = ease(clamp((b - sh.fire) / .5)), yTip = mix(AXIS - 60, 420, fp);
+    if (b >= sh.fire) top += `<line x1="${x}" y1="${yTip + 60}" x2="${x}" y2="${AXIS}" stroke="${PINK}" stroke-width="${b >= ANSWER ? 6 : 4}" opacity="${b >= sh.pop + 1 && b < ANSWER ? .45 : .9}" filter="url(#glow)"/>`;
+    if (b < sh.fire) { const ap = ease(clamp((b - sh.t0) / .3)); top += arrow(x, AXIS - 60 + 30 * (1 - ap), PINK, ap);
+      top += `<line x1="${x}" y1="440" x2="${x}" y2="${AXIS - 64}" stroke="${PINK}" stroke-width="3" stroke-dasharray="6 10" opacity="${.7 * ap}"/>`;
+      top += `<line x1="${X(B[sh.lead][1])}" y1="${AXIS + 8}" x2="${x}" y2="${AXIS + 8}" stroke="${PINK}" stroke-width="6" stroke-linecap="round" opacity=".7"/>`; }
+    else top += arrow(x, yTip, PINK, 1);
+    if (b >= sh.fire) top += `<g opacity="${clamp((b - sh.fire) / .3)}"><circle cx="${x}" cy="${AXIS + 70}" r="24" fill="${PINK}"/><text x="${x}" y="${AXIS + 79}" text-anchor="middle" font-family="Geist" font-weight="900" font-size="26" fill="#1a0610">${j + 1}</text></g>`; });
+  $('gg').innerHTML = s + top;
+  // caption + counter
+  const cp = CAPS.find(([a, e]) => b >= a && b < e);
+  if (cp) { const k = clamp((b - cp[0]) / .35); $('cap').innerHTML = cp[2]; $('cap').style.opacity = k; $('cap').style.transform = `translateY(${12 * (1 - k)}px) scale(${1 + .06 * Math.sin(Math.PI * k)})`; }
+  else $('cap').style.opacity = 0;
+  const fired = SHOTS.filter(sh => b >= sh.fire).length, poppedN = SHOTS.filter(sh => b >= sh.pop).reduce((a, sh) => a + sh.hits.length, 0);
+  if (b >= ANSWER) { $('counter').innerHTML = `<s style="color:#6b7486">6</s> → <b>3 arrows</b>`; $('counter').style.opacity = clamp((b - ANSWER - .3) / .5); }
+  else if (b >= 12) { $('counter').innerHTML = `arrows <b>${fired}</b> · popped <b>${poppedN}</b>/6`; $('counter').style.opacity = clamp((b - 12) / .4); }
+  else $('counter').style.opacity = 0;
+  $('tag').style.opacity = clamp((b - 7) / .6);
+  $('endscreen').style.opacity = clamp((b0 - END_IN) / .6) * (1 - clamp((b0 - END_OUT) / .9));
+  document.querySelector('.esbtn').style.transform = `scale(${.8 + .2 * ease(clamp((b0 - END_IN - .3) / .6))})`;
+};
+</script></body></html>

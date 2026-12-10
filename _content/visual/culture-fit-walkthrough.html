@@ -1,0 +1,99 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Google culture-fit practice test walkthrough Reel (30 s, voice-over + lo-fi). Real screens of cracktech.app on a phone,
+     captured at 3x by a Playwright walk-through (shots/NN-*.png + shots/meta.json for tap points and scroll offsets; the sign-up
+     form is filled with an example address and never submitted). Hook = a real scenario from the test; steps 1-3 (Practice ->
+     Google test -> email once), what you get (44 statements, 12 most/least blocks, 14 scenarios), the results, then an end card
+     asking for the keyword comment GOOGLE. Unofficial: no Google logo or colours, "not affiliated" on the end card. -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000}
+#v{width:1080px;height:1920px;position:relative;overflow:hidden;background:radial-gradient(ellipse 80% 50% at 50% 55%,#1a1d14 0%,#070a10 70%);color:#e8ecf3;font-family:Geist,sans-serif}
+.handle{position:absolute;left:0;right:0;top:142px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:28px;letter-spacing:.06em;color:#b3c07a}
+.head{position:absolute;left:30px;right:30px;top:186px;height:84px;display:flex;align-items:center;justify-content:center;gap:16px}
+.chip{font-family:"Geist Mono",monospace;font-weight:700;font-size:26px;padding:8px 16px;border-radius:12px;background:#ff5fa2;color:#1a0610;white-space:nowrap}
+.htxt{font-weight:900;font-size:52px;letter-spacing:-.02em;white-space:nowrap}
+.hook{font-weight:900;font-size:68px;letter-spacing:-.03em;white-space:nowrap}
+.hook em{font-style:normal;color:#070a10;background:#ff5fa2;padding:0 12px;border-radius:12px}
+.sub{position:absolute;left:40px;right:40px;top:280px;text-align:center;font-weight:700;font-size:32px;line-height:1.25;color:#cfd5e0;min-height:40px}
+.phone{position:absolute;left:236px;top:352px;width:608px;height:1283px;border-radius:64px;background:#0b0d0a;box-shadow:0 0 0 3px #2a2f22,0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(179,192,122,.18)}
+.screen{position:absolute;left:14px;top:14px;width:580px;height:1255px;border-radius:52px;overflow:hidden;background:#f6f3ec}
+.screen img{position:absolute;left:0;top:0;width:580px;opacity:0}
+.notch{position:absolute;left:50%;top:22px;width:150px;height:34px;margin-left:-75px;border-radius:20px;background:#0b0d0a;z-index:3}
+.rip{position:absolute;border-radius:50%;pointer-events:none;z-index:4}
+#end{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#2a0f22 0%,#070a10 62%);opacity:0;z-index:9}
+.es{position:absolute;left:0;right:0;top:330px;display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center}
+.es .t1{font-weight:900;font-size:62px;line-height:1.2}
+.es .kw{display:inline-block;margin-top:12px;font-family:"Geist Mono",monospace;font-size:92px;color:#070a10;background:#ff5fa2;padding:6px 34px;border-radius:20px;box-shadow:0 0 60px rgba(255,95,162,.6)}
+.es .t2{font-weight:800;font-size:40px;color:#e8ecf3;line-height:1.3}
+.es .pill{margin-top:10px;font-family:"Geist Mono",monospace;font-weight:700;font-size:30px;color:#b3c07a;border:2px solid #b3c07a66;background:#b3c07a14;padding:12px 26px;border-radius:16px}
+.es .fol{margin-top:18px;font-weight:900;font-size:60px;color:#fff;background:#0095f6;padding:14px 64px;border-radius:999px;box-shadow:0 0 50px rgba(0,149,246,.6)}
+.es .url{font-family:"Geist Mono",monospace;font-weight:700;font-size:50px;color:#3fb6c9}
+.es .disc{margin-top:22px;font-size:24px;color:#8b93a3}
+</style></head><body>
+<div id="v">
+ <div class="handle">cracktech.app</div>
+ <div class="head" id="head"></div>
+ <div class="sub" id="sub"></div>
+ <div class="phone"><div class="screen" id="screen"></div></div>
+ <div id="end"><div class="es">
+  <div class="t1">📩 Comment<br><span class="kw">GOOGLE</span></div>
+  <div class="t2">and I'll send you the link</div>
+  <div class="pill">Google hiring assessment practice test · Free · ~70 min</div>
+  <div class="fol">Follow</div>
+  <div class="url">cracktech.app</div>
+  <div class="disc">Unofficial practice test. Not affiliated with Google.</div>
+ </div></div>
+</div>
+<script>
+const TOTAL = 32.9, S = 580 / 390;                                                  // phone screen px per CSS px of the captured page
+// [time, image, {pan: [[t, y], ...] in CSS px} or tap: 'self' (on this screen, at time) | 'before' (selection shown by this image)]
+const SHOTS = [
+  [0, '23-scenario-q'],
+  [5.4, '01-home', { self: 6.9 }], [7.3, '02-menu', { self: 7.9 }], [8.2, '03-practice-top'],
+  [10.8, '04-practice-card', { self: 12.7 }], [13.05, '05-cf-top'], [13.55, '07-cf-start', { self: 13.9 }], [14.25, '13-sec1-intro', { self: 14.6 }],
+  [15.05, '14-likert-tap', { before: 1 }], [16.1, '15-likert-tap', { before: 1 }], [17.15, '16-likert-tap', { before: 1 }], [18.2, '17-likert-done'],
+  [18.9, '19-block-q'], [19.55, '20-block-most', { before: 1 }], [20.25, '21-block-least', { before: 1 }],
+  [21.05, '23-scenario-q'], [21.75, '24-scenario-most', { before: 1 }], [22.5, '25-scenario-least', { before: 1 }],
+  [23.5, '27-results-full', { pan: [[23.5, 755], [25.3, 755], [25.9, 1540], [26.7, 1540], [27.4, 2470], [28.9, 2470]] }],
+];
+const HEADS = [[0, 5.4, '<span class="hook">Got a <em>Google</em> interview? 🤔</span>'],
+  [5.4, 9, '<span class="chip">STEP 1</span><span class="htxt">Open Practice</span>'], [9, 12.3, '<span class="chip">👀</span><span class="htxt">Stay till the end</span>'],
+  [12.3, 14.9, '<span class="chip">STEP 2</span><span class="htxt">Pick the test → Start</span>'], [14.9, 18.9, '<span class="chip">44</span><span class="htxt">work-style statements</span>'],
+  [18.9, 21.05, '<span class="chip">12</span><span class="htxt">most / least like you</span>'], [21.05, 23.5, '<span class="chip">14</span><span class="htxt">workplace scenarios</span>'],
+  [23.5, 28.9, '<span class="chip">FREE</span><span class="htxt">score · profile · answers</span>']];
+const SUBS = [[0.3, 5.3, 'They send a hiring assessment before your interview loop begins.'], [5.5, 8.9, 'Practise it free on cracktech.app'], [9.05, 12.25, 'See how to clear your hiring assessment'],
+  [12.4, 14.8, 'Pick the Google hiring assessment, and start'], [14.9, 18.9, '70 questions in the real format'], [19, 21, 'What\'s most and least like you'],
+  [21.2, 23.4, 'Real workplace scenarios'], [23.9, 28.9, 'Instant score, values profile, every answer explained']];
+const TAPS = {"01-home": {"x": 354, "y": 90.4}, "02-menu": {"x": 195, "y": 535.9}, "04-practice-card": {"x": 195, "y": 731.1}, "07-cf-start": {"x": 195, "y": 463.6}, "12-signup-filled": {"x": 195, "y": 530.7}, "13-sec1-intro": {"x": 195, "y": 457.5}, "14-likert-tap": {"x": 195, "y": 457.4}, "15-likert-tap": {"x": 195, "y": 740.2}, "16-likert-tap": {"x": 195, "y": 480.1}, "20-block-most": {"x": 118.5, "y": 349.6}, "21-block-least": {"x": 271.5, "y": 476.5}, "24-scenario-most": {"x": 118.5, "y": 463.0}, "25-scenario-least": {"x": 271.5, "y": 739.4}};  // CSS px, from shots/meta.json
+let IMGS = [];
+window.SFX = [];
+window.setup = async () => {
+  const sc = document.getElementById('screen');
+  IMGS = SHOTS.map(([t, f]) => { const im = new Image(); im.src = `shots/${f}.png`; sc.appendChild(im); return im; });
+  await Promise.all(IMGS.map(im => im.decode()));
+  SHOTS.forEach(([t, f, o = {}]) => { const tt = o.self ?? (o.before ? t - .08 : null); if (tt != null) window.SFX.push({ t: +tt.toFixed(3), kind: 'enq', lvl: 1 }); });
+};
+const clamp = p => Math.max(0, Math.min(1, p)), ease = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+const panAt = (pts, t) => { if (t <= pts[0][0]) return pts[0][1]; for (let i = 1; i < pts.length; i++) if (t <= pts[i][0]) { const [a, ya] = pts[i - 1], [b, yb] = pts[i]; return ya + (yb - ya) * ease((t - a) / (b - a)); } return pts[pts.length - 1][1]; };
+window.setT = t => {
+  // screens: the current one fades in over 0.12 s on top of the previous
+  let cur = 0; SHOTS.forEach(([s], i) => { if (t >= s) cur = i; });
+  IMGS.forEach((im, i) => { const [s, f, o = {}] = SHOTS[i]; const on = i === cur ? clamp((t - s) / .12) : i === cur - 1 ? 1 : 0;
+    im.style.opacity = on; im.style.zIndex = i === cur ? 2 : 1;
+    const y = o.pan ? panAt(o.pan, t) : 0, z = i === 0 && t < 4.1 ? 1 + .04 * t / 4.1 : 1;
+    im.style.transform = `translateY(${-y * S}px) scale(${z})`; im.style.transformOrigin = '50% 30%'; });
+  // tap ripples
+  document.querySelectorAll('.rip').forEach(r => r.remove());
+  SHOTS.forEach(([s, f, o = {}]) => { const tt = o.self ?? (o.before ? s - .08 : null); const tap = TAPS[f]; if (tt == null || !tap) return; const dt = t - tt; if (dt < -.15 || dt > .55) return;
+    const r = document.createElement('div'), p = clamp(dt / .5), size = 40 + 70 * p, pre = dt < 0 ? 1 + dt / .15 : 1;
+    r.className = 'rip'; Object.assign(r.style, { left: `${tap.x * S - size / 2}px`, top: `${tap.y * S - size / 2}px`, width: `${size}px`, height: `${size}px`,
+      background: `rgba(255,95,162,${.45 * (1 - p) * pre})`, border: `4px solid rgba(255,95,162,${(1 - p) * pre})` });
+    document.getElementById('screen').appendChild(r); });
+  const h = HEADS.find(([a, e]) => t >= a && t < e), hd = document.getElementById('head');
+  if (h) { const k = clamp((t - h[0]) / .25); hd.innerHTML = h[2]; hd.style.opacity = k; hd.style.transform = `translateY(${10 * (1 - k)}px) scale(${1 + .05 * Math.sin(Math.PI * k)})`; } else hd.style.opacity = 0;
+  const sb = SUBS.find(([a, e]) => t >= a && t < e), su = document.getElementById('sub');
+  if (sb) { su.textContent = sb[2]; su.style.fontSize = sb[2].length > 55 ? '29px' : ''; su.style.opacity = clamp((t - sb[0]) / .2); } else su.style.opacity = 0;
+  const e = clamp((t - 28.9) / .5); document.getElementById('end').style.opacity = e;
+  document.querySelector('.kw').style.transform = `scale(${.8 + .2 * clamp((t - 29.1) / .5)})`;
+};
+</script></body></html>

@@ -1,0 +1,123 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Interval Patterns cheat sheet: the "Comment PATTERNS" lead magnet (one tall page, phone-friendly PDF + PNG).
+     All code checked in Python (Dec 2026). Render: NODE_PATH=$(npm root -g) node sheet.js "$PWD/interval-cheatsheet.html" out/cheatsheet interval-patterns-cheatsheet -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#070a10}
+#p{width:1080px;background:#070a10;color:#e8ecf3;font-family:Geist,sans-serif;position:relative;padding:64px 60px 56px;box-sizing:border-box}
+#p::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#121722 2px,transparent 2px);background-size:36px 36px;pointer-events:none}
+#p>*{position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:26px}
+.top .h{color:#3fb6c9;letter-spacing:.05em}.top .f{color:#6b7486;letter-spacing:.12em}
+h1{margin:34px 0 0;font-weight:900;font-size:96px;line-height:.95;letter-spacing:-.04em}
+h1 em{font-style:normal;color:#070a10;background:#ff5fa2;padding:0 16px 6px;border-radius:18px;display:inline-block;margin-top:14px}
+.lead{margin-top:22px;font-size:32px;font-weight:700;color:#aab3c2}
+.pick{margin-top:40px;border:2px solid #1c2433;background:#0d121b;border-radius:24px;padding:26px 30px}
+.pick h2{margin:0 0 14px;font-family:"Geist Mono",monospace;font-size:24px;letter-spacing:.14em;color:#6b7486}
+.pick div{display:grid;grid-template-columns:1fr auto;gap:10px 24px;font-size:28px;font-weight:700}
+.pick span:nth-child(even){color:#ff5fa2;text-align:right}
+.card{margin-top:28px;border:2px solid #1c2433;background:#0d121b;border-radius:24px;padding:28px 30px;border-left:10px solid var(--c)}
+.ch{display:flex;align-items:center;gap:18px}
+.n{width:56px;height:56px;border-radius:16px;background:var(--c);color:#070a10;font-weight:900;font-size:32px;display:flex;align-items:center;justify-content:center;flex:none}
+.ch h3{margin:0;font-weight:900;font-size:44px;letter-spacing:-.02em;flex:1}
+.cx{font-family:"Geist Mono",monospace;font-weight:700;font-size:22px;color:var(--c);border:2px solid var(--c);border-radius:10px;padding:4px 12px;white-space:nowrap}
+.row{margin-top:16px;font-size:28px;line-height:1.35;display:grid;grid-template-columns:132px 1fr;align-items:baseline}
+.row b{font-family:"Geist Mono",monospace;font-size:22px;letter-spacing:.1em;color:#6b7486}
+pre{margin:18px 0 0;background:#070a10;border:2px solid #161d2a;border-radius:16px;padding:18px 22px;font-family:"Geist Mono",monospace;font-weight:500;font-size:23px;line-height:1.45;color:#cfd5e0;white-space:pre;overflow:hidden}
+pre i{font-style:normal;color:#6b7486}
+pre u{text-decoration:none;color:#ff5fa2}
+.tip{margin-top:12px;font-size:24px;color:#aab3c2}
+.foot{margin-top:40px;border-radius:24px;padding:30px;background:linear-gradient(135deg,#2a0f22,#0d121b);border:2px solid #ff5fa255;text-align:center}
+.foot .a{font-weight:900;font-size:40px}
+.foot .b{margin-top:10px;font-size:28px;color:#cfd5e0}
+.foot .c{margin-top:16px;font-family:"Geist Mono",monospace;font-weight:700;font-size:34px;color:#3fb6c9}
+</style></head><body>
+<div id="p">
+ <div class="top"><span class="h">cracktech.app</span><span class="f">CHEAT SHEET</span></div>
+ <h1>7 Interval<br><em>Patterns</em></h1>
+ <div class="lead">Every interval question in a coding interview is one of these. Python, interview-ready.</div>
+
+ <div class="pick"><h2>WHICH ONE? READ THE QUESTION FOR…</h2><div>
+  <span>"combine / overlapping"</span><span>1 · Merge</span>
+  <span>"common times in two lists"</span><span>2 · Two pointers</span>
+  <span>"most at once / busiest"</span><span>3 · Line sweep</span>
+  <span>"how many rooms / machines"</span><span>4 · Sweep or heap</span>
+  <span>"split so nothing repeats"</span><span>5 · Last index</span>
+  <span>"fewest points to hit all"</span><span>6 · Sort by end</span>
+  <span>"gaps / free time"</span><span>7 · Merge, then gaps</span>
+ </div></div>
+
+ <div class="card" style="--c:hsl(190,92%,64%)"><div class="ch"><div class="n">1</div><h3>Merge Intervals</h3><span class="cx">O(n log n)</span></div>
+  <div class="row"><b>USE WHEN</b>ranges may overlap and you need them combined.</div>
+  <div class="row"><b>TRICK</b>sort by start; if it starts before the last one ends, extend.</div>
+<pre>iv.sort()
+out = []
+for s, e in iv:
+    if out and s &lt;= out[-1][1]:
+        out[-1][1] = max(out[-1][1], e)   <i># overlap: extend</i>
+    else:
+        out.append([s, e])</pre></div>
+
+ <div class="card" style="--c:hsl(212,92%,62%)"><div class="ch"><div class="n">2</div><h3>Interval Intersection</h3><span class="cx">O(m + n)</span></div>
+  <div class="row"><b>USE WHEN</b>two sorted lists; find where they overlap.</div>
+  <div class="row"><b>TRICK</b>overlap = [max of starts, min of ends]; move the one that ends first.</div>
+<pre>i = j = 0
+while i &lt; len(a) and j &lt; len(b):
+    lo = max(a[i][0], b[j][0])
+    hi = min(a[i][1], b[j][1])
+    if lo &lt;= hi: out.append([lo, hi])
+    if a[i][1] &lt; b[j][1]: i += 1   <i># ends first: move</i>
+    else: j += 1</pre></div>
+
+ <div class="card" style="--c:hsl(236,92%,66%)"><div class="ch"><div class="n">3</div><h3>Line Sweep</h3><span class="cx">O(n log n)</span></div>
+  <div class="row"><b>USE WHEN</b>"most at the same time", busiest moment, max overlap.</div>
+  <div class="row"><b>TRICK</b>+1 at every start, −1 at every end; keep a running sum.</div>
+<pre>ev = sorted([(s, <u>1</u>) for s, e in iv] +
+            [(e, <u>-1</u>) for s, e in iv])
+cur = best = 0
+for t, d in ev:
+    cur += d
+    best = max(best, cur)</pre>
+  <div class="tip">Same time? −1 sorts before +1, so someone leaving at 5 frees a spot for someone arriving at 5.</div></div>
+
+ <div class="card" style="--c:hsl(262,90%,64%)"><div class="ch"><div class="n">4</div><h3>Meeting Rooms II</h3><span class="cx">O(n log n)</span></div>
+  <div class="row"><b>USE WHEN</b>minimum rooms, machines, platforms…</div>
+  <div class="row"><b>TRICK</b>rooms = max overlap (pattern 3), or a min-heap of end times.</div>
+<pre>iv.sort(); ends = []                  <i># heap of end times</i>
+for s, e in iv:
+    if ends and ends[0] &lt;= s:
+        heapq.heappop(ends)            <i># reuse a freed room</i>
+    heapq.heappush(ends, e)
+return len(ends)</pre></div>
+
+ <div class="card" style="--c:hsl(290,88%,62%)"><div class="ch"><div class="n">5</div><h3>Partition Labels</h3><span class="cx">O(n)</span></div>
+  <div class="row"><b>USE WHEN</b>split a string so each letter is in one piece.</div>
+  <div class="row"><b>TRICK</b>each letter spans first → last index; stretch, cut when you reach it.</div>
+<pre>last = {c: i for i, c in enumerate(s)}
+start = end = 0
+for i, c in enumerate(s):
+    end = max(end, last[c])            <i># stretch</i>
+    if i == end:                       <i># safe to cut</i>
+        out.append(i - start + 1); start = i + 1</pre></div>
+
+ <div class="card" style="--c:hsl(318,92%,62%)"><div class="ch"><div class="n">6</div><h3>Min Arrows (Burst Balloons)</h3><span class="cx">O(n log n)</span></div>
+  <div class="row"><b>USE WHEN</b>fewest points that hit every interval.</div>
+  <div class="row"><b>TRICK</b>sort by end; shoot at the first end; skip what it hits.</div>
+<pre>p.sort(key=lambda x: x[1])            <i># by right edge</i>
+n, x = 0, float('-inf')
+for s, e in p:
+    if s &gt; x:                          <i># not hit yet</i>
+        n += 1; x = e</pre></div>
+
+ <div class="card" style="--c:hsl(342,92%,60%)"><div class="ch"><div class="n">7</div><h3>Employee Free Time</h3><span class="cx">O(N log N)</span></div>
+  <div class="row"><b>USE WHEN</b>common free time across many schedules.</div>
+  <div class="row"><b>TRICK</b>flatten and sort everyone's busy times; every gap is free time.</div>
+<pre>iv = sorted(x for emp in sched for x in emp)
+end = iv[0][1]
+for s, e in iv[1:]:
+    if s &gt; end: free.append([end, s])  <i># a gap!</i>
+    end = max(end, e)</pre></div>
+
+ <div class="foot"><div class="a">Interview coming up? 🚀</div><div class="b">Free practice sessions and 1:1 mentorship with an engineer who conducts real interviews</div><div class="c">cracktech.app</div></div>
+</div>
+</body></html>

@@ -3,7 +3,7 @@
    Keep it valid JSON between "window.CF = " and the final ";" (double quotes, no trailing commas),
    because the answer-key generator parses it. */
 window.CF = {
-  "title": "Google culture-fit practice test",
+  "title": "Google Hiring Assessment practice test",
   "company": "Google",
   "values": "Google’s published values",
   "minutes": 70,

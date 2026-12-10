@@ -1,0 +1,130 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Interval Patterns · Day 5/7: Partition Labels, explained with intervals (18 s loop, DFS palette, captions, no code).
+     1) Puzzle: cut "abcabdeefgf" into the most pieces, each letter in one piece. 2) A wrong cut splits the a's.
+     3) A bar per letter from its first to its last spot (= intervals). 4) Overlapping bars merge into 4 blocks (Day 1 again).
+     5) Shortcut: walk the string, stretch "reach" to each letter's last spot, cut when you reach it. 6) 4 pieces.
+     144 BPM, 44 beats (11 bars), every event on the beat. Music: bfs_music.py 144 44. -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000}
+:root{--bg:#070a10;--panel:#0d121b;--edge:#1c2433;--dim:#6b7486;--ink:#e8ecf3;--pink:#ff5fa2}
+#v{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Geist,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;transform:translate(-5px,170px) scale(.898)}
+.handle{position:absolute;left:0;right:0;top:100px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:28px;letter-spacing:.06em;color:#3fb6c9}
+.tag{position:absolute;left:0;right:0;top:146px;text-align:center;opacity:0}
+.tag span{font-family:"Geist Mono",monospace;font-weight:700;font-size:21px;padding:5px 14px;border-radius:9px;background:#ff5fa2;color:#1a0610}
+.hook{position:absolute;left:30px;right:30px;top:190px;text-align:center;font-weight:900;font-size:70px;line-height:1.04;letter-spacing:-.03em}
+.hook em{font-style:normal;color:#070a10;background:var(--pink);padding:0 14px;border-radius:14px}
+.hook small{display:block;margin-top:14px;font-weight:700;font-size:34px;letter-spacing:0;color:#aab3c2}
+.panel{position:absolute;left:50px;right:50px;top:396px;height:790px;background:var(--panel);border:2px solid var(--edge);border-radius:28px}
+.cap{position:absolute;left:30px;right:30px;top:1212px;text-align:center;font-weight:900;font-size:58px;letter-spacing:-.02em;line-height:1.1}
+.cap em{font-style:normal;color:var(--pink)}
+.counter{position:absolute;left:0;right:0;top:1300px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:44px;color:#cfd5e0}
+svg#g{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#endscreen{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#2a0f22 0%,#070a10 60%);opacity:0;z-index:5}
+.es{position:absolute;left:0;right:0;top:560px;display:flex;flex-direction:column;align-items:center;gap:28px}
+.esbtn{font-weight:900;font-size:76px;color:#fff;background:#0095f6;padding:20px 80px;border-radius:999px;box-shadow:0 0 50px rgba(0,149,246,.6)}
+.eshandle{font-family:"Geist Mono",monospace;font-weight:700;font-size:62px;color:#3fb6c9}
+.essub{font-weight:800;font-size:40px;line-height:1.3;color:#e8ecf3;text-align:center}
+.esnext{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:18px 36px;border-radius:22px;border:2px solid #ff5fa266;background:#ff5fa214}
+.esnext small{font-family:"Geist Mono",monospace;font-weight:700;font-size:24px;letter-spacing:.14em;color:#ff5fa2}
+.esnext span{font-weight:900;font-size:42px;color:#fff}
+</style></head><body>
+<div id="v"><div id="stage">
+ <div class="handle">cracktech.app</div>
+ <div class="tag" id="tag"><span>PARTITION LABELS</span></div>
+ <div class="hook">Cut into the <em>most</em> pieces ✂️<small>each letter can be in only one piece</small></div>
+ <div class="panel"></div>
+ <svg id="g"><defs><filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="gg"></g></svg>
+ <div class="cap" id="cap"></div>
+ <div class="counter" id="counter"></div>
+</div>
+ <div id="endscreen"><div class="es">
+  <div class="esbtn">Follow</div>
+  <div class="eshandle">cracktech.app</div>
+  <div class="essub">for the interval series<br>&amp; many more 🚀</div>
+  <div class="esnext"><small>INTERVAL PATTERNS · DAY 5/7</small><span>Tomorrow: Burst Balloons 🎈</span></div>
+ </div></div>
+</div>
+<script>
+const BPM = 144, BEAT = 60 / BPM, TOTAL = 44;                                    // 18.33 s; times below in beats
+const DC = d => `hsl(${190 + d * 16}, 92%, ${64 - d * 1.2}%)`, PINK = '#ff5fa2', RED = '#ff4d6d';
+const S = 'abcabdeefgf', N = S.length, LET = [...new Set(S)], COL = c => DC(LET.indexOf(c) * 1.9);
+const FIRST = {}, LAST = {}; [...S].forEach((c, i) => { if (!(c in FIRST)) FIRST[c] = i; LAST[c] = i; });
+// greedy partition: reach = furthest last spot so far, cut when i reaches it
+const REACH = [], CUTS = [], GRP = []; { let end = 0, g = 0; [...S].forEach((c, i) => { end = Math.max(end, LAST[c]); REACH.push(end); GRP.push(g); if (i === end) { CUTS.push(i); g++; } }); }
+const GROUPS = CUTS.map((e, g) => [g ? CUTS[g - 1] + 1 : 0, e]);
+const WRONG = 6, BAR0 = 10, MERGE = 18, WALK0 = 22, ANSWER = 33, END_IN = 37, RESET = 38, END_OUT = 43;
+const CAPS = [[WRONG, 9.5, 'Can\'t split an <em>"a"</em> ❌'], [9.5, MERGE, 'Each letter: <em>first → last</em>'], [MERGE, 21.5, 'Overlaps <em>stay together</em>'],
+  [21.5, 27, 'Stretch to the <em>last spot</em>…'], [27, ANSWER, '…reach it? <em>✂️ cut</em>'], [ANSWER, END_IN, '<em>4 pieces</em> ✅']];
+const stepT = i => WALK0 + i;                                                     // pointer reaches index i
+window.SFX = [{ t: +(WRONG * BEAT).toFixed(4), kind: 'seen', lvl: 0 }];
+LET.forEach((c, k) => window.SFX.push({ t: +((BAR0 + k) * BEAT).toFixed(4), kind: 'enq', lvl: k + 1 }));
+window.SFX.push({ t: +((MERGE + 1) * BEAT).toFixed(4), kind: 'drop', lvl: 2 });
+for (let i = 0; i < N; i++) window.SFX.push({ t: +(stepT(i) * BEAT).toFixed(4), kind: CUTS.includes(i) ? 'brick' : 'pop', lvl: REACH[i] - i + 1 });
+window.SFX.push({ t: +(ANSWER * BEAT).toFixed(4), kind: 'clear', lvl: 0 });
+const ease = p => 1 - Math.pow(1 - p, 3), clamp = p => Math.max(0, Math.min(1, p)), mix = (a, b, p) => a + (b - a) * p;
+const $ = id => document.getElementById(id);
+const TW = 74, TX = i => 83 + i * 84, TY = 486, TH = 100, ROW = k => 640 + k * 58, BH = 42, LANE = 1092;
+const GAPX = i => TX(i) + TW + 5;                                                 // the gap after index i
+window.setup = () => {};
+window.setT = t => {
+  const b0 = (t / BEAT) % TOTAL, b = b0 >= RESET ? 0 : b0;
+  const spread = ease(clamp((b - ANSWER) / .8)), shift = i => (GRP[i] - (GROUPS.length - 1) / 2) * 18 * spread;
+  const walkI = b < WALK0 ? -1 : Math.min(N - 1, Math.floor(b - WALK0)), reach = walkI >= 0 ? REACH[walkI] : -1;
+  let s = '', top = '';
+  // letter tiles
+  [...S].forEach((c, i) => {
+    const wrong = b >= WRONG && b < 9.5 && c === 'a', wf = wrong ? .5 + .5 * Math.sin((b - WRONG) * Math.PI * 2) : 0;
+    const cur = walkI === i && b < ANSWER, x = TX(i) + shift(i), pop = cur && b - stepT(i) < .4 ? 1 + .12 * Math.sin(Math.PI * (b - stepT(i)) / .4) : 1;
+    const col = wrong ? RED : COL(c), inWalk = b >= WALK0 && b < ANSWER && i <= walkI;
+    s += `<g transform="translate(${x + TW / 2} ${TY + TH / 2}) scale(${pop}) translate(${-x - TW / 2} ${-TY - TH / 2})"><rect x="${x}" y="${TY}" width="${TW}" height="${TH}" rx="16" fill="${col}" fill-opacity="${b >= WALK0 && b < ANSWER && !inWalk ? .4 : .92}" stroke="${wrong ? '#fff' : col}" stroke-width="${wrong ? 4 * wf : 2}" ${wrong || cur ? 'filter="url(#glow)"' : ''}/>`;
+    s += `<text x="${x + TW / 2}" y="${TY + 68}" text-anchor="middle" font-family="Geist" font-weight="900" font-size="56" fill="#060a10">${c}</text></g>`; });
+  // puzzle: scissors hovering over the string, then a wrong cut after "abc"
+  if (b < 9.5) { const gx = GAPX(2), hx = b < 4 ? mix(TX(1), TX(8), .5 + .5 * Math.sin(b * Math.PI / 4)) : b < WRONG ? mix(mix(TX(1), TX(8), .5 + .5 * Math.sin(4 * Math.PI / 4)), gx, ease(clamp((b - 4) / 1.6))) : gx;
+    const o = b > 8.8 ? clamp((9.5 - b) / .7) : 1;
+    top += `<text x="${hx}" y="${TY - 18 + (b >= WRONG && b < WRONG + .4 ? 30 * Math.sin(Math.PI * (b - WRONG) / .4) : 0)}" text-anchor="middle" font-size="62" opacity="${o}" transform="rotate(90 ${hx} ${TY - 38})">✂️</text>`;
+    if (b >= WRONG) { top += `<line x1="${gx}" y1="${TY - 10}" x2="${gx}" y2="${TY + TH + 14}" stroke="${RED}" stroke-width="6" stroke-dasharray="10 7" opacity="${o}"/>`;
+      top += `<text x="${gx}" y="${TY + TH + 64}" text-anchor="middle" font-family="Geist" font-weight="900" font-size="38" fill="${RED}" opacity="${o}">a … | … a</text>`; } }
+  // letter bars: first -> last, one row each, then they slide into one lane and merge
+  const mp = ease(clamp((b - MERGE) / 1)), dimBars = b >= WALK0 ? mix(1, .35, clamp((b - WALK0) / .6)) : 1;
+  LET.forEach((c, k) => { const g = clamp((b - BAR0 - k) / .8); if (g <= 0) return;
+    const x0 = TX(FIRST[c]) + shift(FIRST[c]), x1 = mix(TX(FIRST[c]) + TW, TX(LAST[c]) + TW, ease(g)) + shift(LAST[c]) * ease(g), y = mix(ROW(k), LANE, mp), h = mix(BH, 56, mp);
+    s += `<g opacity="${(mp < 1 ? 1 : 0) * dimBars}"><rect x="${x0}" y="${y}" width="${x1 - x0}" height="${h}" rx="12" fill="${COL(c)}" fill-opacity=".85" stroke="${COL(c)}" stroke-width="2"/>`;
+    s += `<text x="${x0 + 16}" y="${y + 30}" font-family="Geist" font-weight="900" font-size="26" fill="#060a10">${c}</text>`;
+    if (mp === 0) { [FIRST[c], LAST[c]].forEach((i, j) => { if (j && g < 1) return; s += `<line x1="${TX(i) + TW / 2}" y1="${TY + TH + 6}" x2="${TX(i) + TW / 2}" y2="${ROW(k)}" stroke="${COL(c)}" stroke-width="2" stroke-opacity=".45" stroke-dasharray="4 6"/>`; }); }
+    s += `</g>`; });
+  // merged blocks: one per piece
+  if (mp >= 1) GROUPS.forEach(([a, e], gi) => { const x0 = TX(a) + shift(a), x1 = TX(e) + TW + shift(e), pop = b - MERGE - 1 < .4 ? 1 + .08 * Math.sin(Math.PI * (b - MERGE - 1) / .4) : 1;
+    s += `<rect x="${x0}" y="${LANE - (pop - 1) * 40}" width="${x1 - x0}" height="${56 * pop}" rx="14" fill="${COL(S[a])}" fill-opacity="${.9 * dimBars}" stroke="${COL(S[a])}" stroke-width="3" ${dimBars === 1 ? 'filter="url(#glow)"' : ''}/>`;
+    s += `<text x="${(x0 + x1) / 2}" y="${LANE + 40}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="30" fill="#060a10" opacity="${dimBars}">${S.slice(a, e + 1)}</text>`; });
+  // gaps between merged blocks (dashed), before the walk
+  if (b >= MERGE + 1.5 && b < WALK0 + .6) { const o = clamp((b - MERGE - 1.5) / .5) * clamp((WALK0 + .6 - b) / .6);
+    CUTS.slice(0, -1).forEach(i => top += `<line x1="${GAPX(i)}" y1="${TY - 6}" x2="${GAPX(i)}" y2="${LANE + 70}" stroke="#fff" stroke-width="3" stroke-dasharray="8 8" opacity="${o * .7}"/>`); }
+  // walk: pointer under the tiles, pink "reach" flag over the furthest last spot
+  if (b >= WALK0 && b < ANSWER) {
+    const pi = Math.min(N - 1, (b - WALK0)), px = TX(0) + TW / 2 + Math.min(1, (pi % 1) / .35 + Math.floor(pi) - Math.floor(pi)) * 0 + TX(Math.floor(pi)) - TX(0);
+    top += `<path d="M${px - 16} ${TY + TH + 34} L${px + 16} ${TY + TH + 34} L${px} ${TY + TH + 12} Z" fill="#fff"/><text x="${px}" y="${TY + TH + 64}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="22" fill="#fff">i</text>`;
+    const prev = walkI > 0 ? REACH[walkI - 1] : reach, rp = ease(clamp((b - stepT(walkI)) / .35)), rx = mix(TX(prev), TX(reach), walkI > 0 ? rp : 1) + TW / 2;
+    top += `<rect x="${rx - TW / 2 - 4}" y="${TY - 4}" width="${TW + 8}" height="${TH + 8}" rx="18" fill="none" stroke="${PINK}" stroke-width="5" filter="url(#glow)"/>`;
+    top += `<rect x="${rx - 50}" y="${TY - 50}" width="100" height="36" rx="10" fill="${PINK}"/><text x="${rx}" y="${TY - 24}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="22" fill="#1a0610">reach</text>`;
+    // last-spot arrow from the current letter to its last occurrence
+    if (LAST[S[walkI]] > walkI) { const ax = TX(walkI) + TW / 2, bx = TX(LAST[S[walkI]]) + TW / 2, o = clamp(1 - (b - stepT(walkI) - .6) / .4);
+      top += `<path d="M${ax} ${TY + TH + 4} Q${(ax + bx) / 2} ${TY + TH + 70} ${bx} ${TY + TH + 4}" fill="none" stroke="${COL(S[walkI])}" stroke-width="4" opacity="${o}"/>`; } }
+  // cuts made so far (solid pink), snip burst when made
+  if (b >= WALK0) CUTS.slice(0, -1).forEach(i => { const dt = b - stepT(i); if (dt < 0) return; const gx = GAPX(i) + (shift(i) + shift(i + 1)) / 2, p = ease(clamp(dt / .3));
+    top += `<line x1="${gx}" y1="${TY - 14}" x2="${gx}" y2="${mix(TY - 14, LANE + 70, p)}" stroke="${PINK}" stroke-width="6" filter="url(#glow)" opacity="${b >= ANSWER ? 1 - spread : 1}"/>`;
+    if (dt < 1.4 && b < ANSWER) top += `<text x="${gx}" y="${TY - 60}" text-anchor="middle" font-size="${54 + 14 * Math.sin(Math.PI * clamp(dt / .4))}" opacity="${clamp((1.4 - dt) / .4)}">✂️</text>`; });
+  $('gg').innerHTML = s + top;
+  // caption
+  const cp = CAPS.find(([a, e]) => b >= a && b < e);
+  if (cp) { const k = clamp((b - cp[0]) / .35); $('cap').innerHTML = cp[2]; $('cap').style.opacity = k; $('cap').style.transform = `translateY(${12 * (1 - k)}px) scale(${1 + .06 * Math.sin(Math.PI * k)})`; }
+  else $('cap').style.opacity = 0;
+  if (b >= ANSWER) { $('counter').textContent = GROUPS.map(([a, e]) => S.slice(a, e + 1)).join(' · ') + '  →  ' + GROUPS.map(([a, e]) => e - a + 1).join(', '); $('counter').style.opacity = clamp((b - ANSWER - .3) / .5); }
+  else if (b >= WALK0) { $('counter').textContent = `i = ${walkI}   reach = ${reach}`; $('counter').style.opacity = clamp((b - WALK0) / .4); }
+  else $('counter').style.opacity = 0;
+  $('tag').style.opacity = clamp((b - 7) / .6);
+  $('endscreen').style.opacity = clamp((b0 - END_IN) / .6) * (1 - clamp((b0 - END_OUT) / .9));
+  document.querySelector('.esbtn').style.transform = `scale(${.8 + .2 * ease(clamp((b0 - END_IN - .3) / .6))})`;
+};
+</script></body></html>

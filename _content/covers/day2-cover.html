@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Interval Patterns · Day 2 cover (1080x1920, bold hook, no code). Everything important sits inside the 3:4 grid crop
+     (y 240-1680) and clear of the Reel buttons. Render: node shot.js "$PWD/day2-cover.html" out/day2/day2-cover.png 1080 1920 -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@700;800;900&family=Geist+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000}
+#v{width:1080px;height:1920px;position:relative;overflow:hidden;background:#05070c;color:#fff;font-family:Geist,sans-serif}
+#v::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 40% at 50% 62%,rgba(47,226,138,.22),transparent 70%),radial-gradient(ellipse 60% 30% at 50% 20%,rgba(255,182,39,.12),transparent 70%)}
+#v::after{content:"";position:absolute;inset:0;background-image:radial-gradient(#141821 2px,transparent 2px);background-size:36px 36px;opacity:.7}
+.z{position:absolute;left:0;right:0;z-index:2;text-align:center}
+.handle{top:300px;font-family:"Geist Mono",monospace;font-size:34px;letter-spacing:.08em;color:#3fb6c9}
+.badges{top:360px;display:flex;justify-content:center;gap:16px}
+.badges span{font-family:"Geist Mono",monospace;font-size:30px;padding:10px 22px;border-radius:14px}
+.b1{background:#fff;color:#05070c}.b2{background:#ffb627;color:#1a1002}
+h1{top:440px;margin:0;font-weight:900;font-size:150px;line-height:.92;letter-spacing:-.045em;text-transform:uppercase}
+h1 em{font-style:normal;color:#05070c;background:#2fe28a;padding:0 22px;border-radius:24px;box-shadow:0 0 80px rgba(47,226,138,.55);display:inline-block;margin-top:14px}
+.sub{top:800px;font-weight:800;font-size:52px;color:#e8ecf3}
+.sub b{color:#ffb627}
+svg{position:absolute;left:0;top:0;z-index:2}
+.name{top:1330px;font-weight:900;font-size:64px;letter-spacing:-.02em}
+.pill{top:1430px;display:flex;justify-content:center}
+.pill span{font-weight:800;font-size:40px;padding:14px 34px;border-radius:999px;border:4px solid #2fe28a;color:#2fe28a;background:rgba(47,226,138,.1)}
+</style></head><body>
+<div id="v">
+ <div class="z handle">cracktech.app</div>
+ <div class="z badges"><span class="b1">INTERVAL PATTERNS</span><span class="b2">DAY 2/7</span></div>
+ <h1 class="z">Find every<br><em>overlap</em></h1>
+ <div class="z sub">two lists · <b>one pass</b> ⚡</div>
+ <svg id="g" width="1080" height="1920"></svg>
+ <div class="z name">Interval Intersection</div>
+ <div class="z pill"><span>Watch it in 20 sec →</span></div>
+</div>
+<script>
+const A = [[0, 3], [5, 9], [11, 14], [16, 20]], B = [[2, 6], [8, 12], [15, 17], [19, 21]];
+const L = 150, R = 940, X = v => L + v * (R - L) / 21, YA = 960, YB = 1110, H = 92, OK = '#2fe28a';
+let s = `<defs><filter id="gl" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+// overlaps first (behind), as glowing green columns
+const ov = []; let i = 0, j = 0; while (i < A.length && j < B.length) { const lo = Math.max(A[i][0], B[j][0]), hi = Math.min(A[i][1], B[j][1]); if (lo <= hi) ov.push([lo, hi]); if (A[i][1] < B[j][1]) i++; else j++; }
+ov.forEach(([lo, hi]) => { const w = Math.max(26, X(hi) - X(lo)), x = (X(lo) + X(hi)) / 2 - w / 2;
+  s += `<rect x="${x}" y="${YA - 24}" width="${w}" height="${YB + H + 24 - (YA - 24)}" rx="16" fill="${OK}" fill-opacity=".9" filter="url(#gl)"/>`; });
+const bar = ([a, e], y, col) => `<rect x="${X(a)}" y="${y}" width="${X(e) - X(a)}" height="${H}" rx="24" fill="${col}" fill-opacity=".28" stroke="${col}" stroke-width="7"/>`;
+A.forEach(v => s += bar(v, YA, '#4cc9ff')); B.forEach(v => s += bar(v, YB, '#c48bff'));
+s += `<text x="70" y="${YA + 64}" font-family="Geist Mono" font-weight="700" font-size="50" fill="#4cc9ff">A</text><text x="70" y="${YB + 64}" font-family="Geist Mono" font-weight="700" font-size="50" fill="#c48bff">B</text>`;
+document.getElementById('g').innerHTML = s;
+</script></body></html>

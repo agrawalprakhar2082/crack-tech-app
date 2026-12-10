@@ -231,7 +231,7 @@ practice_assets["judge.js"] = runner_paths["judge.js"]
 FileUtils.cp(File.join(ROOT, "_practice/og.png"), File.join(ROOT, "practice/og.png"))
 write("practice/index.html", page.call(
   title: "Practice interviews — Crack Tech",
-  description: "Free 45-minute interview practice: fifteen coding practice sets with runnable tests, six AI coding rounds, six system design rounds, three behavioral rounds, and Google culture-fit and Amazon behavioral screening practice tests. Code in your language, draw your design, write or dictate your answers, then send them for review.",
+  description: "Free 45-minute interview practice: fifteen coding practice sets with runnable tests, six AI coding rounds, six system design rounds, three behavioral rounds, and Google Hiring Assessment and Amazon behavioral screening practice tests. Code in your language, draw your design, write or dictate your answers, then send them for review.",
   path: "/practice/",
   image: "#{SITE}/practice/og.png",
   header: header_for.call("/practice/", "Practice"),
@@ -270,10 +270,10 @@ end
 CULTURE_TESTS = [
   {
     src: "questions.js", dir: "culture-fit", minutes: 70, questions: 70,
-    title: "Google culture-fit practice test",
-    description: "A free, unofficial Google culture-fit practice test (about 70 minutes): 44 work-style statements, 12 most/least-like-me blocks and 14 workplace scenarios, scored in your browser with every answer explained.",
+    title: "Google Hiring Assessment practice test",
+    description: "A free, unofficial Google Hiring Assessment practice test (about 70 minutes): 44 work-style statements, 12 most/least-like-me blocks and 14 workplace scenarios, scored in your browser with every answer explained.",
     h1: "Know how you <em>come across</em> before the real test.",
-    lede: "Google looks for culture fit (“Googleyness”) as well as skills. This free, unofficial practice test is modelled on Google’s published values and follows the usual format: rate statements, pick what's most and least like you, and choose how you'd act in real workplace situations. You get a score, a values profile and every answer explained."
+    lede: "Before your interview loop, Google may ask you to take its Hiring Assessment: a work-style questionnaire about how you work (“Googleyness”), separate from the coding rounds. This free, unofficial practice test is modelled on Google’s published values and follows the formats candidates describe: rate statements, pick what's most and least like you, and choose how you'd act in real workplace situations. You get a score, a values profile and every answer explained."
   },
   {
     src: "amazon.js", dir: "amazon-behavioral", minutes: 50, questions: 84,

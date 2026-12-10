@@ -1,0 +1,126 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Dijkstra as a QUIZ Reel: "Fastest way home?" (16.7 s loop, DFS palette, captions, no code).
+     Options on screen (every option is a real route: 10, 9, 8, 7 min), 3-2-1, the fewest-roads trap (10 min), then the key picture:
+     pulses spread from You along every road at the same speed (1 minute = 1 beat); a junction's time is final the first time a pulse
+     arrives, later pulses fizzle. Trace the route back, answer C (7 min), one-line takeaway, end card "Comment GRAPHS" (cheat sheet by DM).
+     144 BPM, 40 beats (10 bars), every event on the beat. Music: bfs_music.py 144 40. Map checked in Python: S0 B1 A3 C4 H7. -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000}
+:root{--bg:#070a10;--panel:#0d121b;--edge:#1c2433;--dim:#6b7486;--ink:#e8ecf3;--pink:#ff5fa2;--ok:#2fe28a}
+#v{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Geist,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;transform:translate(-5px,170px) scale(.898)}
+.handle{position:absolute;left:0;right:0;top:100px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:28px;letter-spacing:.06em;color:#3fb6c9}
+.tag{position:absolute;left:0;right:0;top:146px;text-align:center;opacity:0}
+.tag span{font-family:"Geist Mono",monospace;font-weight:700;font-size:21px;padding:5px 14px;border-radius:9px;background:#ff5fa2;color:#1a0610}
+.hook{position:absolute;left:30px;right:30px;top:200px;text-align:center;font-weight:900;font-size:84px;line-height:1.04;letter-spacing:-.03em}
+.hook em{font-style:normal;color:#070a10;background:var(--pink);padding:0 14px;border-radius:14px}
+.panel{position:absolute;left:50px;right:50px;top:396px;height:510px;background:var(--panel);border:2px solid var(--edge);border-radius:28px}
+.opts{position:absolute;left:50px;right:50px;top:930px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.opt{display:flex;align-items:center;gap:18px;height:104px;padding:0 22px;border-radius:24px;background:#0d121b;border:3px solid #26304a;font-weight:900;font-size:42px;opacity:0}
+.opt b{flex:none;width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e8ecf3;color:#070a10;font-size:36px}
+.cap{position:absolute;left:30px;right:30px;top:1180px;text-align:center;font-weight:900;font-size:56px;letter-spacing:-.02em;line-height:1.1}
+.cap em{font-style:normal;color:var(--pink)}
+.cd{position:absolute;left:0;right:0;top:1262px;text-align:center;font-weight:900;font-size:120px;color:var(--pink);opacity:0}
+svg#g{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#endscreen{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,#2a0f22 0%,#070a10 60%);opacity:0;z-index:5}
+.es{position:absolute;left:0;right:0;top:470px;display:flex;flex-direction:column;align-items:center;gap:26px}
+.eskw{font-weight:900;font-size:58px;color:#fff;text-align:center;line-height:1.25}
+.eskw span{display:inline-block;margin-top:10px;font-family:"Geist Mono",monospace;font-size:76px;color:#070a10;background:var(--pink);padding:4px 30px;border-radius:18px;box-shadow:0 0 50px rgba(255,95,162,.6)}
+.esfree{font-weight:800;font-size:40px;color:#e8ecf3;text-align:center;line-height:1.3}
+.esbtn{margin-top:26px;font-weight:900;font-size:66px;color:#fff;background:#0095f6;padding:16px 70px;border-radius:999px;box-shadow:0 0 50px rgba(0,149,246,.6)}
+.eshandle{font-family:"Geist Mono",monospace;font-weight:700;font-size:54px;color:#3fb6c9}
+</style></head><body>
+<div id="v"><div id="stage">
+ <div class="handle">cracktech.app</div>
+ <div class="tag" id="tag"><span>DIJKSTRA'S ALGORITHM</span></div>
+ <div class="hook">Fastest way <em>home?</em> 🏠</div>
+ <div class="panel"></div>
+ <svg id="g"><defs><filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g id="gg"></g></svg>
+ <div class="opts">
+  <div class="opt" id="o0"><b>A</b>10 min</div>
+  <div class="opt" id="o1"><b>B</b>9 min</div>
+  <div class="opt" id="o2"><b>C</b>7 min</div>
+  <div class="opt" id="o3"><b>D</b>8 min</div>
+ </div>
+ <div class="cap" id="cap"></div>
+ <div class="cd" id="cd"></div>
+</div>
+ <div id="endscreen"><div class="es">
+  <div class="eskw">📄 Comment<br><span>GRAPHS</span></div>
+  <div class="esfree">for the free cheat sheet:<br>BFS, DFS, Dijkstra &amp; more</div>
+  <div class="esbtn">Follow</div>
+  <div class="eshandle">cracktech.app</div>
+ </div></div>
+</div>
+<script>
+const BPM = 144, BEAT = 60 / BPM, TOTAL = 40;                                    // 16.67 s; times below in beats
+const DC = d => `hsl(${190 + d * 16}, 92%, ${64 - d * 1.2}%)`, PINK = '#ff5fa2', OK = '#2fe28a', RED = '#ff4d6d';
+const N = { S: [150, 650, 'You'], A: [420, 486, 'A'], B: [400, 836, 'B'], C: [680, 660, 'C'], H: [930, 560, '🏠'] };
+const E = [['S', 'A', 4], ['S', 'B', 1], ['B', 'A', 2], ['B', 'C', 5], ['A', 'C', 1], ['A', 'H', 6], ['C', 'H', 3]];
+// Dijkstra (also the wave): dist, prev; pulses go from each node u to neighbours not yet reached when u is reached
+const G = {}; E.forEach(([u, v, w]) => { (G[u] = G[u] || []).push([v, w]); (G[v] = G[v] || []).push([u, w]); });
+const D = { S: 0 }, PREV = {}; { const done = new Set(); while (done.size < 5) { const u = Object.keys(D).filter(k => !done.has(k)).sort((a, b) => D[a] - D[b])[0]; done.add(u);
+  G[u].forEach(([v, w]) => { if (!(v in D) || D[u] + w < D[v]) { D[v] = D[u] + w; PREV[v] = u; } }); } }
+const W0 = 14, OPT_T = [2, 3, 4, 5], CD = [7, 8, 9], TRAP = 10, TRACE = 23.5, ANSWER = 25, TAKE = 27, END_IN = 30, RESET = 31, END_OUT = 38.6, RIGHT = 2;
+const PULSES = []; E.forEach(([u, v, w]) => [[u, v], [v, u]].forEach(([a, b]) => { if (D[b] > D[a]) PULSES.push({ a, b, w, t0: W0 + D[a], t1: W0 + D[a] + w, win: PREV[b] === a && D[a] + w === D[b] }); }));
+const ROUTE = ['H']; while (ROUTE[ROUTE.length - 1] !== 'S') ROUTE.push(PREV[ROUTE[ROUTE.length - 1]]); ROUTE.reverse();   // S B A C H
+const TRAPR = ['S', 'A', 'H'];
+const CAPS = [[2, TRAP, 'Comment <em>A, B, C or D</em> 👇'], [TRAP, W0, 'Fewest roads ≠ <em>fastest</em> ❌'], [W0, W0 + 4, 'Spread out at the <em>same speed</em>…'],
+  [W0 + 4, TRACE, 'First to arrive = <em>fastest</em> ⚡'], [TRACE, TAKE, '7 min. Answer: <em>C</em> ✅'], [TAKE, END_IN, 'That\'s <em>Dijkstra</em>: always visit<br>the closest spot next']];
+window.SFX = [];
+OPT_T.forEach((t, i) => window.SFX.push({ t: +(t * BEAT).toFixed(4), kind: 'enq', lvl: i + 1 }));
+CD.forEach((t, i) => window.SFX.push({ t: +(t * BEAT).toFixed(4), kind: 'pop', lvl: 3 - i }));
+window.SFX.push({ t: +((TRAP + 1) * BEAT).toFixed(4), kind: 'seen', lvl: 0 }, { t: +(W0 * BEAT).toFixed(4), kind: 'pop', lvl: 1 });
+PULSES.forEach(p => window.SFX.push({ t: +(p.t1 * BEAT).toFixed(4), kind: p.win ? 'enq' : 'seen', lvl: p.win ? D[p.b] : 0 }));
+window.SFX.push({ t: +(TRACE * BEAT).toFixed(4), kind: 'drop', lvl: 2 }, { t: +(ANSWER * BEAT).toFixed(4), kind: 'clear', lvl: 0 });
+const ease = p => 1 - Math.pow(1 - p, 3), clamp = p => Math.max(0, Math.min(1, p)), mix = (a, b, p) => a + (b - a) * p;
+const $ = id => document.getElementById(id);
+const onPath = (path, u, v) => path.some((x, i) => i && ((path[i - 1] === u && x === v) || (path[i - 1] === v && x === u)));
+window.setup = () => {};
+window.setT = t => {
+  const b0 = (t / BEAT) % TOTAL, b = b0 >= RESET ? 0 : b0;
+  const trapO = b >= TRAP && b < W0 ? clamp((b - TRAP) / .4) * clamp((W0 - b) / .5) : 0, traceP = clamp((b - TRACE) / 1.2);
+  let s = '', top = '', mid = '', lab = '';
+  // roads with their minutes
+  E.forEach(([u, v, w]) => { const [x1, y1] = N[u], [x2, y2] = N[v], mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    const fiz = PULSES.find(p => !p.win && ((p.a === u && p.b === v) || (p.a === v && p.b === u)) && b >= p.t1 && b < TRACE), tree = PULSES.find(p => p.win && ((p.a === u && p.b === v) || (p.a === v && p.b === u)) && b >= p.t1);
+    s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${tree && b < TRACE ? PINK : '#2a3446'}" stroke-width="${tree && b < TRACE ? 6 : 8}" stroke-opacity="${tree && b < TRACE ? .55 : 1}" stroke-linecap="round" ${fiz ? 'stroke-dasharray="4 12"' : ''}/>`;
+    if (trapO && onPath(TRAPR, u, v)) s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${RED}" stroke-width="10" stroke-linecap="round" opacity="${trapO}" filter="url(#glow)"/>`;
+    lab += `<g><rect x="${mx - 38}" y="${my - 22}" width="76" height="40" rx="12" fill="#0b0f17" stroke="#2a3446" stroke-width="2"/><text x="${mx}" y="${my + 7}" text-anchor="middle" font-family="Geist Mono" font-weight="700" font-size="22" fill="#cfd5e0">${w} min</text></g>`; });
+  // pulses: same speed everywhere (1 minute = 1 beat)
+  PULSES.forEach(p => { if (b < p.t0 || b >= TRACE) return; const [x1, y1] = N[p.a], [x2, y2] = N[p.b], q = clamp((b - p.t0) / p.w), x = mix(x1, x2, q), y = mix(y1, y2, q);
+    if (q < 1) { mid += `<line x1="${x1}" y1="${y1}" x2="${x}" y2="${y}" stroke="${PINK}" stroke-width="6" stroke-linecap="round" filter="url(#glow)"/>`; top += `<circle cx="${x}" cy="${y}" r="13" fill="#fff" filter="url(#glow)"/>`; }
+    else if (!p.win && b - p.t1 < 1.4) { const o = 1 - clamp((b - p.t1 - .6) / .8), [nx, ny] = N[p.b], dx = (x1 - nx), dy = (y1 - ny), L = Math.hypot(dx, dy), lx = nx + dx / L * 92, ly = ny + dy / L * 92;
+      top += `<g opacity="${o}"><rect x="${lx - 42}" y="${ly - 24}" width="84" height="44" rx="12" fill="#1a1f2a" stroke="${RED}" stroke-width="2"/><text x="${lx}" y="${ly + 8}" text-anchor="middle" font-family="Geist" font-weight="900" font-size="26" fill="${RED}">✗ ${D[p.a] + p.w}</text></g>`; } });
+  // the winning route traced back from home, and the trap route
+  if (traceP > 0) { let len = 0; const segs = ROUTE.slice(1).map((v, i) => { const [x1, y1] = N[ROUTE[i]], [x2, y2] = N[v], l = Math.hypot(x2 - x1, y2 - y1); len += l; return [x1, y1, x2, y2, l]; });
+    let left = len * traceP; segs.forEach(([x1, y1, x2, y2, l]) => { const q = clamp(left / l); left -= l; if (q > 0) mid += `<line x1="${x1}" y1="${y1}" x2="${mix(x1, x2, q)}" y2="${mix(y1, y2, q)}" stroke="${OK}" stroke-width="12" stroke-linecap="round" filter="url(#glow)"/>`; }); }
+  if (trapO && b >= TRAP + 1) top += `<text x="${N.A[0] + 250}" y="${N.A[1] - 4}" text-anchor="middle" font-family="Geist" font-weight="900" font-size="44" fill="${RED}" opacity="${trapO}">10 min ❌</text>`;
+  s += mid + lab;
+  // junctions: "?" until a pulse first arrives, then their final time
+  Object.entries(N).forEach(([k, [x, y, label]], i) => { const reached = b >= W0 + D[k] && b0 < RESET, dt = b - W0 - D[k], pop = reached && dt < .45 ? 1 + .25 * Math.sin(Math.PI * dt / .45) : 1;
+    const col = k === 'S' ? '#3fb6c9' : k === 'H' ? PINK : DC(i * 2.2), lit = reached || k === 'S', r = (k === 'S' || k === 'H' ? 52 : 42) * pop;
+    s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${lit ? col : '#0b0f17'}" stroke="${col}" stroke-width="5" ${lit ? 'filter="url(#glow)"' : ''}/>`;
+    s += `<text x="${x}" y="${y + (k === 'H' ? 16 : 11)}" text-anchor="middle" font-family="Geist" font-weight="900" font-size="${k === 'S' ? 28 : k === 'H' ? 46 : 34}" fill="${lit ? '#060a10' : col}">${label}</text>`;
+    if (k !== 'S') { const ty = k === 'B' ? y + 78 : y - 70;
+      top += `<g><rect x="${x - 46}" y="${ty - 28}" width="92" height="44" rx="12" fill="${reached ? (k === 'H' ? PINK : '#fff') : '#141b27'}" stroke="${reached ? 'none' : '#2a3446'}" stroke-width="2"/><text x="${x}" y="${ty + 4}" text-anchor="middle" font-family="Geist" font-weight="900" font-size="28" fill="${reached ? '#060a10' : '#5b6578'}">${reached ? D[k] + ' min' : '?'}</text></g>`; } });
+  $('gg').innerHTML = s + top;
+  // options: pop in, the trap option crossed during the trap, then the answer
+  OPT_T.forEach((ot, i) => { const el = $('o' + i), p = clamp((b - ot) / .3), pop = b - ot < .4 && b >= ot ? 1 + .08 * Math.sin(Math.PI * (b - ot) / .4) : 1;
+    const ans = b >= ANSWER, ap = clamp((b - ANSWER) / .4), win = i === RIGHT;
+    el.style.opacity = p * (ans && !win ? mix(1, .28, ap) : 1);
+    el.style.transform = `translateY(${18 * (1 - ease(p))}px) scale(${pop * (ans && win ? 1 + .06 * Math.sin(Math.PI * clamp((b - ANSWER) / .6)) : 1)})`;
+    el.style.borderColor = ans && win ? OK : (i === 0 && trapO > .5 ? RED : '#26304a'); el.style.boxShadow = ans && win ? `0 0 ${40 * ap}px rgba(47,226,138,.6)` : 'none';
+    el.querySelector('b').style.background = ans && win ? OK : '#e8ecf3'; });
+  const ci = CD.findIndex(c => b >= c && b < c + 1);
+  if (ci >= 0) { const dt = b - CD[ci]; $('cd').textContent = 3 - ci; $('cd').style.opacity = 1 - clamp((dt - .7) / .3); $('cd').style.transform = `scale(${1.3 - .3 * ease(clamp(dt / .3))})`; }
+  else $('cd').style.opacity = 0;
+  const cp = CAPS.find(([a, e]) => b >= a && b < e);
+  if (cp) { const k = clamp((b - cp[0]) / .35); $('cap').innerHTML = cp[2]; $('cap').style.opacity = k; $('cap').style.transform = `translateY(${12 * (1 - k)}px) scale(${1 + .06 * Math.sin(Math.PI * k)})`; }
+  else $('cap').style.opacity = 0;
+  $('tag').style.opacity = clamp((b - TAKE) / .6);
+  $('endscreen').style.opacity = clamp((b0 - END_IN) / .6) * (1 - clamp((b0 - END_OUT) / .9));
+  document.querySelector('.eskw span').style.transform = `scale(${.8 + .2 * ease(clamp((b0 - END_IN - .3) / .6))})`;
+};
+</script></body></html>
