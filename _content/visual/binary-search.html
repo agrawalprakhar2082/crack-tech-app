@@ -1,0 +1,143 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Binary Search loop Reel (DFS style: dark panels, pink pill header, glowing code line, big-O box, original 8-bit music).
+     16 sorted boxes, target 64: mid = 37 (drop left), 58 (drop left), 70 (drop right), 64 found = 4 checks (one by one: 13).
+     Then the payoff: 1,000,000 numbers -> 20 checks (ceil(log2(1,000,001)) = 20). Follow end card, then it fades back to frame 0.
+     144 BPM, 32 beats (13.3 s); every sound on the beat grid. Music: python3 bfs_music.py <dir> 144 32 -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700;800;900&family=Geist+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000}
+:root{--bg:#070a10;--panel:#0d121b;--edge:#1c2433;--dim:#6b7486;--ink:#e8ecf3;--green:#ff5fa2;--cyan:#4cc9ff;--red:#ff4d6d}
+#v{width:1080px;height:1920px;position:relative;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Geist,sans-serif}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0;transform:translate(-5px,170px) scale(.898)}
+.head{position:absolute;left:0;right:0;top:175px;display:flex;justify-content:center;align-items:center;gap:20px;font-weight:900;font-size:64px;letter-spacing:-.01em}
+.pill{background:var(--green);color:#1a0610;padding:4px 22px 8px;border-radius:16px}
+.handle{position:absolute;left:0;right:0;top:112px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:30px;letter-spacing:.06em;color:#3fb6c9}
+.panel{position:absolute;left:50px;right:50px;background:var(--panel);border:2px solid var(--edge);border-radius:28px}
+.k{position:absolute;font-family:"Geist Mono",monospace;font-weight:700;font-size:24px;letter-spacing:.18em;color:var(--dim)}
+.cap{position:absolute;left:70px;right:70px;top:380px;text-align:center;font-weight:900;font-size:50px;line-height:1.15;letter-spacing:-.01em}
+.cap em{font-style:normal;color:var(--green)}
+.box{position:absolute;width:104px;height:104px;border-radius:18px;border:3px solid #243043;box-sizing:border-box;display:grid;place-items:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:38px;background:#0a0e15}
+.ptr{position:absolute;width:120px;margin-left:-60px;text-align:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:26px;line-height:28px}
+.ptr i{display:block;font-style:normal;font-size:22px;line-height:22px}
+.code{position:absolute;left:80px;top:1000px;font-family:"Geist Mono",monospace;font-size:27px;line-height:44px}
+.code div{white-space:pre;padding:0 12px;border-radius:10px;border:2px solid transparent}
+.code div.on{background:rgba(255,95,162,.12);border-color:var(--green)}
+.code .kw{color:#c48bff}.code .fn{color:var(--cyan)}.code .cm{color:var(--dim)}
+.bigo{position:absolute;right:80px;top:1010px;width:230px;text-align:center}
+.bigo b{display:block;font-weight:900;font-size:56px;color:var(--green);letter-spacing:-.02em}
+.bigo span{display:block;margin-top:6px;font-size:25px;color:#aab2c2}
+.slot{position:absolute;top:1388px;height:62px;min-width:62px;padding:0 10px;border-radius:14px;border:3px solid #243043;box-sizing:border-box;display:grid;place-items:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:28px}
+.bar{position:absolute;left:90px;height:64px;border-radius:14px}
+.bl{position:absolute;left:90px;right:90px;display:flex;justify-content:space-between;font-family:"Geist Mono",monospace;font-weight:700;font-size:28px;color:#aab2c2}
+.bl b{font-family:Geist,sans-serif;font-weight:900;font-size:46px;margin-top:-14px}
+.bn{position:absolute;font-weight:900;font-size:40px}
+#end{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#2a0f22 0%,#070a10 62%);opacity:0;z-index:9}
+.es{position:absolute;left:0;right:0;top:640px;display:flex;flex-direction:column;align-items:center;gap:30px;text-align:center}
+.es .t1{font-weight:900;font-size:76px;line-height:1.1}.es .t1 em{font-style:normal;color:var(--green)}
+.es .t2{font-weight:800;font-size:40px;color:#aab2c2}
+.es .fol{margin-top:10px;font-weight:900;font-size:64px;color:#fff;background:#0095f6;padding:16px 72px;border-radius:999px;box-shadow:0 0 50px rgba(0,149,246,.6)}
+.es .url{font-family:"Geist Mono",monospace;font-weight:700;font-size:48px;color:#3fb6c9}
+</style></head><body>
+<div id="v"><div id="stage">
+ <div class="handle">cracktech.app</div>
+ <div class="head">Binary Search <span class="pill">O(log n)</span></div>
+ <div class="panel" style="top:290px;height:660px"></div>
+ <div class="k" style="left:84px;top:316px" id="tgt">TARGET 64</div>
+ <div class="k" style="right:84px;top:316px" id="chk">CHECKS 0</div>
+ <div class="cap" id="cap"></div>
+ <div id="boxes"></div><div id="ptrs"></div><div id="race"></div>
+ <div class="panel" style="top:975px;height:330px"></div>
+ <div class="code" id="code">
+<div>lo, hi = <span class="fn">0</span>, <span class="fn">len</span>(a) - <span class="fn">1</span></div>
+<div><span class="kw">while</span> lo &lt;= hi:</div>
+<div>    mid = (lo + hi) // <span class="fn">2</span></div>
+<div>    <span class="kw">if</span> a[mid] == t: <span class="kw">return</span> mid</div>
+<div>    <span class="kw">if</span> a[mid] &lt; t: lo = mid + <span class="fn">1</span> <span class="cm"># drop left</span></div>
+<div>    <span class="kw">else</span>: hi = mid - <span class="fn">1</span>       <span class="cm"># drop right</span></div>
+ </div>
+ <div class="bigo"><b>O(log n)</b><span>half gone every check</span></div>
+ <div class="panel" style="top:1320px;height:172px"></div>
+ <div class="k" style="left:84px;top:1350px">STILL IN PLAY</div>
+ <div id="left"></div>
+ <div id="end"><div class="es">
+  <div class="t1">Halve it.<br><em>Don't scan it.</em></div>
+  <div class="t2">1,000,000 numbers → 20 checks</div>
+  <div class="fol">Follow</div>
+  <div class="url">cracktech.app</div>
+ </div></div>
+</div></div>
+<script>
+const BPM = 144, BEAT = 60 / BPM, TOTAL = 32;
+const A = [3, 7, 12, 18, 21, 26, 30, 37, 41, 45, 52, 58, 64, 70, 77, 85], T = 64;
+const X0 = 82, DX = 116, bx = i => X0 + (i % 8) * DX, by = i => i < 8 ? 500 : 700;   // two rows of 8 big boxes
+// the trace, computed (lo, hi, mid per check), laid out on beats: mid lands at b, compare at b+1, drop at b+1.5
+const STEPS = []; { let lo = 0, hi = A.length - 1, b = 6;
+  while (lo <= hi) { const m = (lo + hi) >> 1, r = A[m] === T ? 'found' : A[m] < T ? 'left' : 'right';
+    STEPS.push({ b, lo, hi, m, r }); if (r === 'found') break; if (r === 'left') lo = m + 1; else hi = m - 1; b += 3; } }
+const FOUND = STEPS[STEPS.length - 1].b + 1, RACE = FOUND + 3, END = 25, RESET = 31;
+window.SFX = [{ t: 4 * BEAT, kind: 'enq', lvl: 0 }, { t: 4.5 * BEAT, kind: 'enq', lvl: 1 }];
+STEPS.forEach((s, j) => { window.SFX.push({ t: s.b * BEAT, kind: 'pop', lvl: j });
+  if (s.r !== 'found') window.SFX.push({ t: (s.b + 1.5) * BEAT, kind: 'back', lvl: j }); });
+window.SFX.push({ t: FOUND * BEAT, kind: 'clear', lvl: 0 }, { t: RACE * BEAT, kind: 'enq', lvl: 2 }, { t: (RACE + 2) * BEAT, kind: 'pop', lvl: 4 }, { t: END * BEAT, kind: 'clear', lvl: 0 });
+window.SFX = window.SFX.map(e => ({ ...e, t: +e.t.toFixed(4) }));
+window.MUSIC = { bpm: BPM, beats: TOTAL };
+const ease = p => 1 - Math.pow(1 - p, 3), clamp = p => Math.max(0, Math.min(1, p)), $ = id => document.getElementById(id);
+const CAPS = [[0, 4, 'Find <em>64</em> in the fewest checks 🤔'], [4, 6, 'Sorted? Start in the <em>middle</em>'],
+  ...STEPS.map(s => [s.b, s.b + 3, s.r === 'found' ? `Found in <em>${STEPS.length} checks</em> ✅` :
+    `${A[s.m]} ${s.r === 'left' ? '&lt;' : '&gt;'} 64 → drop the <em>${s.r}</em>`]),
+  [FOUND, RACE, `Found in <em>${STEPS.length} checks</em> ✅<br><span style="font-size:34px;color:#aab2c2">one by one: ${A.indexOf(T) + 1}</span>`],
+  [RACE, END, '1M numbers → <em>20 checks</em>']];
+window.setup = () => {};
+window.setT = t => {
+  const b = (t / BEAT) % TOTAL, fade = b >= RESET ? clamp((b - RESET) / 1) : 0;
+  const bs = b >= RESET ? 0 : b;                                    // after the fade, back to frame 0
+  // range still in play at this moment
+  let lo = -1, hi = -1, mid = -1, checks = 0, line = 0;
+  if (bs >= 4) { lo = 0; hi = A.length - 1; line = 1; }
+  for (const s of STEPS) { if (bs < s.b) break; mid = s.m; checks++; line = 3;
+    if (bs >= s.b + 1) line = s.r === 'found' ? 4 : 4;
+    if (bs >= s.b + 1.5 && s.r !== 'found') { line = s.r === 'left' ? 5 : 6; if (s.r === 'left') lo = s.m + 1; else hi = s.m - 1; } }
+  const found = bs >= FOUND, race = bs >= RACE;
+  $('chk').innerHTML = `CHECKS <span style="color:${checks ? 'var(--green)' : 'var(--dim)'};font-size:30px">${checks}</span>`;
+  const cap = CAPS.filter(([a, e]) => bs >= a && bs < e).pop(); $('cap').innerHTML = cap ? cap[2] : '';
+  $('cap').style.opacity = cap ? clamp((bs - cap[0]) / .3) : 0;
+  // boxes: in play / dropped (dim, slide down) / mid (glow) / found (pink)
+  let h = '';
+  A.forEach((v, i) => { let st = 'in', dropAt = null;
+    if (lo >= 0 && (i < lo || i > hi)) { st = 'out'; for (const s of STEPS) if (s.r !== 'found' && bs >= s.b + 1.5 && (s.r === 'left' ? i <= s.m : i >= s.m) && dropAt === null) dropAt = s.b + 1.5; }
+    const isMid = i === mid && !found, isF = found && i === STEPS[STEPS.length - 1].m;
+    const d = dropAt === null ? 1 : ease(clamp((bs - dropAt) / .5));
+    let style = `left:${bx(i)}px;top:${by(i)}px;`;
+    if (st === 'out') style += `opacity:${1 - .78 * d};transform:translateY(${26 * d}px);color:#5b6578`;
+    else if (isF) { const p = 1 + .25 * Math.sin(Math.PI * clamp((bs - FOUND) / .5)); style += `background:var(--green);border-color:var(--green);color:#1a0610;transform:scale(${p});box-shadow:0 0 34px rgba(255,95,162,.8)`; }
+    else if (isMid) { const s = STEPS.find(x => x.m === i), p = 1 + .2 * Math.sin(Math.PI * clamp((bs - s.b) / .4)); style += `border-color:var(--cyan);background:rgba(76,201,255,.16);transform:scale(${p});box-shadow:0 0 26px rgba(76,201,255,.6)`; }
+    else if (lo >= 0) style += 'border-color:#3a4a63';
+    if (race) style += `;opacity:${1 - ease(clamp((bs - RACE) / .5))}`;
+    h += `<div class="box" style="${style}">${v}</div>`; });
+  $('boxes').innerHTML = h;
+  // pointers: lo / hi under the row, mid above it
+  let p = '';
+  const pt = (i, lab, col, up) => { const x = bx(i) + 52; return `<div class="ptr" style="left:${x}px;top:${up ? by(i) - 52 : by(i) + 108}px;color:${col}">${up ? `${lab}<i>▼</i>` : `<i>▲</i>${lab}`}</div>`; };
+  if (lo >= 0 && !found && !race) { if (lo === hi) p += pt(lo, 'lo=hi', '#aab2c2', false); else { p += pt(lo, 'lo', '#aab2c2', false); p += pt(hi, 'hi', '#aab2c2', false); } }
+  if (mid >= 0 && !race) p += pt(mid, found ? '✅' : 'mid', found ? 'var(--green)' : 'var(--cyan)', true);
+  $('ptrs').innerHTML = p;
+  // the payoff: 1,000,000 numbers, scan vs binary search
+  let r = '';
+  if (race) { const q = ease(clamp((bs - RACE) / 2)), q2 = ease(clamp((bs - RACE - 2) / .6)), o = clamp((bs - RACE) / .4);
+    r += `<div class="bl" style="top:540px;opacity:${o}"><span>ONE BY ONE</span><b>${Math.round(1e6 * q).toLocaleString('en-US')}</b></div><div class="bar" style="top:590px;width:${900 * q}px;background:#2a3446"></div>`;
+    r += `<div class="bl" style="top:710px;opacity:${o}"><span>BINARY SEARCH</span><b style="color:var(--green);opacity:${q2}">20</b></div><div class="bar" style="top:760px;width:${Math.max(8, 18 * q2)}px;background:var(--green);box-shadow:0 0 24px rgba(255,95,162,.8);opacity:${o}"></div>`; }
+  $('race').innerHTML = r;
+  // code line
+  [...$('code').children].forEach((d, j) => d.classList.toggle('on', j + 1 === line && !race));
+  // range size slots: 16 -> 7 -> 3 -> 1 -> found
+  const sizes = [A.length]; let L = 0, H = A.length - 1; const at = [4];
+  for (const s of STEPS) { if (s.r === 'found') break; if (s.r === 'left') L = s.m + 1; else H = s.m - 1; sizes.push(H - L + 1); at.push(s.b + 1.5); }
+  let sl = '';
+  sizes.forEach((n, j) => { const on = bs >= at[j], e = ease(clamp((bs - at[j]) / .3)), x = 330 + j * 150;
+    sl += `<div class="slot" style="left:${x}px;${on ? `background:${j === sizes.length - 1 && found ? 'var(--green)' : 'var(--cyan)'};border-color:transparent;color:#060a10;opacity:${.4 + .6 * e};transform:scale(${.7 + .3 * e})` : 'opacity:.5'}">${on ? n : ''}</div>`;
+    if (j < sizes.length - 1) sl += `<div class="k" style="left:${x + 82}px;top:1404px;opacity:${bs >= at[j + 1] ? 1 : .3}">→</div>`; });
+  $('left').innerHTML = sl;
+  const e = b >= END && b < RESET ? clamp((b - END) / .5) : b >= RESET ? 1 - clamp((b - RESET) / 1) : 0;
+  $('end').style.opacity = e; $('stage').style.opacity = 1;
+};
+</script></body></html>

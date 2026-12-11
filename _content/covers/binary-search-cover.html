@@ -1,0 +1,33 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Binary Search Reel cover (no spoiler: asks how many checks) (1080x1920, bold hook, no code). Everything important sits inside the 3:4 grid crop
+     (y 240-1680) and clear of the Reel buttons. Render: node shot.js "$PWD/day2-cover.html" out/day2/day2-cover.png 1080 1920 -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@700;800;900&family=Geist+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#000}
+#v{width:1080px;height:1920px;position:relative;overflow:hidden;background:#05070c;color:#fff;font-family:Geist,sans-serif}
+#v::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 40% at 50% 62%,rgba(255,95,162,.22),transparent 70%),radial-gradient(ellipse 60% 30% at 50% 20%,rgba(255,182,39,.12),transparent 70%)}
+#v::after{content:"";position:absolute;inset:0;background-image:radial-gradient(#141821 2px,transparent 2px);background-size:36px 36px;opacity:.7}
+.z{position:absolute;left:0;right:0;z-index:2;text-align:center}
+.handle{top:300px;font-family:"Geist Mono",monospace;font-size:34px;letter-spacing:.08em;color:#3fb6c9}
+.badges{top:360px;display:flex;justify-content:center;gap:16px}
+.badges span{font-family:"Geist Mono",monospace;font-size:30px;padding:10px 22px;border-radius:14px}
+.b1{background:#fff;color:#05070c}.b2{background:#ff5fa2;color:#1a0610}
+h1{top:440px;margin:0;font-weight:900;font-size:150px;line-height:.92;letter-spacing:-.045em;text-transform:uppercase}
+h1 em{font-style:normal;color:#05070c;background:#ff5fa2;padding:0 22px;border-radius:24px;box-shadow:0 0 80px rgba(255,95,162,.55);display:inline-block;margin-top:14px}
+.sub{top:800px;font-weight:800;font-size:52px;color:#e8ecf3}
+.sub b{color:#ff5fa2}
+svg{position:absolute;left:0;top:0;z-index:2}
+.name{top:1330px;font-weight:900;font-size:64px;letter-spacing:-.02em}
+.pill{top:1430px;display:flex;justify-content:center}
+.pill span{font-weight:800;font-size:40px;padding:14px 34px;border-radius:999px;border:4px solid #ff5fa2;color:#ff5fa2;background:rgba(255,95,162,.1)}
+.grid{position:absolute;left:90px;top:960px;z-index:2;display:grid;grid-template-columns:repeat(4,200px);gap:20px}
+.grid div{height:110px;border-radius:22px;border:4px solid #2a3446;background:#0a0e15;display:grid;place-items:center;font-family:"Geist Mono",monospace;font-weight:700;font-size:52px;color:#e8ecf3}
+.grid div.t{border-color:#4cc9ff;box-shadow:0 0 40px rgba(76,201,255,.55);background:rgba(76,201,255,.14)}
+</style></head><body>
+<div id="v">
+ <div class="z handle">cracktech.app</div>
+ <div class="z badges"><span class="b1">BINARY SEARCH</span><span class="b2">O(log n)</span></div>
+ <h1 class="z">Find 64 in<br><em>how many?</em></h1>
+ <div class="z sub">16 sorted numbers · how many <b>checks</b>?</div>
+ <div class="grid"><div>3</div><div>7</div><div>12</div><div>18</div><div>21</div><div>26</div><div>30</div><div class="t">37</div><div>41</div><div>45</div><div>52</div><div>58</div><div>64</div><div>70</div><div>77</div><div>85</div></div>
+</div></body></html>
