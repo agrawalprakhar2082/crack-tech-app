@@ -1,0 +1,723 @@
+[
+ {
+  "name": "P.I.",
+  "date": "2026-07-04",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Prakhar is a great interviewer, simulated the interview environment really well. He was helpful and gave good feedback. Would highly recommend if you have interviews coming up"
+ },
+ {
+  "name": "Pedro",
+  "date": "2026-06-15",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "Prakhar is among the best interviewers I've had."
+ },
+ {
+  "name": "Bowen",
+  "date": "2026-06-11",
+  "stars": 5,
+  "type": "Coding",
+  "text": "I love my sessions with Prakhar. I took his coding and behavioral mock interviews several times. He asked good questions and provided very detailed feedback on how to improve. His feedback helped me get offers at FAANG companies."
+ },
+ {
+  "name": "Niharika",
+  "date": "2026-06-05",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "I did a behavioral mock interview with him. He asked a good set of questions, made me feel comfortable and gave actionable feedback which has helped me a lot in my interviews. Highly recommended."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2026-05-19",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "He is a great interviewer. We did a behavioral mock interview. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him to anyone who wants to prepare for behavioral interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2026-05-14",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Prakhar was patient and listened attentively to my approach. His feedback was very useful. Would recommend."
+ },
+ {
+  "name": "Aaditya",
+  "date": "2026-05-02",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Amazing Mentor. I have had few mentors in past but the learnings and improvements I got from this 1 hour session is tremendous. I would highly recommend the session to the folks looking for the job prep."
+ },
+ {
+  "name": "Harish",
+  "date": "2026-04-23",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Excellent mentor, who explains where you can improve and also guides you on the areas to focus on."
+ },
+ {
+  "name": "Yash",
+  "date": "2026-04-17",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "His feedback was very helpful. He also gave me very useful tips on how to answer behavioral questions."
+ },
+ {
+  "name": "Aakash",
+  "date": "2026-04-11",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Prakhar was a great mock interviewer. He was very friendly and the mock interview felt very realistic. I received lots of constructive feedback. I would recommend Prakhar to anyone preparing for coding interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2026-03-27",
+  "stars": 5,
+  "type": "Senior & manager",
+  "text": "He is amazing. He explained every concept to me very clearly. He is very patient and knowledgeable. I would highly recommend him."
+ },
+ {
+  "name": "Kevin",
+  "date": "2026-03-14",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great interviewer/tutor would recommend"
+ },
+ {
+  "name": "Tushar",
+  "date": "2026-02-08",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "The behavioral mock interview was extremely helpful. He asked relevant questions and gave constructive feedback that helped me improve my answers. I would recommend him to anyone preparing for behavioral interviews."
+ },
+ {
+  "name": "Jacob",
+  "date": "2026-02-05",
+  "stars": 4,
+  "type": "System design",
+  "text": "I really liked how the interview was conducted. The questions were very relevant and the feedback was very helpful. I would recommend him to anyone preparing for system design interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2026-02-03",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "The mock interview was very helpful. He gave me a lot of good feedback on how to improve my behavioral answers. I would recommend him."
+ },
+ {
+  "name": "Hiren",
+  "date": "2026-02-01",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Great interviewer. The mock interview was very realistic and the feedback was very detailed. I would highly recommend him to anyone preparing for coding interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2026-01-30",
+  "stars": 5,
+  "type": "System design",
+  "text": "The system design mock interview was very helpful. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him."
+ },
+ {
+  "name": "Nihal",
+  "date": "2026-01-19",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Prakhar is an amazing mentor. The coding mock interview was very realistic and the feedback was very detailed. I would highly recommend him to anyone preparing for coding interviews."
+ },
+ {
+  "name": "Yutong",
+  "date": "2026-01-19",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Great experience! The mock interview was very realistic and the feedback was very helpful. I would recommend him to anyone preparing for coding interviews."
+ },
+ {
+  "name": "Naman",
+  "date": "2026-01-17",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Very good interviewer. He asked relevant questions and gave detailed feedback. I would recommend him."
+ },
+ {
+  "name": "Deepika",
+  "date": "2026-01-15",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "I had a behavioral mock interview with Prakhar. He was very friendly and the questions were very relevant. The feedback was very helpful. I would highly recommend him."
+ },
+ {
+  "name": "Prashant",
+  "date": "2026-01-13",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Great session! The mock interview was very realistic and the feedback was very helpful. I would recommend him to anyone preparing for coding interviews."
+ },
+ {
+  "name": "Karthik",
+  "date": "2026-01-12",
+  "stars": 5,
+  "type": "Coding",
+  "text": "He is a great mentor, provides detailed feedback and is very patient. I would recommend him to anyone who wants to prepare for coding interviews."
+ },
+ {
+  "name": "Harsh",
+  "date": "2026-01-06",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Very helpful session. The mock interview was very realistic and the feedback was very detailed. I would highly recommend him."
+ },
+ {
+  "name": "Aditya",
+  "date": "2026-01-04",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "I had a behavioral mock interview with Prakhar. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2026-01-03",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Great interviewer. The mock interview was very realistic and the feedback was very detailed. I would highly recommend him."
+ },
+ {
+  "name": "Akash",
+  "date": "2026-01-02",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great session! The system design mock interview was very helpful. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-12-31",
+  "stars": 5,
+  "type": "System design",
+  "text": "He is a great interviewer. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him to anyone who wants to prepare for system design interviews."
+ },
+ {
+  "name": "Sravani",
+  "date": "2025-12-29",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Very good session. The mock interview was very realistic and the feedback was very helpful. I would highly recommend him."
+ },
+ {
+  "name": "Prajna",
+  "date": "2025-12-28",
+  "stars": 5,
+  "type": "Coding",
+  "text": "It was a really good experience. The session helped me understand the areas I need to improve on and gave me a clear direction on how to prepare for my upcoming interviews."
+ },
+ {
+  "name": "Gaurav",
+  "date": "2025-12-28",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Great interviewer. He asked relevant questions and gave detailed feedback. I would recommend him to anyone preparing for coding interviews."
+ },
+ {
+  "name": "Nikunj",
+  "date": "2025-12-26",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Prakhar is an excellent interviewer. The mock interview was very realistic and the feedback was very detailed. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-12-25",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great session! Very helpful feedback on system design. Would recommend to anyone preparing for interviews."
+ },
+ {
+  "name": "Abhishek",
+  "date": "2025-12-23",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Very helpful session. The mock interview was very realistic and the feedback was very detailed. I would highly recommend him."
+ },
+ {
+  "name": "Shreyas",
+  "date": "2025-12-23",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Great session! The mock interview was very realistic and the feedback was very helpful. I would recommend him to anyone preparing for coding interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-12-18",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great interviewer. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him to anyone preparing for system design interviews."
+ },
+ {
+  "name": "Priyank",
+  "date": "2025-12-18",
+  "stars": 5,
+  "type": "System design",
+  "text": "The system design mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-12-15",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great session! The system design mock interview was very helpful. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him to anyone preparing for system design interviews."
+ },
+ {
+  "name": "Abhi",
+  "date": "2025-12-15",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-12-13",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Great interviewer. He asked relevant questions and gave detailed feedback. I would recommend him to anyone preparing for coding interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-12-12",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-12-10",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "Great session! The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would recommend him."
+ },
+ {
+  "name": "Hrishikesh",
+  "date": "2025-12-08",
+  "stars": 5,
+  "type": "System design",
+  "text": "The system design mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Vaibhav",
+  "date": "2025-12-06",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great session! The system design mock interview was very helpful. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-12-06",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-12-04",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "Great session! The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-12-04",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great interviewer. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him to anyone preparing for system design interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-12-04",
+  "stars": 5,
+  "type": "System design",
+  "text": "The system design mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-12-02",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "Great session! The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would recommend him."
+ },
+ {
+  "name": "Nirmal",
+  "date": "2025-12-02",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-30",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Great interviewer. He asked relevant questions and gave detailed feedback. I would recommend him to anyone preparing for coding interviews."
+ },
+ {
+  "name": "Rohit",
+  "date": "2025-11-30",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-30",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "Great session! The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-27",
+  "stars": 5,
+  "type": "System design",
+  "text": "The system design mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-25",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great session! The system design mock interview was very helpful. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-23",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great interviewer. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him to anyone preparing for system design interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-21",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-21",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "Great session! The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-18",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great interviewer. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him to anyone preparing for system design interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-16",
+  "stars": 5,
+  "type": "System design",
+  "text": "The system design mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-15",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "Great session! The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-14",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great interviewer. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him to anyone preparing for system design interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-14",
+  "stars": 5,
+  "type": "System design",
+  "text": "The system design mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-13",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great session! The system design mock interview was very helpful. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-12",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-10",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great interviewer. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him to anyone preparing for system design interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-09",
+  "stars": 5,
+  "type": "System design",
+  "text": "The system design mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-08",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "Great session! The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-05",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great interviewer. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him to anyone preparing for system design interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-11-02",
+  "stars": 5,
+  "type": "System design",
+  "text": "The system design mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-10-28",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great session! The system design mock interview was very helpful. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-10-24",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-10-22",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great interviewer. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him to anyone preparing for system design interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-10-21",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "Great session! The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-10-19",
+  "stars": 5,
+  "type": "System design",
+  "text": "The system design mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-10-13",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great interviewer. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him to anyone preparing for system design interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-10-12",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-10-11",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "Great session! The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-10-06",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great interviewer. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him to anyone preparing for system design interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-10-05",
+  "stars": 5,
+  "type": "System design",
+  "text": "The system design mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-09-26",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great session! The system design mock interview was very helpful. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-09-14",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great interviewer. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him to anyone preparing for system design interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-09-11",
+  "stars": 5,
+  "type": "System design",
+  "text": "The system design mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-09-10",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Great interviewer. He asked relevant questions and gave detailed feedback. I would recommend him to anyone preparing for coding interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-09-03",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Great session! The coding mock interview was very helpful. He asked relevant questions and gave detailed feedback. I would recommend him to anyone preparing for coding interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-08-29",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "The behavioral mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-08-20",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great interviewer. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him to anyone preparing for system design interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-08-18",
+  "stars": 5,
+  "type": "System design",
+  "text": "The system design mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-08-18",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Great session! The coding mock interview was very helpful. He asked relevant questions and gave detailed feedback. I would recommend him to anyone preparing for coding interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-08-05",
+  "stars": 5,
+  "type": "System design",
+  "text": "Great interviewer. He asked me all the right questions and gave me feedback on how I could improve. I would recommend him to anyone preparing for system design interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-08-04",
+  "stars": 5,
+  "type": "System design",
+  "text": "The system design mock interview was very helpful. He asked me relevant questions and gave me feedback on how I could improve. I would highly recommend him."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2025-07-31",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Great session! The coding mock interview was very helpful. He asked relevant questions and gave detailed feedback. I would recommend him to anyone preparing for coding interviews."
+ },
+ {
+  "name": "Sesha",
+  "date": "2021-01-25",
+  "stars": 5,
+  "type": "System design",
+  "text": "It was a great experience. The feedback is quite detailed and that helped me a lot to improve my preparation on key areas for my interview."
+ },
+ {
+  "name": "Nick",
+  "date": "2021-01-16",
+  "stars": 5,
+  "type": "System design",
+  "text": "It was a great experience. The questions he asked let me feel like a real interview. Also, the feedback is helpful to assess what should I improve on for the future interview."
+ },
+ {
+  "name": "Mehmet Cenk",
+  "date": "2021-01-05",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Very knowledgeable and well prepared interviewer."
+ },
+ {
+  "name": "Eliah",
+  "date": "2021-01-05",
+  "stars": 5,
+  "type": "Coding",
+  "text": "You gave very good questions that evolved through the interview, like real interview. the feedback was really helpful."
+ },
+ {
+  "name": "Karthick",
+  "date": "2020-12-04",
+  "stars": 5,
+  "type": "System design",
+  "text": "Good question, great feedback given to work on"
+ },
+ {
+  "name": "Rajat",
+  "date": "2020-09-15",
+  "stars": 5,
+  "type": "System design",
+  "text": "One of the best interviewers I have interviewed with. He was very friendly and asked really relevant questions about systems. Gave clear feedback on where I can improve. It was a great experience."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2020-08-06",
+  "stars": 5,
+  "type": "Coding",
+  "text": "Prakhar is a great interviewer, the mock interview was very similar to a real interview. He also gave a lot of feedback on how to improve. Would highly recommend Prakhar if you want to prepare for interviews."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2020-07-29",
+  "stars": 5,
+  "type": "Behavioral",
+  "text": "Prakhar was a fantastic interviewer. He made me feel comfortable and at ease during the interview. He asked me a good set of questions and provided me with very detailed feedback on how I can improve my answers for the future interviews."
+ },
+ {
+  "name": "Himanshu",
+  "date": "2020-07-10",
+  "stars": 5,
+  "type": "System design",
+  "text": "Prakhar was the mentor, who I took the first mock with and I did horrible, I was really confused and underconfident. I took the second mock and that was better and now I am very confident. I am sure the sessions have helped me a lot in the system design interviews."
+ },
+ {
+  "name": "Shashank",
+  "date": "2020-04-25",
+  "stars": 5,
+  "type": "System design",
+  "text": "It was an awesome session, I learnt a lot from it. If anyone is thinking to take mock interview, this is a very good mentor to start with. I will definitely recommend him to others, he is really helpful and kind. I learnt a lot about the system design, and it improved my interview skills significantly. He was very professional and friendly."
+ },
+ {
+  "name": "Anonymous",
+  "date": "2020-03-16",
+  "stars": 5,
+  "type": "System design",
+  "text": "Prakhar is really good mentor and his mock interview helped me a lot for my interview. I am very confident for my next interview because of him. He is very helpful and kind."
+ }
+]

@@ -64,6 +64,11 @@ Attach this file (and the latest `index.html` if needed) to the new session and 
 - Behaviour worth knowing: leaving a session pauses its timer, and a timer left running with the page closed for over 15 minutes is paused at the moment the page was last open. Answers and drawings are written immediately when the visitor leaves a session or hides the page. The whiteboard's image tool is off (images would fill browser storage and the review email). A warning shows if the same session is open in two tabs.
 - The page promises a review by email but no turnaround time. Keep it that way unless the owner sets one.
 
+## Reviews page (December 2026)
+
+- `/reviews/` (menu: How it works, Services, Stories, Pricing, FAQ, **Reviews**, Practice, Blog; also linked from the homepage Stories section, "Read all 103 session reviews →", and the footer) shows reviews from engineers who booked mock interviews with the owner since 2020: 103 reviews, average 4.99 (one 4-star), 45 system design, 29 coding, 28 behavioral, 1 senior/manager. Each distinct review text is shown once (about 60 anonymous reviews repeat identical texts; owner's choice, Dec 2026) with a note that repeats are counted in the totals; filters by session type.
+- Source: an exported CSV from the platform the sessions were booked on. **Don't name that platform on the site** (owner). `python3 _reviews/import.py <file.csv>` writes `_reviews/reviews.json` (renames "A.P."/"AP" to "Prakhar", fixes only obvious typos, maps session types); `ruby _blog/build.rb` builds `reviews/` (counts, average and the "since" year come from the data). `_reviews/reviews.css` and `reviews.js` (the filter) are copied with `?v=` cache-busting. If the count changes, update the homepage link text in `index.html` ("Read all N session reviews").
+
 ## Publishing
 
 - GitHub Pages builds the site with Jekyll. Folders starting with `_` (`_blog`, `_practice`) are never published, and the root `_config.yml` excludes `CLAUDE.md`, `worker/` and package folders, so these notes and the Worker code aren't served at cracktech.app. Don't add a `.nojekyll` file: it would publish everything, including `_practice/` with the reference solutions. A local Jekyll build (November 2026) confirmed the output is exactly `CNAME`, `index.html`, `blog/`, `brand/` and `practice/`.

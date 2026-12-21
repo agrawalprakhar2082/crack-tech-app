@@ -314,4 +314,65 @@ CULTURE_TESTS.each do |t|
   ))
 end
 
-puts "Built #{posts.size} articles in blog/, the practice page in practice/ and the culture-fit tests in practice/culture-fit/ and practice/amazon-behavioral/"
+# Reviews page: session reviews in _reviews/reviews.json (made by _reviews/import.py from an
+# exported CSV). Each distinct review text is shown once; the totals count every review.
+reviews = JSON.parse(read("_reviews/reviews.json"))
+r_total = reviews.size
+r_avg = format("%.2f", reviews.sum { |r| r["stars"] } / r_total.to_f).sub(/0$/, "")
+r_since = reviews.map { |r| r["date"][0, 4] }.min
+seen = {}
+shown = reviews.select { |r| seen[r["text"]] ? false : (seen[r["text"]] = true) }
+# Prefer a named reviewer over "Anonymous" for a repeated text.
+shown = shown.map { |r| reviews.find { |x| x["text"] == r["text"] && x["name"] != "Anonymous" } || r }
+r_types = ["Coding", "System design", "Behavioral", "Senior & manager"].select { |t| reviews.any? { |r| r["type"] == t } }
+r_count = ->(t) { reviews.count { |r| r["type"] == t } }
+stars = ->(n) { %(<span class="r-stars" aria-label="#{n} out of 5 stars">#{"★" * n}#{%(<span class="r-off">#{"★" * (5 - n)}</span>) if n < 5}</span>) }
+r_filters = [%(<button class="filter" type="button" data-rfilter="all" aria-pressed="true">All<span>#{shown.size}</span></button>)] +
+  r_types.map { |t| %(<button class="filter" type="button" data-rfilter="#{h(t)}" aria-pressed="false">#{h(t)}<span>#{shown.count { |r| r["type"] == t }}</span></button>) }
+r_cards = shown.map do |r|
+  initials = r["name"] == "Anonymous" ? "A" : r["name"][0].upcase
+  <<~HTML
+    <figure class="r-card" data-type="#{h(r["type"])}">
+      <div class="r-top">#{stars.(r["stars"])}<span class="r-type">#{h(r["type"])}</span></div>
+      <blockquote><p>“#{h(r["text"])}”</p></blockquote>
+      <figcaption><span class="t-av">#{h(initials)}</span><span><strong>#{h(r["name"])}</strong><small>#{Date.parse(r["date"]).strftime("%b %Y")}</small></span></figcaption>
+    </figure>
+  HTML
+end
+write("reviews/reviews.css", read("_reviews/reviews.css"))
+write("reviews/reviews.js", read("_reviews/reviews.js"))
+write("reviews/index.html", page.call(
+  title: "Reviews — Crack Tech",
+  description: "#{r_total} reviews from engineers who booked mock interviews with Prakhar since #{r_since}: coding, system design and behavioral. Average #{r_avg} out of 5.",
+  path: "/reviews/",
+  header: header_for.call("/reviews/", "Reviews"),
+  styles: ["/reviews/reviews.css?v=#{ver.(read("_reviews/reviews.css"))}"],
+  scripts: ["/reviews/reviews.js?v=#{ver.(read("_reviews/reviews.js"))}"],
+  body: <<~HTML
+    <div class="wrap">
+      <div class="blog-head">
+        <div class="kicker">Reviews</div>
+        <h1>#{r_total} reviews. <em>#{r_avg}&nbsp;out&nbsp;of&nbsp;5.</em></h1>
+        <p class="lede">From engineers who booked mock interviews with Prakhar since #{r_since}, in their own words: coding, system design and behavioral rounds.</p>
+      </div>
+      <div class="r-stats" aria-label="Review totals">
+        <div><b>#{r_total}</b><span>reviews</span></div>
+        <div><b>#{r_avg}★</b><span>average rating</span></div>
+        #{r_types.first(3).map { |t| %(<div><b>#{r_count.(t)}</b><span>#{h(t.downcase)} rounds</span></div>) }.join}
+      </div>
+      <div class="filters" role="group" aria-label="Filter by session type">#{r_filters.join}</div>
+      <div class="r-grid">
+    #{r_cards.join}
+      </div>
+      <p class="r-note">Each review text is shown once; reviews that repeat the same words are counted in the totals above.</p>
+      <div class="article-cta">
+        <h2>Want feedback like this?</h2>
+        <p>Book a free 15-minute call, or try a free 45-minute practice session first.</p>
+        <a class="btn btn-primary" href="/#book">Book a free call <span class="arr">→</span></a>
+        <a class="btn btn-outline" href="/practice/">Practise for free</a>
+      </div>
+    </div>
+  HTML
+))
+
+puts "Built #{posts.size} articles in blog/, the practice page in practice/, the reviews page in reviews/ and the culture-fit tests in practice/culture-fit/ and practice/amazon-behavioral/"
