@@ -62,8 +62,11 @@
   const fab = $('#wa-fab'); fab.href = waLink("Hi Crack Tech, I'd like to know more about interview mentorship."); fab.hidden = false;
   mailFooter.hidden = false; const m = mailFooter.querySelector('a'); m.href = mailLink('Crack Tech enquiry'); m.textContent = CONTACT.email;
   const mf = $('#mail-fab'); mf.href = mailLink('Crack Tech enquiry'); mf.hidden = false;
-  const medium = $('[data-social="medium"]');
-  medium.href = 'https://medium.com/@cracktech.app'; medium.hidden = false; $('#social').hidden = false;
+  const SOCIAL = { linkedin: "https://www.linkedin.com/company/crack-tech-app", youtube: "https://www.youtube.com/@cracktechapp", instagram: "https://www.instagram.com/cracktech.app/", medium: "https://medium.com/@cracktech.app" };
+  document.querySelectorAll('[data-social]').forEach(a => {
+    const url = SOCIAL[a.dataset.social];
+    if (url) { a.href = url; a.hidden = false; $('#social').hidden = false; }
+  });
 
   // category filter on the blog list
   const filters = [...document.querySelectorAll('.filter')];
