@@ -152,7 +152,8 @@
     testing: [
       "Expiry at exactly t + ttl, commit and release after expiry, several reservations with different times, no clock",
       "Each call is O(r) for r reservations with a lazy sweep; a heap of expiry times makes the sweep cheap"],
-    followup: "Thousands of reservations: how do you avoid scanning them all on every call?"
+    followup: "Thousands of reservations: how do you avoid scanning them all on every call?",
+    followupHint: "A min-heap keyed by expiry, popped lazily."
   };
 
   /* ---------------- Round 3: debug with AI ---------------- */
@@ -231,7 +232,8 @@
     testing: [
       "Status exactly 500, tabs and repeated spaces, an even number of requests, ties for slowest, no valid lines",
       "O(n log n) for the sort; a selection algorithm would make the median O(n)"],
-    followup: "The log is 50 GB. How do you compute the median without holding every latency?"
+    followup: "The log is 50 GB. How do you compute the median without holding every latency?",
+    followupHint: "A histogram of latency buckets, or an approximate quantile sketch."
   };
 
   /* ---------------- Round 4: tests first ---------------- */
@@ -274,7 +276,8 @@
     testing: [
       "Their tests catch every buggy version; the implementation passes Run and Submit",
       "O(n) amortised time, O(limit) space for the queue"],
-    followup: "Now the limiter is shared by 50 servers. What changes?"
+    followup: "Now the limiter is shared by 50 servers. What changes?",
+    followupHint: "A central store with atomic updates, or approximate local limits."
   };
 
   /* ---------------- Round 5: refactor under constraints ---------------- */
@@ -363,7 +366,8 @@
     testing: [
       "A gap of exactly `gap`, repeated events, one user, many users, empty input",
       "O(n log n) time, O(n) space"],
-    followup: "Events arrive as a stream, roughly in time order. How do you count sessions without storing them all?"
+    followup: "Events arrive as a stream, roughly in time order. How do you count sessions without storing them all?",
+    followupHint: "Keep each user's last time; a session ends when the gap passes."
   };
 
   /* ---------------- Round 6: make it resilient ---------------- */
@@ -402,7 +406,8 @@
     testing: [
       "Non-retryable first, success on the last attempt, the cap reached, the deadline hit before the attempts run out",
       "Says why jitter matters (avoids synchronized retry storms)"],
-    followup: "Many clients retry at once after an outage. What else protects the service?"
+    followup: "Many clients retry at once after an outage. What else protects the service?",
+    followupHint: "A retry budget or circuit breaker, and honouring Retry-After."
   };
 
   // The rounds, in order: [problem id, tag, blurb, block plan]. sessions.js turns them into sessions.
