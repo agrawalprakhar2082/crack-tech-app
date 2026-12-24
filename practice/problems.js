@@ -40,7 +40,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "A single element, the unpaired value first, last and in the middle, negatives",
       "O(n) time, O(1) extra space; the hash-map version is O(n) space"],
-    followup: "What if every value appears three times except one? (Count each bit modulo 3.)"
+    followup: "What if every value appears three times except one?",
+    followupHint: "Count each bit modulo 3."
   },
   "unpaired-in-sorted": {
     title: "The unpaired number, sorted",
@@ -67,7 +68,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "Length 1, single value first, single value last, negative values",
       "O(log n) time, O(1) space"],
-    followup: "Could you do it without forcing mid to be even? (Compare with the neighbour chosen by mid's parity: mid ^ 1.)"
+    followup: "Could you do it without forcing mid to be even?",
+    followupHint: "Compare with the neighbour chosen by mid's parity: mid ^ 1."
   },
 
   /* ---------------- Session 2 ---------------- */
@@ -96,7 +98,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "Empty string, only backspaces, backspaces at the start, everything deleted",
       "O(n) time, O(n) space for the stack"],
-    followup: "Given two typed strings, decide whether they end up as the same text using O(1) extra memory. (Walk both from the end, skipping characters that a later _ deletes.)"
+    followup: "Given two typed strings, decide whether they end up as the same text using O(1) extra memory.",
+    followupHint: "Walk both from the end, skipping characters that a later _ deletes."
   },
   "fewest-paren-removals": {
     title: "Fewest removals to balance",
@@ -124,7 +127,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "Empty string, no brackets, only ), only (, nested and side-by-side pairs",
       "O(n) time, O(n) space"],
-    followup: "Return every distinct valid string with the minimum removals. (BFS or backtracking with pruning by the counts of extra brackets.)"
+    followup: "Return every distinct valid string with the minimum removals.",
+    followupHint: "BFS or backtracking with pruning by the counts of extra brackets."
   },
 
   /* ---------------- Session 3 ---------------- */
@@ -155,7 +159,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "No days, one post, touching ranges, identical ranges, a range up to 10⁹",
       "O(n log n) time for sorting 2n events, O(n) space"],
-    followup: "The ranges arrive one by one and after each you must report the answer. What changes? (A balanced tree or segment tree over compressed coordinates.)"
+    followup: "The ranges arrive one by one and after each you must report the answer. What changes?",
+    followupHint: "A balanced tree or segment tree over compressed coordinates."
   },
   "balloon-arrows": {
     speed: true,
@@ -183,7 +188,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "Empty list, one balloon, nested balloons, touching, all disjoint",
       "O(n log n) time for the sort, O(1) extra space beyond it"],
-    followup: "Return the x positions of the arrows too. (They're the end points where you shot.)"
+    followup: "Return the x positions of the arrows too.",
+    followupHint: "They're the end points where you shot."
   },
 
   /* ---------------- Session 4 ---------------- */
@@ -213,7 +219,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "k = 1, k = n, increasing and decreasing input, repeated values",
       "O(n) time, O(k) extra space"],
-    followup: "What about the minimum and maximum together, or the median of each window? (Two deques; two heaps with lazy deletion.)"
+    followup: "What about the minimum and maximum together, or the median of each window?",
+    followupHint: "Two deques; two heaps with lazy deletion."
   },
   "longest-ones-flips": {
     speed: true,
@@ -241,7 +248,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "All ones, all zeros with k = 0 and k = n, one element",
       "O(n) time, O(1) space"],
-    followup: "The bits arrive as a stream too long to store. Can you still answer? (Keep only the positions of the last k + 1 zeros.)"
+    followup: "The bits arrive as a stream too long to store. Can you still answer?",
+    followupHint: "Keep only the positions of the last k + 1 zeros."
   },
 
   /* ---------------- Session 5 ---------------- */
@@ -270,7 +278,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "Empty grid, 1 × 1, one row, one column, target smaller than everything and bigger than everything",
       "O(m + n) time, O(1) space"],
-    followup: "Count how many cells are ≤ target, or find the k-th smallest value. (The same staircase walk, then binary search on the value.)"
+    followup: "Count how many cells are ≤ target, or find the k-th smallest value.",
+    followupHint: "The same staircase walk, then binary search on the value."
   },
   "tank-capacity": {
     speed: true,
@@ -298,7 +307,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "One day, k = n (answer is the largest draw), k = 1 (answer is the total)",
       "O(n log S) time where S = sum(draws); O(1) space"],
-    followup: "Days arrive in any order you like. Does the answer change? (Yes: then it's a bin-packing problem, which is much harder.)"
+    followup: "Days arrive in any order you like. Does the answer change?",
+    followupHint: "Yes: then it's a bin-packing problem, which is much harder."
   },
 
   /* ---------------- Session 6 ---------------- */
@@ -327,7 +337,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "No houses, one house, two houses that want the same colour",
       "O(n) time, O(1) space"],
-    followup: "Now there are k colours. Can you avoid O(n·k²)? (Keep the best and second-best totals from the previous house.)"
+    followup: "Now there are k colours. Can you avoid O(n·k²)?",
+    followupHint: "Keep the best and second-best totals from the previous house."
   },
   "bounded-subsets": {
     title: "Sums with limited copies",
@@ -354,7 +365,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "target 0, a value bigger than target, k = 1 (each value at most once), large k",
       "O(n · target) time with the sliding sum, O(target) space"],
-    followup: "What if nums can contain the same value twice, and copies at different positions count as different items? (Group equal values first.)"
+    followup: "What if nums can contain the same value twice, and copies at different positions count as different items?",
+    followupHint: "Group equal values first."
   },
 
   /* ---------------- Session 7 ---------------- */
@@ -383,7 +395,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "One node, a self-loop, a diamond (no cycle), two components where only one has a cycle",
       "O(n + e) time and space"],
-    followup: "Return the nodes of one cycle, not just true or false. (Keep the DFS path or parent pointers.)"
+    followup: "Return the nodes of one cycle, not just true or false.",
+    followupHint: "Keep the DFS path or parent pointers."
   },
   "course-semesters": {
     title: "Fewest semesters",
@@ -410,7 +423,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "No prerequisites, a single chain, a cycle, a self-loop, a course with many prerequisites",
       "O(n + e) time and space"],
-    followup: "At most m courses per semester. Does the same approach still give the minimum? (No; in general that version is NP-hard.)"
+    followup: "At most m courses per semester. Does the same approach still give the minimum?",
+    followupHint: "No; in general that version is NP-hard."
   },
 
   /* ---------------- Session 8 ---------------- */
@@ -438,7 +452,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "An empty board, a full valid grid, a duplicate only in a box, only in a row, only in a column",
       "O(81) = O(1) for a fixed board; O(n²) for an n × n board"],
-    followup: "Now solve the sudoku. How would you search, and how do the same checks speed it up? (Backtracking with bitmasks; pick the cell with the fewest options.)"
+    followup: "Now solve the sudoku. How would you search, and how do the same checks speed it up?",
+    followupHint: "Backtracking with bitmasks; pick the cell with the fewest options."
   },
   "move-to-ends": {
     title: "Move to the ends",
@@ -465,7 +480,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "Already equal (0), reversed, one element, the block at the start, middle or end",
       "O(n) time, O(n) space for the position map"],
-    followup: "What if a move can put the element anywhere, not just at the ends? (Then it's n minus the longest increasing subsequence of positions.)"
+    followup: "What if a move can put the element anywhere, not just at the ends?",
+    followupHint: "Then it's n minus the longest increasing subsequence of positions."
   },
 
   /* ---------------- Session 9 ---------------- */
@@ -513,7 +529,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "Empty board, ties, re-assigning a lower score, removing the leader, removing a missing name",
       "O(log n) per update and amortised O(log n) for maxScore with a lazy heap; O(n) space (plus stale entries)"],
-    followup: "Add top(k): the k best players in order. Which structure makes that cheap? (A balanced tree or sorted set: O(k + log n).)"
+    followup: "Add top(k): the k best players in order. Which structure makes that cheap?",
+    followupHint: "A balanced tree or sorted set: O(k + log n)."
   },
   "heap-k-largest": {
     title: "K largest from a heap",
@@ -540,7 +557,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "k = 0, k = 1, k = n, duplicate values, a heap of one element",
       "O(k log k) time and O(k) space"],
-    followup: "What if you only need the k-th largest, not all k? (Same walk; or quickselect on a copy if you can afford O(n).)"
+    followup: "What if you only need the k-th largest, not all k?",
+    followupHint: "Same walk; or quickselect on a copy if you can afford O(n)."
   },
 
   /* ---------------- Session 10 ---------------- */
@@ -570,7 +588,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "One element equal to k, all zeros with k = 0, negatives, no answer",
       "O(n) time, O(n) space"],
-    followup: "Count subarrays whose sum is divisible by k instead. (Prefix sums modulo k; normalise negative remainders.)"
+    followup: "Count subarrays whose sum is divisible by k instead.",
+    followupHint: "Prefix sums modulo k; normalise negative remainders."
   },
   "age-halves": {
     speed: true,
@@ -599,7 +618,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "One person, equal ages, ages arriving in increasing and decreasing order",
       "O(n log n) time, O(n) space"],
-    followup: "People can also leave. What changes? (Lazy deletion in both heaps, or an order-statistics tree.)"
+    followup: "People can also leave. What changes?",
+    followupHint: "Lazy deletion in both heaps, or an order-statistics tree."
   },
   /* ---------------- Session 11 ---------------- */
   "bst-dead-ends": {
@@ -628,7 +648,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "Empty tree, a single node 1 (it can still take 2 on the right), consecutive values, a long chain",
       "O(n) time, O(h) space for the recursion or stack"],
-    followup: "Now values can be any integers, including negatives. What changes? (Start from (−∞, ∞): only a squeeze between two neighbours makes a dead end.)"
+    followup: "Now values can be any integers, including negatives. What changes?",
+    followupHint: "Start from (−∞, ∞): only a squeeze between two neighbours makes a dead end."
   },
   "complete-tree-count": {
     speed: true,
@@ -657,7 +678,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "Empty tree, one node, a perfect tree, a last level with one node or missing one node",
       "O(log² n) time, O(1) extra space for the iterative version"],
-    followup: "Can you find the number of nodes on the last level with a binary search over positions? (Yes: test whether position i exists by walking down along its bits.)"
+    followup: "Can you find the number of nodes on the last level with a binary search over positions?",
+    followupHint: "Yes: test whether position i exists by walking down along its bits."
   },
 
   /* ---------------- Session 12 ---------------- */
@@ -687,7 +709,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "One day, all equal, strictly rising, strictly falling",
       "O(n) time, O(n) space for the stack"],
-    followup: "Temperatures can only be −50 to 50. Is there another O(n·range) approach scanning from the right? (Keep the next index of each temperature.)"
+    followup: "Temperatures can only be −50 to 50. Is there another O(n·range) approach scanning from the right?",
+    followupHint: "Keep the next index of each temperature."
   },
   "fair-candies": {
     speed: true,
@@ -715,7 +738,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "One child, all equal, strictly rising, strictly falling, a peak and a valley",
       "O(n) time, O(n) space"],
-    followup: "Can you do it in O(1) extra space? (Count lengths of rising and falling runs and add arithmetic series.)"
+    followup: "Can you do it in O(1) extra space?",
+    followupHint: "Count lengths of rising and falling runs and add arithmetic series."
   },
 
   /* ---------------- Session 13 ---------------- */
@@ -746,7 +770,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "Empty string, one letter, already a palindrome, all different letters, k = 0",
       "O(n²) time, O(n) space with two rows"],
-    followup: "If k is much smaller than n, can you beat O(n²)? (Compare s with its reverse in an edit-distance table and keep only the band within k of the diagonal: O(n·k).)"
+    followup: "If k is much smaller than n, can you beat O(n²)?",
+    followupHint: "Compare s with its reverse in an edit-distance table and keep only the band within k of the diagonal: O(n·k)."
   },
   "next-permutation": {
     title: "Next arrangement",
@@ -773,7 +798,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "One element, two equal elements, the largest arrangement, repeated values like [1, 5, 1]",
       "O(n) time, O(1) extra space"],
-    followup: "Return the k-th next arrangement instead. (Use factorial numbering instead of calling this k times.)"
+    followup: "Return the k-th next arrangement instead.",
+    followupHint: "Use factorial numbering instead of calling this k times."
   },
 
   /* ---------------- Session 14 ---------------- */
@@ -803,7 +829,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "A single cell of each kind, a room boxed in by walls, several exits at the same distance",
       "O(rows × cols) time and space"],
-    followup: "Exits now have different opening delays (a cost to start from each). What changes? (Dijkstra with multiple sources, or 0-1 BFS for small costs.)"
+    followup: "Exits now have different opening delays (a cost to start from each). What changes?",
+    followupHint: "Dijkstra with multiple sources, or 0-1 BFS for small costs."
   },
   "min-effort-path": {
     speed: true,
@@ -830,7 +857,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "One cell, one row, flat ground, a cliff that must be crossed",
       "Dijkstra: O(R·C·log(R·C)); binary search: O(R·C·log H)"],
-    followup: "Allow one 'jump' that ignores a single step's height difference. How does the state change? (Add a used-the-jump flag to each cell.)"
+    followup: "Allow one 'jump' that ignores a single step's height difference. How does the state change?",
+    followupHint: "Add a used-the-jump flag to each cell."
   },
 
   /* ---------------- Session 15 ---------------- */
@@ -859,7 +887,8 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "One task, n = 0, several kinds tied for the maximum, many kinds so no idle time is needed",
       "O(len) time, O(1) space (26 counters)"],
-    followup: "Now the tasks must run in the given order. How do you compute the time? (Track the last run time of each kind.)"
+    followup: "Now the tasks must run in the given order. How do you compute the time?",
+    followupHint: "Track the last run time of each kind."
   },
   "heater-radius": {
     speed: true,
@@ -887,6 +916,7 @@ window.PRACTICE_PROBLEMS = {
     testing: [
       "One heater, houses on both sides of it, a house exactly on a heater, repeated positions",
       "O((n + m) log m) time, O(m) space for the sorted copy"],
-    followup: "You may now place k heaters anywhere. What's the smallest radius? (Binary search on r with a greedy placement.)"
+    followup: "You may now place k heaters anywhere. What's the smallest radius?",
+    followupHint: "Binary search on r with a greedy placement."
   }
 };

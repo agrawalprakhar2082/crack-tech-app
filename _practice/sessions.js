@@ -421,7 +421,7 @@ window.PRACTICE_SESSIONS = [
       { name: `Q${n}: code`, min: codeMin, prompts: [
         { q: `Write your solution to "${p.title}". The signature is filled in for your language. Press Run to check the sample tests, then Submit to run the hidden tests too.`, kind: "code", problem: id, look: p.look }] },
       { name: `Q${n}: test & complexity`, min: 4, prompts: [
-        { q: `Which tests would you walk through out loud, beyond the samples? State the time and space complexity.${p.followup ? " If there's time, the follow-up: " + p.followup : ""}`, look: p.testing }] }
+        { q: `Which tests would you walk through out loud, beyond the samples? State the time and space complexity.${p.followup ? " If there's time, the follow-up: " + p.followup : ""}`, look: p.followupHint ? [...(p.testing || []), "Follow-up: " + p.followupHint] : p.testing }] }
     ];
   };
   const codingSet = (n, tag, blurb, a, b) => ({
@@ -459,7 +459,7 @@ window.PRACTICE_SESSIONS = [
     const work = min => ({ name: "Work with the AI", min, prompts: [
       { q: p.testStarters ? "Now implement it. Ask the assistant if you like, check its code with your tests and with Run, then Submit." : "Work with the assistant: ask for code, tests or explanations, insert what you choose into the editor, and check it with Run and Submit. The assistant can be wrong.", kind: "code", problem: id, chat: true, look: p.look }] });
     const verify = { name: "Verify & explain", min: 10, prompts: [
-      { q: `Which test exposed the problem, or which tests did you add? Explain the root cause, your fix and the complexity, as you would to the interviewer.${p.followup ? " If there's time, the follow-up: " + p.followup : ""}`, look: p.testing }] };
+      { q: `Which test exposed the problem, or which tests did you add? Explain the root cause, your fix and the complexity, as you would to the interviewer.${p.followup ? " If there's time, the follow-up: " + p.followup : ""}`, look: p.followupHint ? [...(p.testing || []), "Follow-up: " + p.followupHint] : p.testing }] };
     const blocks = p.testStarters
       ? [plan, { name: "Write tests first", min: 10, prompts: [
           { q: "Write your tests before asking the assistant anything, then press \"Check my tests\".", kind: "code", testsFor: id, look: [
