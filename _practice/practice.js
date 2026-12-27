@@ -45,7 +45,7 @@
   const AI_ENDPOINT = "https://practice-review.cracktech-app.workers.dev/ai";
   const AI_TIMEOUT_MS = 20000;
   // Built files (the build adds ?v= to each, so new versions aren't served from cache).
-  const FILES = { js: "/practice/runner-js.js?v=51538e30", py: "/practice/runner-py.js?v=009fd3f8", harness: "/practice/harness.py?v=b3d9df50", hidden: "/practice/hidden/", hiddenV: "47c2c734" };
+  const FILES = { js: "/practice/runner-js.js", py: "/practice/runner-py.js", harness: "/practice/harness.py", hidden: "/practice/hidden/", hiddenV: "" };
 
   const LANGS = {
     python:     { label: "Python",     mode: "python",          fence: "python",     file: "python/python" },
