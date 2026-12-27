@@ -19,9 +19,9 @@
       javascript: "/**\n * @param {number[]} scores\n * @return {number[]}\n */\nfunction rankScores(scores) {\n    // Your code here (or ask the assistant)\n}\n"
     },
     statement: [
-      "A game shows a leaderboard. `scores[i]` is player i's score; a higher score is better. Return each player's rank, in the same order as the input.",
-      "Players with the same score share a rank, and the ranks after a tie skip ahead: a player's rank is 1 + the number of players with a strictly higher score. So scores 90, 80, 80, 70 get ranks 1, 2, 2, 4.",
-      "Ask the assistant for a first version, then check it against the tests. Its first answer has a classic mistake."],
+      "Given a list of player `scores` (higher is better), return each player's rank in the same order.",
+      "Tie rule: players with the same score get the same rank, and the next rank skips. For example, `[90, 80, 80, 70]` gives `[1, 2, 2, 4]` (two players tie for 2nd, so the next player is 4th, not 3rd).",
+      "Ask the AI assistant for a first solution, then run the tests—its first answer has a common bug."],
     input: ["`scores`: one score per player, in any order."],
     output: "A list of ranks, one per player, in input order.",
     constraints: ["0 ≤ scores.length ≤ 10⁵", "0 ≤ scores[i] ≤ 10⁹"],

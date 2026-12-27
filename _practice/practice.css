@@ -202,6 +202,10 @@ details.case[open] summary::after{content:"−"}
 .chat-log{flex:1;overflow-y:auto;padding:14px 16px;display:grid;gap:12px;align-content:start;min-height:160px}
 .chat-log:focus-visible{outline:2px solid var(--olive);outline-offset:-2px}
 .chat-empty{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55}
+.chat-empty p{margin:0 0 10px}
+.chat-chips{display:flex;flex-wrap:wrap;gap:8px}
+.chat-chip{font:500 13px/1.3 var(--sans);color:var(--fg-2);background:var(--surface);border:1px solid var(--line-2);border-radius:999px;padding:7px 12px;cursor:pointer;text-align:left;transition:border-color .15s,background .15s}
+.chat-chip:hover{border-color:var(--olive);background:var(--olive-soft);color:var(--fg)}
 .chat-wait{margin:0;color:var(--muted);font:13px var(--mono)}
 .msg{min-width:0;font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}
 .msg p{margin:0 0 6px}

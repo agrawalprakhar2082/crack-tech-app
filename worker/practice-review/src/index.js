@@ -24,7 +24,7 @@ const LIMITS = { name: 120, email: 254, target: 200, session: 200, time_used: 60
 /* ---------------- AI assistant (POST /ai) ---------------- */
 // Pinned model id. Confirm it is still in the Workers AI catalogue when deploying
 // (dash.cloudflare.com > AI > Workers AI > Models); a small model is deliberate.
-export const AI_MODEL = "@cf/meta/llama-3.2-1b-instruct";
+export const AI_MODEL = "@cf/ibm-granite/granite-4.0-h-micro";
 export const AI_MAX_TOKENS = 600;
 export const AI_LIMITS = { body: 40_000, messages: 16, message: 4_000, assistant: 3_000, total: 24_000, code: 8_000 };
 const ROUND_BRIEFS = {
@@ -104,7 +104,8 @@ async function handleAi(request, env, reply) {
   if (err) return reply(err === "too_long" ? 413 : 400, { ok: false, error: err });
   try {
     const out = await env.AI.run(AI_MODEL, { messages, max_tokens: AI_MAX_TOKENS, temperature: 0.4 });
-    const text = out && typeof out.response === "string" ? out.response.trim() : "";
+    const rawText = out && (typeof out.response === "string" ? out.response : out.choices?.[0]?.message?.content);
+    const text = typeof rawText === "string" ? rawText.trim() : "";
     if (!text) return reply(502, { ok: false, error: "empty" });
     return reply(200, { ok: true, reply: text.slice(0, 12_000) });
   } catch (e) {

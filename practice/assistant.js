@@ -25,7 +25,7 @@
   const CODE = {
     "ai-round-1": {
       fixes: { tie: ["tie", "ties", "tied", "same score", "equal scores", "equal score", "duplicate", "duplicates", "identical", "skip", "skips", "skipping", "skipped", "competition", "1, 2, 2, 4", "1,2,2,4", "1, 1, 3", "1,1,3", "1, 2, 2, 3", "1,2,2,3", "1, 1, 2", "1,1,2", "dense", "strictly higher", "strictly greater", "next rank", "third, not second", "3rd, not 2nd", "fourth", "4th"] },
-      patterns: { tie: [/\bset\s*\(/, /\bnew\s+set\b/, /\bdistinct\b.*\b(wrong|drop|skip|rank)/, /\b(players?|scores?)\s+(above|higher)\b/, /\bstandard\s+rank/] },
+      patterns: { tie: [/\bset\s*\(/, /\bnew\s+set\b/, /\bdistinct\b.*\b(wrong|drop|skip|rank)/, /\b(players?|scores?)\s+(above|higher)\b/, /\bstandard\s+rank/, /\b(3|third|3rd)\b.*\b(not|instead of)\b.*\b(2|second|2nd)\b/, /\b(2|second|2nd)\b.*\b(instead of|should be)\b.*\b(3|third|3rd)\b/, /\b(4|fourth|4th)\b.*\b(not|instead of)\b.*\b(3|third|3rd)\b/, /\b(two|2)\s+(players?|people)\b.*\b(same|equal|90|80)\b/] },
       code(lang, f) {
         if (lang === "python") return f.tie
           ? "def rank_scores(scores):\n    # rank = 1 + number of strictly higher scores: the first position of each\n    # score in a descending sort, so ties share a rank and the next rank skips.\n    first = {}\n    for i, s in enumerate(sorted(scores, reverse=True)):\n        first.setdefault(s, i + 1)\n    return [first[s] for s in scores]\n"
@@ -196,8 +196,9 @@
     const wantsComplexity = has(text, ["complexity", "big o", "big-o", "how fast", "runtime", "time and space", "time complexity", "space complexity"]);
     const wantsTests = has(text, ["test", "assert", "edge case", "check it", "sample"]);
     const wantsExplain = has(text, ["explain", "how does", "how do", "approach", "idea", "walk me", "walk through", "why"]);
-    const wantsReview = has(text, ["review", "look at my", "what's wrong", "whats wrong", "what is wrong", "why does", "why is", "fails", "failing", "bug", "wrong", "incorrect"]);
-    const wantsCode = has(text, ["code", "write", "implement", "function", "solution", "solve", "class", "give", "show", "refactor", "fix", "add", "extend", "retry", "version", "rewrite", "draft", "create", "build", "generate", "make", "start", "help me"]) || has(text, ROUND_TERMS);
+    const wantsReview = has(text, ["review", "look at my", "what's wrong", "whats wrong", "what is wrong", "why does", "why is", "why did", "fail", "fails", "failed", "failing", "bug", "wrong", "incorrect", "broken", "error", "issue"]);
+    const wantsWrite = has(text, ["write", "implement", "solution", "solve", "refactor", "fix", "add", "extend", "retry", "rewrite", "draft", "create", "build", "generate", "make", "start", "help me"]) || (!codeSeen && has(text, ["code", "function", "class", "give", "show", "version", "python", "javascript", "js"])) || has(text, ROUND_TERMS);
+    const wantsCode = wantsWrite && !(codeSeen && wantsExplain && !has(text, ["write", "implement", "solution", "solve", "fix", "rewrite", "refactor"]));
 
     const codeReply = intro => {
       let out = note + intro + "\n\n" + fence(L, R.code(L, f));
@@ -215,8 +216,8 @@
       return codeReply(R.intro(f, []));
     }
     if (wantsComplexity) return R.complexity;
-    if (wantsTests) return note + "Some tests to start with:\n\n" + fence(L, R.tests[L]) + "\n\nThey don't cover everything: add the edge cases from the spec.";
     if (wantsReview) return R.review;
+    if (wantsTests) return note + "Some tests to start with:\n\n" + fence(L, R.tests[L]) + "\n\nThey don't cover everything: add the edge cases from the spec.";
     if (wantsExplain) return R.explain;
     if (roundId !== "ai-round-3" && has(text, ["fix", "correct it", "still fail", "doesn't work", "does not work", "not working"])) return "Which input fails, and what output did you expect? Paste the failing test or describe the case, and I'll correct the code. " + R.review;
     return HELP;

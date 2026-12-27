@@ -42,10 +42,10 @@
   // practice-review Worker's POST /ai route; see worker/practice-review/README.md). While
   // empty, or when it doesn't answer or is rate-limited, the offline scripted assistant
   // (assistant.js) answers instead, and the chat says so.
-  const AI_ENDPOINT = "";
+  const AI_ENDPOINT = "https://practice-review.cracktech-app.workers.dev/ai";
   const AI_TIMEOUT_MS = 20000;
   // Built files (the build adds ?v= to each, so new versions aren't served from cache).
-  const FILES = { js: "/practice/runner-js.js", py: "/practice/runner-py.js", harness: "/practice/harness.py", hidden: "/practice/hidden/", hiddenV: "" };
+  const FILES = { js: "/practice/runner-js.js?v=51538e30", py: "/practice/runner-py.js?v=009fd3f8", harness: "/practice/harness.py?v=b3d9df50", hidden: "/practice/hidden/", hiddenV: "47c2c734" };
 
   const LANGS = {
     python:     { label: "Python",     mode: "python",          fence: "python",     file: "python/python" },
@@ -946,7 +946,7 @@
       <div class="chat-log" id="cl-${p.id}" role="log" aria-live="polite" tabindex="0" aria-label="Conversation with the assistant"></div>
       <form class="chat-form" data-p="${p.id}">
         <label class="sr" for="ci-${p.id}">Message the assistant</label>
-        <textarea id="ci-${p.id}" rows="3" placeholder="Ask for code, tests or an explanation. Ctrl+Enter sends."></textarea>
+        <textarea id="ci-${p.id}" rows="3" placeholder="Ask for code, tests or an explanation. Enter sends (Shift+Enter for new line)."></textarea>
         <button class="btn btn-primary btn-sm" type="submit">Send</button>
       </form>
       <p class="chat-note">A deliberately small model, so it can be wrong: that's part of the exercise. Check everything it gives you. ${AI_ENDPOINT ? "To answer, your prompts and the code in your editor are sent to Cloudflare Workers AI. They're also logged and sent with your answers." : "Your prompts are logged and sent with your answers."}</p>
@@ -972,7 +972,12 @@
     const shown = box.querySelectorAll(".msg").length;
     const sameStart = shown <= msgs.length && [...box.querySelectorAll(".msg")].every((d, i) => d.dataset.m === String(i) && d.dataset.at === String(msgs[i].at));
     box.querySelectorAll(".chat-wait").forEach(el => el.remove());
-    if (!msgs.length) box.innerHTML = `<p class="chat-empty">Try: “Write ${p.prob.fn ? fnName(p.prob, RUNNABLE[state.lang] ? state.lang : "python") : p.prob.cls} for the spec above”, “What edge cases should I test?” or “Explain your approach”.</p>`;
+    if (!msgs.length) {
+      const fn = p.prob.fn ? fnName(p.prob, RUNNABLE[state.lang] ? state.lang : "python") : p.prob.cls;
+      const chips = [`Write ${fn} for the spec above`, "What edge cases should I test?", "Explain your approach"];
+      box.innerHTML = `<div class="chat-empty"><p>Try asking:</p><div class="chat-chips">${chips.map(c => `<button type="button" class="link-btn chat-chip">${esc(c)}</button>`).join("")}</div></div>`;
+      box.querySelectorAll(".chat-chip").forEach(btn => btn.onclick = () => { const ta = $("#ci-" + p.id); if (ta) { ta.value = btn.textContent; sendChat(p); } });
+    }
     else {
       if (!sameStart || !shown) { box.innerHTML = ""; }
       const from = sameStart && shown ? shown : 0;
@@ -981,7 +986,11 @@
         const i = from + k;
         box.insertAdjacentHTML("beforeend", msgHtml(m, i));
         const div = box.lastElementChild; div.dataset.at = String(m.at);
-        div.querySelectorAll(".insert").forEach(b => b.onclick = () => insertCode(p, m.text, +b.dataset.code));
+        div.querySelectorAll(".insert").forEach(b => b.onclick = () => {
+          insertCode(p, m.text, +b.dataset.code);
+          const orig = b.textContent; b.textContent = "Inserted ✓";
+          setTimeout(() => { if (b.isConnected) b.textContent = orig; }, 1500);
+        });
       });
     }
     box.scrollTop = box.scrollHeight;
@@ -1045,7 +1054,9 @@
     if (!prompt || sendingChat[p.id]) return;
     const session = cur;
     const history = (state.log || []).filter(e => e.pid === p.id && (e.kind === "prompt" || e.kind === "reply")).map(e => ({ role: e.kind === "prompt" ? "user" : "assistant", text: e.text }));
+    const submitBtn = ta.closest("form")?.querySelector('button[type="submit"]');
     ta.value = ""; ta.focus(); sendingChat[p.id] = true;
+    if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = "Sending…"; }
     logEvent("prompt", prompt, { pid: p.id }); paintChat(p);
     const box = $("#cl-" + p.id); box.insertAdjacentHTML("beforeend", `<p class="chat-wait">Thinking…</p>`); box.scrollTop = box.scrollHeight;
     let reply, src = "offline", note = "";
@@ -1059,6 +1070,7 @@
     }
     if (!reply) reply = window.PRACTICE_ASSISTANT ? window.PRACTICE_ASSISTANT.reply(session.id, prompt, history, state.lang) : "The assistant isn't available right now.";
     sendingChat[p.id] = false;
+    if (submitBtn && submitBtn.isConnected) { submitBtn.disabled = false; submitBtn.textContent = "Send"; }
     if (cur !== session) return;
     logEvent("reply", reply, { pid: p.id, src, note });
     dirty = true; save(); paintChat(p);
@@ -1068,7 +1080,7 @@
     $$(".chat-form").forEach(form => {
       const p = cur.prompts.find(x => x.id === form.dataset.p);
       form.addEventListener("submit", e => { e.preventDefault(); sendChat(p); });
-      form.querySelector("textarea").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendChat(p); } });
+      form.querySelector("textarea").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendChat(p); } });
       paintChat(p);
     });
   }
