@@ -198,7 +198,7 @@
         <h3>Amazon behavioral screening practice test</h3><p>All 16 Leadership Principles: a work style survey, most/least-like-me picks and work-simulation scenarios, like Amazon’s online assessment.</p>
         <div class="session-foot"><span class="badge muted">84 questions</span><span class="go">Start <span class="arr">→</span></span></div></a>` },
     { name: "Coding practice sets", short: "Coding", note: "Fifteen sets of two questions, easier to harder. Run your code against sample and hidden tests in Python or JavaScript." },
-    { name: "AI coding rounds", short: "AI coding", note: "Six rounds where you work with an AI assistant: catch its bug, extend code, debug, test first, refactor, add resilience. The assistant is a small model and can be wrong." },
+    { name: "AI coding rounds", short: "AI coding", note: "Six AI-assisted coding patterns: (1) Catch the AI's bug, (2) Extend existing code, (3) Debug with AI, (4) Tests first, (5) Refactor under constraints, and (6) Make it resilient. The assistant is a small model and can be wrong." },
     { name: "System design", short: "System design", note: "Six senior-level design rounds: notes for each step, plus a whiteboard to draw your design." },
     { name: "Behavioral", short: "Behavioral", note: "Three rounds of stories with structure: situation, what you did, and the result." }
   ];
@@ -383,7 +383,7 @@
         ${t.why ? `<p class="ex-why">${rich(t.why)}</p>` : ""}
       </div>`).join("");
     return `<article class="problem" aria-labelledby="pt-${bi}" data-problem="${esc(s.blocks[bi].problem)}">
-      <div class="problem-kicker">Question ${qn}</div>
+      <div class="problem-kicker">${s.ai && s.tag ? `Pattern · ${esc(s.tag)}` : `Question ${qn}`}</div>
       <h3 id="pt-${bi}">${esc(prob.title)}</h3>
       ${prob.statement.map(t => `<p>${rich(t)}</p>`).join("")}
       ${prob.given ? `<div class="given"><div class="given-label">Given code (${LANGS[RUNNABLE[state.lang] ? state.lang : "python"].label})</div><pre><code data-given="${esc(s.blocks[bi].problem)}">${esc(prob.starters[RUNNABLE[state.lang] ? state.lang : "python"])}</code></pre></div>` : ""}
