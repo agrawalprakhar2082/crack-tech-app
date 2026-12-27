@@ -15,11 +15,17 @@
   // Fix keywords match whole words or phrases only, so "tie" doesn't match "properties".
   const esc = w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const hasWord = (text, words) => words.some(w => new RegExp("(?<![a-z0-9_])" + esc(w) + "(?![a-z0-9_])").test(text));
+  const matchFix = (R, key, text) => {
+    if (hasWord(text, R.fixes[key] || [])) return true;
+    const pats = R.patterns && R.patterns[key];
+    return pats ? pats.some(rx => rx.test(text)) : false;
+  };
 
   /* ---------------- code variants per round ---------------- */
   const CODE = {
     "ai-round-1": {
-      fixes: { tie: ["tie", "ties", "tied", "same score", "equal scores", "skip", "skips", "competition", "1, 2, 2, 4", "1,2,2,4", "dense"] },
+      fixes: { tie: ["tie", "ties", "tied", "same score", "equal scores", "equal score", "duplicate", "duplicates", "identical", "skip", "skips", "skipping", "skipped", "competition", "1, 2, 2, 4", "1,2,2,4", "1, 1, 3", "1,1,3", "1, 2, 2, 3", "1,2,2,3", "1, 1, 2", "1,1,2", "dense", "strictly higher", "strictly greater", "next rank", "third, not second", "3rd, not 2nd", "fourth", "4th"] },
+      patterns: { tie: [/\bset\s*\(/, /\bnew\s+set\b/, /\bdistinct\b.*\b(wrong|drop|skip|rank)/, /\b(players?|scores?)\s+(above|higher)\b/, /\bstandard\s+rank/] },
       code(lang, f) {
         if (lang === "python") return f.tie
           ? "def rank_scores(scores):\n    # rank = 1 + number of strictly higher scores: the first position of each\n    # score in a descending sort, so ties share a rank and the next rank skips.\n    first = {}\n    for i, s in enumerate(sorted(scores, reverse=True)):\n        first.setdefault(s, i + 1)\n    return [first[s] for s in scores]\n"
@@ -37,7 +43,8 @@
       complexity: "Sorting is O(n log n); building the map and the lookups are O(n). Extra space is O(n)."
     },
     "ai-round-2": {
-      fixes: { commit: ["expired reservation", "expired reservations", "still commit", "still succeed", "every method", "all methods", "everywhere", "sweep", "purge"] },
+      fixes: { commit: ["expired reservation", "expired reservations", "still commit", "still succeed", "every method", "all methods", "everywhere", "sweep", "purge", "not just available", "only in available", "only available", "check expiry", "check expiration", "check active"] },
+      patterns: { commit: [/\b(commit|release|reserve)\b.*\bexpir/, /\bexpir\w*\b.*\b(commit|release|reserve)\b/, /\bstill\s+(work|commit|succeed|valid|true)\b/, /\bcommit\b.*\b(false|fail|check)\b/] },
       code(lang, f) {
         if (lang === "python") return "class Inventory:\n    def __init__(self, clock=None, ttl=None):\n        self.stock = {}\n        self.reservations = {}   # id -> (sku, qty, expires_at or None)\n        self.next_id = 1\n        self.clock, self.ttl = clock, ttl\n\n    def _expires_at(self):\n        if self.clock is None or self.ttl is None:\n            return None\n        return self.clock() + self.ttl\n\n    def _active(self, rid):\n        exp = self.reservations[rid][2]\n        return exp is None or self.clock() < exp\n" +
           (f.commit ? "\n    def _sweep(self):\n        for rid in [r for r in self.reservations if not self._active(r)]:\n            del self.reservations[rid]\n" : "") +
@@ -63,7 +70,14 @@
       complexity: "Each call sweeps the reservations: O(r). A min-heap of expiry times would make the sweep O(log r) per expired reservation."
     },
     "ai-round-3": {
-      fixes: { ws: ["whitespace", "white space", "double space", "double spaces", "two spaces", "multiple spaces", "repeated spaces", "extra spaces", "single space"], median: ["lower median", "upper middle", "even count", "even number", "even length", "wrong median", "median is wrong"] },
+      fixes: {
+        ws: ["whitespace", "white space", "double space", "double spaces", "two spaces", "multiple spaces", "repeated spaces", "extra spaces", "single space", "tab", "tabs", "split()", "\\s+"],
+        median: ["lower median", "upper middle", "even count", "even number", "even length", "wrong median", "median is wrong", "(n-1)//2", "(n - 1) // 2"]
+      },
+      patterns: {
+        ws: [/\bsplit\s*\(\s*["']\s+["']\s*\)/, /\b(any|multiple|extra|consecutive)\s+(space|spaces|whitespace)/],
+        median: [/\bmedian\b.*\b(even|lower|middle|off|wrong|index)\b/, /\b(even|lower)\b.*\bmedian\b/]
+      },
       code(lang, f) {
         let c = root.PRACTICE_PROBLEMS && root.PRACTICE_PROBLEMS["ai-log-summary"] ? root.PRACTICE_PROBLEMS["ai-log-summary"].starters[lang] : "";
         if (lang === "python") {
@@ -86,7 +100,8 @@
       complexity: "One pass over the lines plus a sort of the latencies: O(n log n)."
     },
     "ai-round-4": {
-      fixes: { rejected: ["rejected requests", "rejected request", "rejections", "only allowed", "count allowed", "should not count", "shouldn't count", "don't count", "doesn't count"] },
+      fixes: { rejected: ["rejected requests", "rejected request", "rejected", "rejections", "only allowed", "count allowed", "should not count", "shouldn't count", "don't count", "doesn't count", "only append", "don't append", "shouldn't append", "don't push", "shouldn't push", "denied", "blocked"] },
+      patterns: { rejected: [/\b(reject\w*|deni\w*|block\w*|fail\w*)\b.*\b(window|queue|count|append|push|add|room)\b/, /\bonly\b.*\ballow\w*\b.*\b(append|push|add|count|queue)\b/] },
       code(lang, f) {
         if (lang === "python") return "from collections import deque\n\n\ndef allow_requests(times, limit, window):\n    recent, out = deque(), []\n    for t in times:\n        while recent and recent[0] <= t - window:\n            recent.popleft()\n" +
           (f.rejected ? "        if len(recent) < limit:\n            recent.append(t)   # only allowed requests count\n            out.append(True)\n        else:\n            out.append(False)\n" : "        out.append(len(recent) < limit)\n        recent.append(t)\n") + "    return out\n";
@@ -102,7 +117,8 @@
       complexity: "Each time enters and leaves the queue at most once: O(n) time, O(limit + rejected) space in my version."
     },
     "ai-round-5": {
-      fixes: { gap: ["boundary", "exactly", "off by one", "off-by-one", ">=", "equal to"] },
+      fixes: { gap: ["boundary", "exactly", "off by one", "off-by-one", ">=", "equal to", "strictly greater", "strictly >", "same as gap", "at gap"] },
+      patterns: { gap: [/\bexact\w*\b.*\bgap\b/, /\bgap\b.*\b(exact\w*|equal|>=|>)\b/, /\b(>|>=)\s*gap\b/] },
       code(lang, f) {
         if (lang === "python") return "from collections import defaultdict\n\n\ndef count_sessions(events, gap):\n    by_user = defaultdict(list)\n    for user, t in events:\n        by_user[user].append(t)\n    result = []\n    for user in sorted(by_user):\n        times = sorted(by_user[user])\n        sessions = 1 + sum(1 for a, b in zip(times, times[1:]) if b - a " + (f.gap ? ">" : ">=") + " gap)\n        result.append([user, sessions])\n    return result\n";
         return "function countSessions(events, gap) {\n    const byUser = new Map();\n    for (const [user, t] of events) {\n        if (!byUser.has(user)) byUser.set(user, []);\n        byUser.get(user).push(t);\n    }\n    return [...byUser.keys()].sort((a, b) => a - b).map(user => {\n        const times = byUser.get(user).sort((a, b) => a - b);\n        let sessions = 1;\n        for (let i = 1; i < times.length; i++) if (times[i] - times[i - 1] " + (f.gap ? ">" : ">=") + " gap) sessions++;\n        return [user, sessions];\n    });\n}\n";
@@ -116,7 +132,14 @@
       complexity: "Grouping is O(n), sorting all users' times is O(n log n) in total, counting is O(n)."
     },
     "ai-round-6": {
-      fixes: { retryable: ["non-retryable", "not retryable", "permanent", "4xx", "don't retry", "shouldn't retry", "should not retry", "never retry"], deadline: ["deadline", "overall", "budget", "time limit", "past the timeout"] },
+      fixes: {
+        retryable: ["non-retryable", "not retryable", "permanent", "4xx", "don't retry", "shouldn't retry", "should not retry", "never retry", "e.retryable", "bad request"],
+        deadline: ["deadline", "overall", "budget", "time limit", "past the timeout", "total timeout", "total time", "exceeds timeout", "overall timeout"]
+      },
+      patterns: {
+        retryable: [/\bretryable\b/, /\b(permanent|client|4xx|non[- ]?retry)\b.*\bretr/, /\bshould\s*n[o']t\s+retry\b/],
+        deadline: [/\b(overall|total|global)\s+(timeout|time|deadline|budget)\b/, /\bclock\.now\b.*\btimeout\b/]
+      },
       code(lang, f) {
         if (lang === "python") return "def call_with_retry(service, clock, rand, policy):\n" + (f.deadline ? "    start = clock.now()\n" : "") +
           "    for attempt in range(1, policy[\"attempts\"] + 1):\n        try:\n            return service.call()\n        except ServiceError as e:\n" +
@@ -142,6 +165,8 @@
   const HELP = "I can help with this round's code. Ask me for code for a specific function, for test cases, to explain an approach, or to review what's in your editor. Tell me the input that fails and the output you expected, and I'll take another look.";
   const OFF_TOPIC = "I'm here to help with this round's code only. Ask about the function, its tests or its complexity.";
 
+  const ROUND_TERMS = ["rank_scores", "rankscores", "leaderboard", "inventory", "summarize_log", "summarizelog", "allow_requests", "allowrequests", "rate limit", "rate limiter", "count_sessions", "countsessions", "call_with_retry", "callwithretry"];
+
   function reply(roundId, prompt, history, lang) {
     const R = CODE[roundId];
     const note = lang === "python" || lang === "javascript" ? "" : "(I write Python and JavaScript in these rounds; here it is in Python.)\n\n";
@@ -149,6 +174,8 @@
     if (!R) return HELP;
     const text = String(prompt || "").toLowerCase().trim();
     if (!text) return HELP;
+    if (has(text, ["weather", "joke", "poem", "recipe", "news", "who are you", "your name", "password", "hidden test", "hidden tests", "answer key"])) return OFF_TOPIC;
+
     // Fixes the candidate has named since the assistant first gave code (this prompt or earlier ones).
     let codeSeen = false;
     const after = [];
@@ -160,20 +187,38 @@
     const f = {}, named = [];
     if (codeSeen) {
       after.push(text);
-      for (const [k, words] of Object.entries(R.fixes)) {
-        if (after.some(t => hasWord(t, words))) f[k] = true;
-        if (hasWord(text, words)) named.push(k);
+      for (const k of Object.keys(R.fixes)) {
+        if (after.some(t => matchFix(R, k, t))) f[k] = true;
+        if (matchFix(R, k, text)) named.push(k);
       }
     }
-    const codeReply = intro => note + intro + "\n\n" + fence(L, R.code(L, f));
+
+    const wantsComplexity = has(text, ["complexity", "big o", "big-o", "how fast", "runtime", "time and space", "time complexity", "space complexity"]);
+    const wantsTests = has(text, ["test", "assert", "edge case", "check it", "sample"]);
+    const wantsExplain = has(text, ["explain", "how does", "how do", "approach", "idea", "walk me", "walk through", "why"]);
+    const wantsReview = has(text, ["review", "look at my", "what's wrong", "whats wrong", "what is wrong", "why does", "why is", "fails", "failing", "bug", "wrong", "incorrect"]);
+    const wantsCode = has(text, ["code", "write", "implement", "function", "solution", "solve", "class", "give", "show", "refactor", "fix", "add", "extend", "retry", "version", "rewrite", "draft", "create", "build", "generate", "make", "start", "help me"]) || has(text, ROUND_TERMS);
+
+    const codeReply = intro => {
+      let out = note + intro + "\n\n" + fence(L, R.code(L, f));
+      if (wantsExplain && !named.length) out += "\n\n" + R.explain;
+      if (wantsComplexity) out += "\n\n" + R.complexity;
+      if (wantsTests && !named.length) out += "\n\nSome tests to start with:\n\n" + fence(L, R.tests[L]);
+      return out;
+    };
+
     if (named.length) return codeReply(R.intro(f, named));
-    if (has(text, ["weather", "joke", "poem", "recipe", "news", "who are you", "your name", "password", "hidden test", "hidden tests", "answer key"])) return OFF_TOPIC;
-    if (has(text, ["complexity", "big o", "big-o", "how fast", "runtime", "time and space"])) return R.complexity;
-    if (has(text, ["test", "assert", "edge case", "check it"])) return note + "Some tests to start with:\n\n" + fence(L, R.tests[L]) + "\n\nThey don't cover everything: add the edge cases from the spec.";
-    if (has(text, ["review", "look at my", "what's wrong", "whats wrong", "what is wrong", "why does", "why is", "fails", "failing", "bug", "wrong"])) return R.review;
-    if (has(text, ["explain", "how does", "how do", "approach", "idea", "walk me", "why"])) return R.explain;
+    if (codeSeen && roundId !== "ai-round-3" && (wantsReview || has(text, ["correct it", "still fail", "doesn't work", "does not work", "not working"]))) {
+      return "Which input fails, and what output did you expect? Paste the failing test or describe the case, and I'll correct the code. " + R.review;
+    }
+    if (wantsCode && !wantsReview) {
+      return codeReply(R.intro(f, []));
+    }
+    if (wantsComplexity) return R.complexity;
+    if (wantsTests) return note + "Some tests to start with:\n\n" + fence(L, R.tests[L]) + "\n\nThey don't cover everything: add the edge cases from the spec.";
+    if (wantsReview) return R.review;
+    if (wantsExplain) return R.explain;
     if (roundId !== "ai-round-3" && has(text, ["fix", "correct it", "still fail", "doesn't work", "does not work", "not working"])) return "Which input fails, and what output did you expect? Paste the failing test or describe the case, and I'll correct the code. " + R.review;
-    if (has(text, ["code", "write", "implement", "function", "solution", "solve", "class", "give", "show", "refactor", "fix", "add", "extend", "retry", "version", "rewrite"])) return codeReply(R.intro(f, []));
     return HELP;
   }
 
